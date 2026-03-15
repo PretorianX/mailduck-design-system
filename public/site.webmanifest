@@ -4,7 +4,7 @@
   "description": "Privacy-first email service",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FF6B00",
+  "background_color": "#1A1A2E",
   "theme_color": "#FF6B00",
   "icons": [
     {
