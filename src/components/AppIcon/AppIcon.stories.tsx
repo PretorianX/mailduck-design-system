@@ -75,11 +75,13 @@ const CodeBlock = styled.pre`
 function AppIconShowcase() {
   const icons = [
     { src: '/favicon.svg', label: 'Favicon SVG', file: 'favicon.svg', display: 32 },
+    { src: '/favicon.png', label: 'Favicon 32', file: 'favicon.png', display: 48 },
     { src: '/favicon-16x16.png', label: '16×16', file: 'favicon-16x16.png', display: 32 },
     { src: '/favicon-32x32.png', label: '32×32', file: 'favicon-32x32.png', display: 48 },
     { src: '/apple-touch-icon.png', label: 'Apple Touch', file: 'apple-touch-icon.png', display: 80 },
     { src: '/icon-192.png', label: 'PWA 192', file: 'icon-192.png', display: 96 },
     { src: '/icon-512.png', label: 'PWA 512', file: 'icon-512.png', display: 128 },
+    { src: '/master.png', label: 'Master', file: 'master.png', display: 128 },
     { src: '/icon.svg', label: 'Master SVG', file: 'icon.svg', display: 128 },
   ];
 

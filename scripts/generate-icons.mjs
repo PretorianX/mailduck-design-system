@@ -12,15 +12,17 @@ import sharp from 'sharp';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const publicDir = join(root, 'public');
-const svgPath = join(publicDir, 'icon.svg');
+const svgPath = join(publicDir, 'logo-512.png');
 const svg = readFileSync(svgPath);
 
 const sizes = [
+  { name: 'favicon.png', size: 32 },
   { name: 'favicon-16x16.png', size: 16 },
   { name: 'favicon-32x32.png', size: 32 },
   { name: 'apple-touch-icon.png', size: 180 },
   { name: 'icon-192.png', size: 192 },
   { name: 'icon-512.png', size: 512 },
+  { name: 'master.png', size: 512 },
 ];
 
 mkdirSync(publicDir, { recursive: true });
