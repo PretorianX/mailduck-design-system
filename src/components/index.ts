@@ -81,3 +81,15 @@ export type {
   FooterLinkGroupData,
   FooterLink,
 } from './Footer';
+
+export { SiteLayout } from './SiteLayout';
+export type { SiteLayoutProps, SiteLayoutMaxWidth } from './SiteLayout';
+
+export { UserSpaceLayout } from './UserSpaceLayout';
+export type { UserSpaceLayoutProps } from './UserSpaceLayout';
+
+export { AdminLayout } from './AdminLayout';
+export type { AdminLayoutProps } from './AdminLayout';
+
+export { WebmailLayout } from './WebmailLayout';
+export type { WebmailLayoutProps } from './WebmailLayout';

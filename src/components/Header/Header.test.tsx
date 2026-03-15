@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
-import { Header } from './Header';
+import { Header, HeaderBrandName, BrandIcon } from './Header';
 
 function renderWithTheme(ui: React.ReactElement) {
   return render(<ThemeProvider theme={lightTheme}>{ui}</ThemeProvider>);
@@ -19,7 +19,7 @@ describe('Header', () => {
   });
 
   it('renders navigation items', () => {
-    renderWithTheme(
+    const { container } = renderWithTheme(
       <Header
         logo={<span>Logo</span>}
         nav={
@@ -30,7 +30,7 @@ describe('Header', () => {
         }
       />,
     );
-    expect(screen.getByRole('navigation')).toBeInTheDocument();
+    expect(container.querySelector('nav')).toBeInTheDocument();
     expect(screen.getByText('Inbox')).toBeInTheDocument();
     expect(screen.getByText('Sent')).toBeInTheDocument();
   });
@@ -70,5 +70,49 @@ describe('Header', () => {
     renderWithTheme(<Header logo={<span>Solo</span>} />);
     expect(screen.getByText('Solo')).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('renders mobileActions when provided', () => {
+    renderWithTheme(
+      <Header
+        logo={<span>Logo</span>}
+        actions={<button>Desktop action</button>}
+        mobileActions={<button>Hamburger</button>}
+      />,
+    );
+    expect(screen.getByText('Hamburger')).toBeInTheDocument();
+  });
+
+  it('renders HeaderBrandName in logo slot', () => {
+    renderWithTheme(
+      <Header
+        logo={
+          <>
+            <span>Icon</span>
+            <HeaderBrandName>MailDuck</HeaderBrandName>
+          </>
+        }
+      />,
+    );
+    expect(screen.getByText('MailDuck')).toBeInTheDocument();
+  });
+
+  it('renders BrandIcon as a rounded image', () => {
+    renderWithTheme(
+      <Header logo={<BrandIcon src="/favicon-32x32.png" alt="MailDuck" />} />,
+    );
+    const img = screen.getByAltText('MailDuck');
+    expect(img).toBeInTheDocument();
+    expect(img.tagName).toBe('IMG');
+  });
+
+  it('wraps logo in link when logoHref is provided', () => {
+    renderWithTheme(
+      <Header logo={<span>Logo</span>} logoHref="/" />,
+    );
+    const link = screen.getByRole('link', { name: 'Home' });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', '/');
+    expect(link).toHaveTextContent('Logo');
   });
 });

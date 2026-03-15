@@ -1,10 +1,16 @@
 {
   "name": "@mailduck/design-system",
-  "version": "0.1.0",
+  "version": "0.1.2",
+  "type": "module",
   "description": "MailDuck Portal shared React component library with Storybook",
   "main": "dist/index.js",
-  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "files": [
     "dist"
   ],
@@ -50,6 +56,9 @@
     "ts-jest": "^29.0.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.0.0"
+  },
+  "publishConfig": {
+    "registry": "http://registry.lan.local:8081/repository/npm-private/"
   },
   "repository": {
     "type": "git",

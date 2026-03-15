@@ -1,17 +1,25 @@
 import { ReactNode } from 'react';
 import styled, { css } from 'styled-components';
+import { media } from '../../tokens/breakpoints';
 import { adaptiveColor } from '../../theme/helpers';
 
 export interface HeaderProps {
   logo: ReactNode;
+  /** When set, the logo is wrapped in a link to this href (e.g. "/" for home). */
+  logoHref?: string;
+  /** Desktop navigation links. Hidden on mobile — use MobileMenu instead. */
   nav?: ReactNode;
+  /** Actions shown on desktop. If mobileActions is also provided, these hide on mobile. */
   actions?: ReactNode;
+  /** Compact actions for mobile (e.g. hamburger). When set, desktop `actions` hide on mobile. */
+  mobileActions?: ReactNode;
   sticky?: boolean;
 }
 
 const StyledHeader = styled.header<{ $sticky: boolean }>`
   display: flex;
   align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
   height: 56px;
   padding: 0 ${({ theme }) => theme.spacing.lg};
   background: ${({ theme }) => theme.colors.surface};
@@ -20,6 +28,15 @@ const StyledHeader = styled.header<{ $sticky: boolean }>`
     ${({ theme }) =>
       adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
+  overflow: hidden;
+
+  ${media.md} {
+    padding: 0 ${({ theme }) => theme.spacing.xl};
+  }
+
+  ${media.desktop} {
+    gap: ${({ theme }) => theme.spacing.md};
+  }
 
   ${({ $sticky, theme }) =>
     $sticky &&
@@ -45,11 +62,25 @@ const LogoSlot = styled.div`
   font-size: ${({ theme }) => theme.typography.fontSize.lg};
 `;
 
-const Nav = styled.nav`
+const LogoLink = styled.a`
   display: flex;
   align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  color: inherit;
+  text-decoration: none;
+  font-weight: inherit;
+  font-size: inherit;
+
+  &:hover {
+    color: inherit;
+    text-decoration: none;
+  }
+`;
+
+const Nav = styled.nav`
+  display: none;
+  align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
-  margin-left: ${({ theme }) => theme.spacing.xl};
   flex: 1;
   min-width: 0;
 
@@ -78,32 +109,99 @@ const Nav = styled.nav`
       font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
     }
   }
+
+  ${media.desktop} {
+    display: flex;
+  }
 `;
 
-const Spacer = styled.div`
-  flex: 1;
-  min-width: ${({ theme }) => theme.spacing.md};
+const DesktopActions = styled.div`
+  display: none;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  flex-shrink: 0;
+  margin-left: auto;
+
+  ${media.desktop} {
+    display: flex;
+  }
+`;
+
+const MobileActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  flex-shrink: 0;
+  margin-left: auto;
+
+  ${media.desktop} {
+    display: none;
+  }
+`;
+
+/** Rounded brand icon for use inside the `logo` slot. */
+export const BrandIcon = styled.img`
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: ${({ theme }) => theme.borderRadius.full};
+  object-fit: contain;
+`;
+
+/**
+ * Wrap the brand text inside the `logo` slot.
+ * Visible on desktop; hidden on mobile so only the icon remains.
+ */
+export const HeaderBrandName = styled.span`
+  display: none;
+
+  ${media.desktop} {
+    display: inline;
+  }
 `;
 
 const ActionsSlot = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
-  flex-shrink: 0;
+  margin-left: auto;
+  min-width: 0;
+
+  ${media.desktop} {
+    flex-shrink: 0;
+  }
 `;
 
 export function Header({
   logo,
+  logoHref,
   nav,
   actions,
+  mobileActions,
   sticky = false,
 }: HeaderProps) {
+  const hasSeparateMobile = !!mobileActions;
+  const logoContent = logoHref ? (
+    <LogoLink href={logoHref} aria-label="Home">
+      {logo}
+    </LogoLink>
+  ) : (
+    logo
+  );
+
   return (
     <StyledHeader $sticky={sticky}>
-      <LogoSlot>{logo}</LogoSlot>
+      <LogoSlot>{logoContent}</LogoSlot>
       {nav && <Nav>{nav}</Nav>}
-      {!nav && <Spacer />}
-      {actions && <ActionsSlot>{actions}</ActionsSlot>}
+
+      {hasSeparateMobile ? (
+        <>
+          {actions && <DesktopActions>{actions}</DesktopActions>}
+          <MobileActions>{mobileActions}</MobileActions>
+        </>
+      ) : (
+        actions && <ActionsSlot>{actions}</ActionsSlot>
+      )}
     </StyledHeader>
   );
 }

@@ -71,7 +71,7 @@ export type { MobileMenuProps } from './components/MobileMenu';
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps } from './components/ConfirmDialog';
 
-export { Header } from './components/Header';
+export { Header, HeaderBrandName, BrandIcon } from './components/Header';
 export type { HeaderProps } from './components/Header';
 
 export { Footer, FooterLinkGroup } from './components/Footer';
@@ -81,6 +81,18 @@ export type {
   FooterLinkGroupData,
   FooterLink,
 } from './components/Footer';
+
+export { SiteLayout } from './components/SiteLayout';
+export type { SiteLayoutProps, SiteLayoutMaxWidth } from './components/SiteLayout';
+
+export { AdminLayout } from './components/AdminLayout';
+export type { AdminLayoutProps } from './components/AdminLayout';
+
+export { UserSpaceLayout } from './components/UserSpaceLayout';
+export type { UserSpaceLayoutProps } from './components/UserSpaceLayout';
+
+export { WebmailLayout } from './components/WebmailLayout';
+export type { WebmailLayoutProps } from './components/WebmailLayout';
 
 export { MailDuckThemeProvider, useThemeMode } from './theme';
 export { lightTheme, darkTheme } from './theme';

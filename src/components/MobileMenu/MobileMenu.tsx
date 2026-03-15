@@ -87,7 +87,7 @@ export function MobileMenu({ open, onClose, title, children }: MobileMenuProps) 
   if (!open) return null;
 
   return (
-    <Overlay onClick={onClose}>
+    <Overlay onClick={onClose} data-testid="mobile-menu-overlay">
       <Panel
         role="dialog"
         aria-modal="true"

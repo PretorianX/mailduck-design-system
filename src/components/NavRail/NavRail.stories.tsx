@@ -3,6 +3,7 @@ import { useState } from 'react';
 import styled from 'styled-components';
 import { NavRail } from './NavRail';
 import type { NavRailItem } from './NavRail';
+import { BrandIcon } from '../Header';
 
 const InboxIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -42,9 +43,7 @@ const SettingsIcon = () => (
 );
 
 const LogoIcon = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor">
-    <circle cx="16" cy="16" r="14" />
-  </svg>
+  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" style={{ width: 32, height: 32 }} />
 );
 
 const defaultItems: NavRailItem[] = [

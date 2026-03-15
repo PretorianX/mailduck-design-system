@@ -1,11 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Footer } from './Footer';
+import { BrandIcon } from '../Header';
 
 const DuckLogo = () => (
-  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-    <circle cx="16" cy="16" r="14" fill="#FF6B00" />
-    <text x="16" y="21" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="700">D</text>
-  </svg>
+  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" style={{ width: 24, height: 24 }} />
 );
 
 const TwitterIcon = () => (

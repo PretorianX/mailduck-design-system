@@ -1,14 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Header } from './Header';
+import { Header, HeaderBrandName, BrandIcon } from './Header';
 import { Button } from '../Button';
 import { Avatar } from '../Avatar';
 import { IconButton } from '../IconButton';
 
 const DuckLogo = () => (
-  <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-    <circle cx="16" cy="16" r="14" fill="#FF6B00" />
-    <text x="16" y="21" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="700">D</text>
-  </svg>
+  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" />
 );
 
 const BellIcon = () => (
@@ -22,6 +19,14 @@ const SearchIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <circle cx="11" cy="11" r="8" />
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const MenuIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <line x1="3" y1="6" x2="21" y2="6" />
+    <line x1="3" y1="12" x2="21" y2="12" />
+    <line x1="3" y1="18" x2="21" y2="18" />
   </svg>
 );
 
@@ -42,9 +47,10 @@ export const Default: Story = {
       logo={
         <>
           <DuckLogo />
-          <span>MailDuck</span>
+          <HeaderBrandName>MailDuck</HeaderBrandName>
         </>
       }
+      logoHref="/"
       nav={
         <>
           <a href="#" aria-current="page">Inbox</a>
@@ -60,6 +66,9 @@ export const Default: Story = {
           <Avatar name="Andrey M" size="sm" />
         </>
       }
+      mobileActions={
+        <IconButton size="sm" aria-label="Menu"><MenuIcon /></IconButton>
+      }
     />
   ),
 };
@@ -70,9 +79,10 @@ export const LogoOnly: Story = {
       logo={
         <>
           <DuckLogo />
-          <span>MailDuck</span>
+          <HeaderBrandName>MailDuck</HeaderBrandName>
         </>
       }
+      logoHref="/"
     />
   ),
 };
@@ -83,14 +93,18 @@ export const WithActions: Story = {
       logo={
         <>
           <DuckLogo />
-          <span>MailDuck</span>
+          <HeaderBrandName>MailDuck</HeaderBrandName>
         </>
       }
+      logoHref="/"
       actions={
         <>
           <Button variant="ghost" size="sm">Sign in</Button>
           <Button variant="primary" size="sm">Get started</Button>
         </>
+      }
+      mobileActions={
+        <Button variant="primary" size="sm">Sign in</Button>
       }
     />
   ),
@@ -104,9 +118,10 @@ export const Sticky: Story = {
         logo={
           <>
             <DuckLogo />
-            <span>MailDuck</span>
+            <HeaderBrandName>MailDuck</HeaderBrandName>
           </>
         }
+        logoHref="/"
         nav={
           <>
             <a href="#" aria-current="page">Home</a>
@@ -116,6 +131,7 @@ export const Sticky: Story = {
           </>
         }
         actions={<Button variant="primary" size="sm">Sign up</Button>}
+        mobileActions={<Button variant="primary" size="sm">Sign up</Button>}
       />
       <div style={{ padding: 24 }}>
         {Array.from({ length: 40 }, (_, i) => (
@@ -125,5 +141,40 @@ export const Sticky: Story = {
         ))}
       </div>
     </div>
+  ),
+};
+
+export const MobileView: Story = {
+  parameters: {
+    viewport: { defaultViewport: 'mobile1' },
+    chromatic: { viewports: [375] },
+  },
+  render: () => (
+    <Header
+      logo={
+        <>
+          <DuckLogo />
+          <HeaderBrandName>MailDuck</HeaderBrandName>
+        </>
+      }
+      logoHref="/"
+      nav={
+        <>
+          <a href="#">Inbox</a>
+          <a href="#">Contacts</a>
+          <a href="#">Calendar</a>
+        </>
+      }
+      actions={
+        <>
+          <IconButton size="sm" aria-label="Search"><SearchIcon /></IconButton>
+          <IconButton size="sm" aria-label="Notifications"><BellIcon /></IconButton>
+          <Avatar name="AM" size="sm" />
+        </>
+      }
+      mobileActions={
+        <IconButton size="sm" aria-label="Menu"><MenuIcon /></IconButton>
+      }
+    />
   ),
 };
