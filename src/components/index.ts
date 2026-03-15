@@ -70,3 +70,14 @@ export type { MobileMenuProps } from './MobileMenu';
 
 export { ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';
+
+export { Header } from './Header';
+export type { HeaderProps } from './Header';
+
+export { Footer, FooterLinkGroup } from './Footer';
+export type {
+  FooterProps,
+  FooterLinkGroupProps,
+  FooterLinkGroupData,
+  FooterLink,
+} from './Footer';

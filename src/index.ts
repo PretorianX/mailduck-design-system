@@ -71,6 +71,17 @@ export type { MobileMenuProps } from './components/MobileMenu';
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps } from './components/ConfirmDialog';
 
+export { Header } from './components/Header';
+export type { HeaderProps } from './components/Header';
+
+export { Footer, FooterLinkGroup } from './components/Footer';
+export type {
+  FooterProps,
+  FooterLinkGroupProps,
+  FooterLinkGroupData,
+  FooterLink,
+} from './components/Footer';
+
 export { MailDuckThemeProvider, useThemeMode } from './theme';
 export { lightTheme, darkTheme } from './theme';
 export type { Theme } from './theme';
