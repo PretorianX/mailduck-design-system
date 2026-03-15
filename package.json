@@ -13,6 +13,7 @@
     "build-storybook": "storybook build",
     "build": "tsc --project tsconfig.build.json",
     "test": "jest",
+    "generate-icons": "node scripts/generate-icons.mjs",
     "lint": "eslint 'src/**/*.{ts,tsx}'"
   },
   "peerDependencies": {
@@ -43,6 +44,7 @@
     "prettier": "^3.0.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
+    "sharp": "^0.34.5",
     "storybook": "^8.6.0",
     "styled-components": "^6.0.0",
     "ts-jest": "^29.0.0",
