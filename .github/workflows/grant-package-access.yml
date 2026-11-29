@@ -1,0 +1,36 @@
+name: grant-package-access
+
+# Allow sibling repos to install this package with their GITHUB_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: 'owner/repo to grant Actions read access'
+        required: true
+        default: 'PretorianX/duckwebmail'
+
+permissions:
+  packages: write
+  contents: read
+
+jobs:
+  grant:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Link repository to package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REPO="${{ inputs.repository }}"
+          REPO_ID="$(gh api "repos/${REPO}" --jq .id)"
+          echo "Granting package access to ${REPO} (id=${REPO_ID})"
+          gh api \
+            --method PUT \
+            -H "Accept: application/vnd.github+json" \
+            "/user/packages/npm/mailduck-design-system/repositories/${REPO_ID}"
+          echo "Linked repositories:"
+          gh api \
+            -H "Accept: application/vnd.github+json" \
+            "/user/packages/npm/mailduck-design-system/repositories" \
+            --jq '.[].full_name'
