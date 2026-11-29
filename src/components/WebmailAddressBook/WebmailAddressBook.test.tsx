@@ -1,0 +1,113 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { ThemeProvider } from 'styled-components';
+import { lightTheme } from '../../theme/theme';
+import { WebmailAddressBook } from './WebmailAddressBook';
+import type { WebmailAddressBookProps } from './WebmailAddressBook';
+
+function renderBook(props: WebmailAddressBookProps = {}) {
+  return render(
+    <ThemeProvider theme={lightTheme}>
+      <WebmailAddressBook {...props} />
+    </ThemeProvider>,
+  );
+}
+
+const list = () => screen.getByRole('listbox', { name: 'Contacts' });
+const details = () => screen.getByRole('region', { name: 'Contact details' });
+
+describe('WebmailAddressBook', () => {
+  it('renders fixture contacts of the default book', () => {
+    renderBook();
+    expect(within(list()).getByText('Maya Chen')).toBeInTheDocument();
+    expect(within(list()).queryByText('Priya Nair')).not.toBeInTheDocument();
+  });
+
+  it('shows a placeholder until a contact is selected', () => {
+    renderBook();
+    expect(within(details()).getByText('Select a contact')).toBeInTheDocument();
+  });
+
+  it('shows the selected contact name in the detail pane', () => {
+    renderBook();
+    fireEvent.click(within(list()).getByRole('option', { name: /Maya Chen/ }));
+    expect(within(details()).getByRole('heading', { name: 'Maya Chen' })).toBeInTheDocument();
+    expect(within(details()).getByText('maya@atelier.studio')).toBeInTheDocument();
+    expect(within(list()).getByRole('option', { name: /Maya Chen/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('updates the detail pane when another contact is selected', () => {
+    renderBook();
+    fireEvent.click(within(list()).getByRole('option', { name: /Maya Chen/ }));
+    fireEvent.click(within(list()).getByRole('option', { name: /Noah Patel/ }));
+    expect(within(details()).getByRole('heading', { name: 'Noah Patel' })).toBeInTheDocument();
+  });
+
+  it('shows the empty state when empty is set', () => {
+    renderBook({ empty: true });
+    expect(screen.getByText('This address book is empty')).toBeInTheDocument();
+    expect(screen.queryByRole('listbox', { name: 'Contacts' })).not.toBeInTheDocument();
+    expect(screen.getByText('Select a contact')).toBeInTheDocument();
+  });
+
+  it('shows source book as secondary text in All Contacts', () => {
+    renderBook({ initialBookId: 'all' });
+    expect(within(list()).getByText('priya@designteam.io · Design team')).toBeInTheDocument();
+    expect(within(list()).getByText('maya@atelier.studio · Personal')).toBeInTheDocument();
+  });
+
+  it('switches books from the sidebar and clears a selection that is no longer listed', () => {
+    renderBook();
+    fireEvent.click(within(list()).getByRole('option', { name: /Maya Chen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Design team', hidden: true }));
+
+    expect(within(list()).getByText('Priya Nair')).toBeInTheDocument();
+    expect(within(list()).queryByText('Maya Chen')).not.toBeInTheDocument();
+    expect(within(details()).getByText('Select a contact')).toBeInTheDocument();
+  });
+
+  it('shows the empty state for a book without contacts without crashing', () => {
+    renderBook();
+    fireEvent.click(screen.getByRole('button', { name: 'Birthdays', hidden: true }));
+    expect(screen.getByText('This address book is empty')).toBeInTheDocument();
+  });
+
+  it('labels the search input and restores the full list when cleared', () => {
+    renderBook();
+    const search = screen.getByLabelText('Search contacts');
+
+    fireEvent.change(search, { target: { value: 'noah' } });
+    expect(within(list()).getByText('Noah Patel')).toBeInTheDocument();
+    expect(within(list()).queryByText('Maya Chen')).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: '' } });
+    expect(within(list()).getByText('Maya Chen')).toBeInTheDocument();
+    expect(within(list()).getByText('Noah Patel')).toBeInTheDocument();
+  });
+
+  it('shows a no-match state when search finds nothing', () => {
+    renderBook();
+    fireEvent.change(screen.getByLabelText('Search contacts'), {
+      target: { value: 'zzzz' },
+    });
+    expect(screen.getByText('No matching contacts')).toBeInTheDocument();
+  });
+
+  it('marks the contacts module as active in the nav rail', () => {
+    renderBook();
+    expect(screen.getByLabelText('Contacts', { selector: 'button' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByLabelText('Mail')).not.toHaveAttribute('aria-current');
+  });
+
+  it('returns from the detail pane with the back control', () => {
+    renderBook();
+    fireEvent.click(within(list()).getByRole('option', { name: /Maya Chen/ }));
+    fireEvent.click(screen.getByLabelText('Back to contacts'));
+    expect(within(details()).getByText('Select a contact')).toBeInTheDocument();
+  });
+});

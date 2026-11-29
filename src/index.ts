@@ -34,6 +34,8 @@ export {
   WarningIcon,
   ErrorIcon,
   SuccessIcon,
+  CalendarIcon,
+  ContactsIcon,
   iconRegistry,
 } from './components/Icons';
 export type { IconProps, IconName, IconSize } from './components/Icons';
@@ -189,6 +191,32 @@ export {
   WebmailSettingsGrid,
 } from './components/WebmailSettingsShell';
 export type { WebmailSettingsShellProps } from './components/WebmailSettingsShell';
+
+export { CalendarToolbar } from './components/CalendarToolbar';
+export type { CalendarToolbarProps, CalendarViewId } from './components/CalendarToolbar';
+
+export { CalendarSidebar } from './components/CalendarSidebar';
+export type {
+  CalendarSidebarProps,
+  CalendarSidebarItem,
+  CalendarKind,
+} from './components/CalendarSidebar';
+
+export { WebmailCalendar } from './components/WebmailCalendar';
+export type { WebmailCalendarProps } from './components/WebmailCalendar';
+
+export { ContactListItem } from './components/ContactListItem';
+export type { ContactListItemProps } from './components/ContactListItem';
+
+export { AddressBookSidebar } from './components/AddressBookSidebar';
+export type {
+  AddressBookSidebarProps,
+  AddressBookSidebarItem,
+  AddressBookKind,
+} from './components/AddressBookSidebar';
+
+export { WebmailAddressBook } from './components/WebmailAddressBook';
+export type { WebmailAddressBookProps } from './components/WebmailAddressBook';
 
 export {
   MailDuckThemeProvider,

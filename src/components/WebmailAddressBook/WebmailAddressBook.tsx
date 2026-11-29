@@ -1,0 +1,284 @@
+import { useMemo, useState } from 'react';
+import styled from 'styled-components';
+import { media } from '../../tokens/breakpoints';
+import { ALL_CONTACTS_ID, AddressBookSidebar } from '../AddressBookSidebar';
+import { ContactListItem } from '../ContactListItem';
+import { EmptyState } from '../EmptyState';
+import { BrandIcon } from '../Header';
+import { CalendarIcon, ContactsIcon, MailIcon } from '../Icons';
+import { NavRail } from '../NavRail';
+import type { NavRailItem } from '../NavRail';
+import { WebmailLayout } from '../WebmailLayout';
+import { WebmailProfileMenu } from '../WebmailProfileMenu';
+import { WebmailSearchBar } from '../WebmailSearchBar';
+import { ContactDetailPanel } from './ContactDetailPanel';
+import {
+  DEFAULT_BOOK_ID,
+  FIXTURE_BOOKS,
+  FIXTURE_CONTACTS,
+} from './WebmailAddressBook.fixtures';
+import type { ContactRef } from './contactTypes';
+
+export interface WebmailAddressBookProps {
+  /** When true, the book renders as empty regardless of contacts. */
+  empty?: boolean;
+  /** Initially selected book id (`all` for All Contacts). Defaults to the personal book. */
+  initialBookId?: string;
+}
+
+const NAV_ITEMS: NavRailItem[] = [
+  { id: 'mail', label: 'Mail', icon: <MailIcon size={20} /> },
+  { id: 'calendar', label: 'Calendar', icon: <CalendarIcon size={20} /> },
+  { id: 'contacts', label: 'Contacts', icon: <ContactsIcon size={20} /> },
+];
+
+const PROFILES = [
+  { id: 'personal', name: 'Personal', signedIn: true },
+  { id: 'work', name: 'Work', signedIn: false },
+];
+
+const Frame = styled.div`
+  display: flex;
+  height: 100dvh;
+  background: ${({ theme }) => theme.colors.background};
+`;
+
+const RailSlot = styled.div`
+  flex: 0 0 auto;
+  height: 100%;
+
+  ${media.mobile} {
+    display: none;
+  }
+`;
+
+const Main = styled.div`
+  flex: 1 1 auto;
+  min-width: 0;
+`;
+
+const HeaderRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.md};
+  width: 100%;
+  min-width: 0;
+`;
+
+const LogoRow = styled.div`
+  flex-shrink: 0;
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
+const HeaderSearchRegion = styled.div`
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+`;
+
+const MobileTitle = styled.span`
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  color: ${({ theme }) => theme.colors.text.primary};
+`;
+
+const Split = styled.div`
+  display: flex;
+  min-height: 100%;
+  font-family: ${({ theme }) => theme.typography.fontFamily.sans};
+  color: ${({ theme }) => theme.colors.text.primary};
+`;
+
+const ListPane = styled.div<{ $hiddenOnMobile: boolean }>`
+  flex: 0 0 40%;
+  min-width: 0;
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.surface};
+
+  ${media.mobile} {
+    flex-basis: 100%;
+    border-right: 0;
+    display: ${({ $hiddenOnMobile }) => ($hiddenOnMobile ? 'none' : 'block')};
+  }
+`;
+
+const DetailPane = styled.section<{ $hiddenOnMobile: boolean }>`
+  flex: 1 1 60%;
+  min-width: 0;
+
+  ${media.mobile} {
+    display: ${({ $hiddenOnMobile }) => ($hiddenOnMobile ? 'none' : 'block')};
+  }
+`;
+
+function bookNameOf(bookId: string): string {
+  return FIXTURE_BOOKS.find((book) => book.id === bookId)?.name ?? '';
+}
+
+function primaryEmail(contact: ContactRef): string | undefined {
+  const emails = contact.emails ?? [];
+  return (emails.find((email) => email.preferred) ?? emails[0])?.value;
+}
+
+function secondaryLine(contact: ContactRef, showBook: boolean): string | undefined {
+  const base =
+    contact.kind === 'group'
+      ? `${contact.memberCount ?? 0} members`
+      : (primaryEmail(contact) ?? contact.organization);
+  if (!showBook) return base;
+  const book = bookNameOf(contact.bookId);
+  return base ? `${base} · ${book}` : book;
+}
+
+function matchesQuery(contact: ContactRef, query: string): boolean {
+  if (!query) return true;
+  const haystack = [
+    contact.displayName,
+    contact.organization ?? '',
+    ...(contact.emails ?? []).map((email) => email.value),
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(query);
+}
+
+/**
+ * Composed webmail address book shell for Storybook demos (P0).
+ * NavRail + WebmailLayout with AddressBookSidebar, a contact list and a detail pane.
+ */
+export function WebmailAddressBook({
+  empty = false,
+  initialBookId = DEFAULT_BOOK_ID,
+}: WebmailAddressBookProps) {
+  const [bookId, setBookId] = useState(initialBookId);
+  const [search, setSearch] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const bookContacts = useMemo(() => {
+    if (empty) return [];
+    return FIXTURE_CONTACTS.filter(
+      (contact) => bookId === ALL_CONTACTS_ID || contact.bookId === bookId,
+    );
+  }, [bookId, empty]);
+
+  const visibleContacts = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return bookContacts.filter((contact) => matchesQuery(contact, query));
+  }, [bookContacts, search]);
+
+  const selectedContact = visibleContacts.find((contact) => contact.id === selectedId);
+  const showBookLabel = bookId === ALL_CONTACTS_ID;
+
+  let listBody;
+  if (bookContacts.length === 0) {
+    listBody = (
+      <EmptyState
+        icon={<ContactsIcon size={32} />}
+        title="This address book is empty"
+        description="Contacts you add here will show up in this list."
+      />
+    );
+  } else if (visibleContacts.length === 0) {
+    listBody = (
+      <EmptyState
+        icon={<ContactsIcon size={32} />}
+        title="No matching contacts"
+        description="Try a different search or clear it."
+      />
+    );
+  } else {
+    listBody = (
+      <div role="listbox" aria-label="Contacts">
+        {visibleContacts.map((contact) => (
+          <ContactListItem
+            key={contact.id}
+            id={contact.id}
+            displayName={contact.displayName}
+            secondary={secondaryLine(contact, showBookLabel)}
+            photoUrl={contact.photoUrl}
+            isGroup={contact.kind === 'group'}
+            selected={contact.id === selectedContact?.id}
+            onSelect={setSelectedId}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  const selectBook = (id: string) => {
+    setBookId(id);
+    setSelectedId(null);
+  };
+
+  return (
+    <Frame>
+      <RailSlot>
+        <NavRail
+          items={NAV_ITEMS}
+          activeId="contacts"
+          onSelect={() => undefined}
+          logo={<BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />}
+        />
+      </RailSlot>
+      <Main>
+        <WebmailLayout
+          header={
+            <HeaderRow>
+              <LogoRow>Duckmail</LogoRow>
+              <HeaderSearchRegion>
+                <WebmailSearchBar
+                  value={search}
+                  onChange={setSearch}
+                  inputProps={{ placeholder: 'Search contacts', 'aria-label': 'Search contacts' }}
+                />
+              </HeaderSearchRegion>
+              <WebmailProfileMenu
+                activeProfileName="Personal"
+                activeProfileId="personal"
+                profiles={PROFILES}
+              />
+            </HeaderRow>
+          }
+          sidebar={
+            <AddressBookSidebar
+              books={FIXTURE_BOOKS}
+              activeBookId={bookId}
+              onSelectBook={selectBook}
+              onCreateContact={() => undefined}
+              onCreateBook={() => undefined}
+            />
+          }
+          mobileTopbar={
+            <>
+              <MobileTitle>Contacts</MobileTitle>
+              <WebmailProfileMenu
+                activeProfileName="Personal"
+                activeProfileId="personal"
+                profiles={PROFILES}
+              />
+            </>
+          }
+        >
+          <Split>
+            <ListPane $hiddenOnMobile={Boolean(selectedContact)}>{listBody}</ListPane>
+            <DetailPane aria-label="Contact details" $hiddenOnMobile={!selectedContact}>
+              {selectedContact ? (
+                <ContactDetailPanel
+                  contact={selectedContact}
+                  bookName={bookNameOf(selectedContact.bookId)}
+                  onBack={() => setSelectedId(null)}
+                />
+              ) : (
+                <EmptyState
+                  icon={<ContactsIcon size={32} />}
+                  title="Select a contact"
+                  description="Details appear here."
+                />
+              )}
+            </DetailPane>
+          </Split>
+        </WebmailLayout>
+      </Main>
+    </Frame>
+  );
+}

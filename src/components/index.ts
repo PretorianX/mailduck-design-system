@@ -34,6 +34,8 @@ export {
   WarningIcon,
   ErrorIcon,
   SuccessIcon,
+  CalendarIcon,
+  ContactsIcon,
   iconRegistry,
 } from './Icons';
 export type { IconProps, IconName, IconSize } from './Icons';
@@ -186,3 +188,29 @@ export {
   WebmailSettingsGrid,
 } from './WebmailSettingsShell';
 export type { WebmailSettingsShellProps } from './WebmailSettingsShell';
+
+export { CalendarToolbar } from './CalendarToolbar';
+export type { CalendarToolbarProps, CalendarViewId } from './CalendarToolbar';
+
+export { CalendarSidebar } from './CalendarSidebar';
+export type {
+  CalendarSidebarProps,
+  CalendarSidebarItem,
+  CalendarKind,
+} from './CalendarSidebar';
+
+export { WebmailCalendar } from './WebmailCalendar';
+export type { WebmailCalendarProps } from './WebmailCalendar';
+
+export { ContactListItem } from './ContactListItem';
+export type { ContactListItemProps } from './ContactListItem';
+
+export { AddressBookSidebar } from './AddressBookSidebar';
+export type {
+  AddressBookSidebarProps,
+  AddressBookSidebarItem,
+  AddressBookKind,
+} from './AddressBookSidebar';
+
+export { WebmailAddressBook } from './WebmailAddressBook';
+export type { WebmailAddressBookProps } from './WebmailAddressBook';
