@@ -22,6 +22,10 @@ interface MailDuckThemeProviderProps {
   children: ReactNode;
   defaultMode?: ThemeMode;
   defaultScheme?: ThemeSchemeId;
+  /** Controlled mode — when set, overrides internal mode state. */
+  mode?: ThemeMode;
+  /** Controlled scheme — when set, overrides internal scheme state. */
+  scheme?: ThemeSchemeId;
 }
 
 const SCHEME_STYLE_ID = 'mailduck-scheme-css';
@@ -39,11 +43,17 @@ export function MailDuckThemeProvider({
   children,
   defaultMode = 'light',
   defaultScheme = DEFAULT_THEME_SCHEME,
+  mode: modeProp,
+  scheme: schemeProp,
 }: MailDuckThemeProviderProps) {
-  const [mode, setMode] = useState<ThemeMode>(defaultMode);
-  const [scheme, setSchemeState] = useState<ThemeSchemeId>(
+  const [modeState, setModeState] = useState<ThemeMode>(defaultMode);
+  const [schemeState, setSchemeState] = useState<ThemeSchemeId>(
     isThemeSchemeId(defaultScheme) ? defaultScheme : DEFAULT_THEME_SCHEME,
   );
+
+  const mode = modeProp ?? modeState;
+  const scheme =
+    schemeProp !== undefined && isThemeSchemeId(schemeProp) ? schemeProp : schemeState;
 
   const theme = useMemo(() => getTheme(scheme, mode), [scheme, mode]);
 
@@ -62,13 +72,20 @@ export function MailDuckThemeProvider({
     () => ({
       mode,
       scheme,
-      toggleMode: () => setMode((m) => (m === 'light' ? 'dark' : 'light')),
-      setMode,
+      toggleMode: () => {
+        if (modeProp !== undefined) return;
+        setModeState((m) => (m === 'light' ? 'dark' : 'light'));
+      },
+      setMode: (next) => {
+        if (modeProp !== undefined) return;
+        setModeState(next);
+      },
       setScheme: (next) => {
+        if (schemeProp !== undefined) return;
         if (isThemeSchemeId(next)) setSchemeState(next);
       },
     }),
-    [mode, scheme],
+    [mode, scheme, modeProp, schemeProp],
   );
 
   return (

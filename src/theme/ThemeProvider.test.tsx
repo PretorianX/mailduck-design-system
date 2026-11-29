@@ -49,4 +49,17 @@ describe('MailDuckThemeProvider schemes', () => {
     expect(style?.textContent).toContain("[data-scheme='pure-email']");
     expect(style?.textContent).toContain('--accent-color: #0d9488');
   });
+
+  it('supports controlled mode and scheme props', () => {
+    render(
+      <MailDuckThemeProvider mode="dark" scheme="pure-email">
+        <Probe />
+      </MailDuckThemeProvider>,
+    );
+    expect(screen.getByTestId('mode')).toHaveTextContent('dark');
+    expect(screen.getByTestId('scheme')).toHaveTextContent('pure-email');
+    fireEvent.click(screen.getByRole('button', { name: 'pure-email' }));
+    // Controlled scheme ignores internal setScheme
+    expect(screen.getByTestId('scheme')).toHaveTextContent('pure-email');
+  });
 });
