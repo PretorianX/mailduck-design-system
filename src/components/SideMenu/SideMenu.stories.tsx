@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import styled from 'styled-components';
 import { SideMenu } from './SideMenu';
 import type { SideMenuItem } from './SideMenu';
@@ -115,6 +116,18 @@ const meta: Meta<typeof SideMenu> = {
 
 export default meta;
 type Story = StoryObj<typeof SideMenu>;
+type SideMenuStoryProps = ComponentProps<typeof SideMenu>;
+
+function StatefulSideMenuStory(args: SideMenuStoryProps) {
+  const [activeId, setActiveId] = useState(args.activeId);
+  return (
+    <SideMenu
+      {...args}
+      activeId={activeId}
+      onSelect={(id) => setActiveId(id)}
+    />
+  );
+}
 
 export const Default: Story = {
   args: {
@@ -122,16 +135,7 @@ export const Default: Story = {
     activeId: 'inbox',
     onSelect: () => {},
   },
-  render: (args) => {
-    const [activeId, setActiveId] = useState(args.activeId);
-    return (
-      <SideMenu
-        {...args}
-        activeId={activeId}
-        onSelect={(id) => setActiveId(id)}
-      />
-    );
-  },
+  render: (args) => <StatefulSideMenuStory {...args} />,
 };
 
 export const WithCollapsibleSection: Story = {
@@ -141,16 +145,7 @@ export const WithCollapsibleSection: Story = {
     onSelect: () => {},
     defaultExpandedIds: ['threads'],
   },
-  render: (args) => {
-    const [activeId, setActiveId] = useState(args.activeId);
-    return (
-      <SideMenu
-        {...args}
-        activeId={activeId}
-        onSelect={(id) => setActiveId(id)}
-      />
-    );
-  },
+  render: (args) => <StatefulSideMenuStory {...args} />,
 };
 
 export const WithHeader: Story = {
@@ -165,14 +160,5 @@ export const WithHeader: Story = {
       </>
     ),
   },
-  render: (args) => {
-    const [activeId, setActiveId] = useState(args.activeId);
-    return (
-      <SideMenu
-        {...args}
-        activeId={activeId}
-        onSelect={(id) => setActiveId(id)}
-      />
-    );
-  },
+  render: (args) => <StatefulSideMenuStory {...args} />,
 };

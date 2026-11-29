@@ -4,6 +4,13 @@ import { ActionMenuItem } from './ActionMenuItem';
 const meta: Meta<typeof ActionMenuItem> = {
   title: 'Components/ActionMenuItem',
   component: ActionMenuItem,
+  decorators: [
+    (Story) => (
+      <div role="menu" style={{ width: 200 }}>
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {
     variant: {
       control: 'select',

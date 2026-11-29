@@ -39,4 +39,13 @@ describe('Input', () => {
     expect(screen.getByText('Invalid')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('test')).toBeInTheDocument();
   });
+
+  it('uses warm border and surface styling', () => {
+    renderWithTheme(<Input placeholder="Type" />);
+
+    const inputRow = screen.getByPlaceholderText('Type').parentElement;
+
+    expect(inputRow).toHaveStyleRule('border-color', lightTheme.colors.border);
+    expect(inputRow).toHaveStyleRule('background', lightTheme.colors.surface);
+  });
 });

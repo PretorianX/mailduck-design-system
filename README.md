@@ -1,38 +1,56 @@
-# @mailduck/design-system
+# @pretorianx/mailduck-design-system
 
-Shared React component library for the MailDuck Portal ecosystem. Built with TypeScript, styled-components, and Storybook.
+Shared React component library for MailDuck / DuckWebmail. Built with TypeScript, styled-components, and Storybook.
 
-## Getting Started
+Published to **GitHub Packages** (`npm.pkg.github.com`).
+
+## Install (consumers)
+
+GitHub Packages needs an auth token even for public packages.
+
+```bash
+# .npmrc (project or user)
+@pretorianx:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```bash
+npm install @pretorianx/mailduck-design-system
+```
+
+In GitHub Actions, `GITHUB_TOKEN` works for packages under the same user/org when `packages: read` is granted.
+
+## Local development
 
 ```bash
 npm install
 npm run storybook
 ```
 
-Storybook will open at [http://localhost:6006](http://localhost:6006).
+Storybook: [http://localhost:6006](http://localhost:6006).
 
 ## Scripts
 
 | Command | Description |
 |---------|-------------|
-| `npm run storybook` | Start Storybook dev server on port 6006 |
-| `npm run build-storybook` | Build static Storybook site |
+| `npm run storybook` | Start Storybook on port 6006 |
+| `npm run build-storybook` | Build static Storybook |
 | `npm run build` | Compile TypeScript to `dist/` |
-| `npm test` | Run Jest tests |
-| `npm run lint` | Lint source files |
-
-## Components
-
-| Component | Variants | Description |
-|-----------|----------|-------------|
-| `Button` | primary, secondary, ghost | Action trigger with size options (sm, md, lg) |
-| `Input` | default, error | Text input with label and helper text support |
-| `Card` | default, elevated | Content container with padding options |
+| `npm test` | Jest |
+| `npm run lint` | ESLint |
+| `npm publish` | Publish to GitHub Packages (CI on `v*` tags) |
 
 ## Usage
 
 ```tsx
-import { Button, Input, Card, MailDuckThemeProvider } from '@mailduck/design-system';
+import {
+  Button,
+  Input,
+  Card,
+  MailDuckThemeProvider,
+  MailMessageList,
+  WebmailLayout,
+} from '@pretorianx/mailduck-design-system';
 
 function App() {
   return (
@@ -46,31 +64,18 @@ function App() {
 }
 ```
 
-## Design Tokens
-
-Colors, typography, and spacing tokens are exported from `@mailduck/design-system` for use in consuming applications:
+## Design tokens
 
 ```tsx
-import { colors, spacing, typography } from '@mailduck/design-system';
+import { colors, spacing, typography } from '@pretorianx/mailduck-design-system';
 ```
 
-## Theming
+## Publishing
 
-Wrap your app with `MailDuckThemeProvider` to enable light/dark mode. Use the `useThemeMode` hook to toggle:
+1. Bump `version` in `package.json`
+2. Commit and tag: `git tag v0.2.0 && git push origin v0.2.0`
+3. The `publish` workflow builds, tests, and publishes to GitHub Packages
 
-```tsx
-import { useThemeMode } from '@mailduck/design-system';
+## License
 
-function ThemeToggle() {
-  const { mode, toggleMode } = useThemeMode();
-  return <button onClick={toggleMode}>Current: {mode}</button>;
-}
-```
-
-## i18n
-
-All user-facing strings should use internationalization. i18n integration is planned but not yet implemented. When adding components with visible text, design them to accept string props rather than hardcoding text content.
-
-## Contributing
-
-Follow the TDD workflow: write tests first, implement the component, add Storybook stories. See `.cursor/skills/design-system/components-guide.md` for detailed conventions.
+MIT

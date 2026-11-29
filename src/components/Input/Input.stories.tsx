@@ -55,14 +55,14 @@ type Story = StoryObj<typeof Input>;
 export const Default: Story = {
   args: {
     label: 'Email',
-    placeholder: 'olivia@untitledui.com',
+    placeholder: 'alex@mailduck.io',
   },
 };
 
 export const WithLeadingIcon: Story = {
   args: {
     label: 'Email',
-    placeholder: 'olivia@untitledui.com',
+    placeholder: 'alex@mailduck.io',
     leadingIcon: <MailIcon />,
   },
 };
@@ -70,7 +70,7 @@ export const WithLeadingIcon: Story = {
 export const WithTrailingIcon: Story = {
   args: {
     label: 'Search',
-    placeholder: 'Search...',
+    placeholder: 'Search messages...',
     leadingIcon: <SearchIcon />,
     trailingIcon: <ClearIcon />,
   },
@@ -78,18 +78,17 @@ export const WithTrailingIcon: Story = {
 
 export const WithPrefix: Story = {
   args: {
-    label: 'Website',
-    placeholder: 'www.untitledui.com',
-    prefix: 'http://',
+    label: 'Alias domain',
+    placeholder: 'mailduck.io',
+    prefix: '@',
   },
 };
 
 export const WithSuffix: Story = {
   args: {
-    label: 'Sale amount',
-    placeholder: '1,000.00',
-    prefix: '$',
-    suffix: 'USD',
+    label: 'Mailbox quota',
+    placeholder: '1024',
+    suffix: 'MB',
   },
 };
 
@@ -97,18 +96,18 @@ export const Error: Story = {
   args: {
     variant: 'error',
     label: 'Email',
-    placeholder: 'olivia@untitledui.com',
+    placeholder: 'alex@mailduck.io',
     leadingIcon: <MailIcon />,
     trailingIcon: <ClearIcon />,
-    helperText: 'This is an error message.',
+    helperText: 'Use a valid MailDuck address.',
   },
 };
 
 export const WithHelperText: Story = {
   args: {
-    label: 'Description',
-    placeholder: 'Enter a description...',
-    helperText: 'This is a hint text to help user.',
+    label: 'Mailbox note',
+    placeholder: 'Add internal context...',
+    helperText: 'Visible only to admins.',
   },
 };
 

@@ -34,6 +34,7 @@ const InputRow = styled.div<{ $variant: InputVariant; $focused?: boolean }>`
   height: 44px;
   border-radius: ${({ theme }) => theme.borderRadius.md};
   border: 1px solid;
+  background: ${({ theme }) => theme.colors.surface};
   transition: all 0.2s ease;
   overflow: hidden;
 
@@ -44,23 +45,19 @@ const InputRow = styled.div<{ $variant: InputVariant; $focused?: boolean }>`
           box-shadow: 0 0 0 3px ${theme.colors.error}12;
         `
       : css`
-          border-color: ${adaptiveColor(
-            theme,
-            'rgba(0, 0, 0, 0.12)',
-            'rgba(255, 255, 255, 0.12)',
-          )};
+          border-color: ${theme.colors.border};
 
           &:hover {
             border-color: ${adaptiveColor(
               theme,
-              'rgba(0, 0, 0, 0.25)',
-              'rgba(255, 255, 255, 0.25)',
+              theme.colors.text.disabled,
+              'rgba(255, 255, 255, 0.28)',
             )};
           }
 
           &:focus-within {
             border-color: ${theme.colors.primary};
-            box-shadow: 0 0 0 3px ${theme.colors.primary}18;
+            box-shadow: 0 0 0 3px ${theme.colors.primaryLight};
           }
         `}
 `;
@@ -75,9 +72,8 @@ const Addon = styled.span`
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   color: ${({ theme }) => theme.colors.text.secondary};
   background: ${({ theme }) =>
-    adaptiveColor(theme, 'rgba(0, 0, 0, 0.03)', 'rgba(255, 255, 255, 0.04)')};
-  border-right: 1px solid ${({ theme }) =>
-    adaptiveColor(theme, 'rgba(0, 0, 0, 0.08)', 'rgba(255, 255, 255, 0.08)')};
+    adaptiveColor(theme, theme.colors.background, 'rgba(255, 255, 255, 0.04)')};
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
   white-space: nowrap;
   user-select: none;
   flex-shrink: 0;
@@ -85,8 +81,7 @@ const Addon = styled.span`
 
 const SuffixAddon = styled(Addon)`
   border-right: none;
-  border-left: 1px solid ${({ theme }) =>
-    adaptiveColor(theme, 'rgba(0, 0, 0, 0.08)', 'rgba(255, 255, 255, 0.08)')};
+  border-left: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const IconSlot = styled.span<{ $position: 'leading' | 'trailing' }>`

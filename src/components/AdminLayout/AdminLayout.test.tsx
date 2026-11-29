@@ -102,4 +102,21 @@ describe('AdminLayout', () => {
     const dialog = screen.getByRole('dialog', { name: 'Menu' });
     expect(dialog).toHaveTextContent('Mobile Sidebar Content');
   });
+
+  it('uses Apricot Slate shell surfaces', () => {
+    const { container } = renderWithTheme(
+      <AdminLayout sidebar={<div>Side</div>}>
+        <div>Content</div>
+      </AdminLayout>,
+    );
+
+    expect(container.firstChild).toHaveStyleRule(
+      'background',
+      lightTheme.colors.background,
+    );
+    expect(container.querySelector('aside')).toHaveStyleRule(
+      'border-right',
+      `1px solid ${lightTheme.colors.border}`,
+    );
+  });
 });

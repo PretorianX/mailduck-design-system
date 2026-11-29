@@ -33,13 +33,9 @@ const variantStyles = {
     color: ${({ theme }) => theme.colors.text.secondary};
   `,
   accent: css`
-    background: linear-gradient(
-      135deg,
-      ${({ theme }) => theme.colors.brand.duckOrange},
-      ${({ theme }) => theme.colors.brand.duckOrangeLight}
-    );
-    color: #fff;
-    box-shadow: 0 2px 4px rgba(247, 148, 29, 0.25);
+    background: ${({ theme }) => theme.colors.primaryLight};
+    color: ${({ theme }) => theme.colors.primaryDark};
+    border: 1px solid ${({ theme }) => theme.colors.primaryLight};
   `,
   error: css`
     background: ${({ theme }) => theme.colors.errorLight};

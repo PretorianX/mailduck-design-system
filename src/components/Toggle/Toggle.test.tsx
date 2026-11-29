@@ -42,4 +42,21 @@ describe('Toggle', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
+
+  it('uses Apricot Slate styling when pressed', () => {
+    renderWithTheme(
+      <Toggle pressed={true} onToggle={() => {}}>
+        Filter
+      </Toggle>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Filter' })).toHaveStyleRule(
+      'background',
+      lightTheme.colors.primary,
+    );
+    expect(screen.getByRole('button', { name: 'Filter' })).toHaveStyleRule(
+      'box-shadow',
+      lightTheme.shadows.sm,
+    );
+  });
 });

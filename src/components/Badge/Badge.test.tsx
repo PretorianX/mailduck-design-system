@@ -44,4 +44,17 @@ describe('Badge', () => {
     );
     expect(screen.getByText('1')).toBeInTheDocument();
   });
+
+  it('uses a subtle orange accent treatment', () => {
+    renderWithTheme(<Badge variant="accent">New</Badge>);
+
+    expect(screen.getByText('New')).toHaveStyleRule(
+      'background',
+      lightTheme.colors.primaryLight,
+    );
+    expect(screen.getByText('New')).toHaveStyleRule(
+      'color',
+      lightTheme.colors.primaryDark,
+    );
+  });
 });

@@ -1,3 +1,43 @@
+export {
+  PaperclipIcon,
+  StarIcon,
+  StarFilledIcon,
+  MoreHorizontalIcon,
+  MoreVerticalIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  SearchIcon,
+  CloseIcon,
+  PencilIcon,
+  InboxIcon,
+  SendIcon,
+  DraftIcon,
+  ArchiveIcon,
+  TrashIcon,
+  FolderIcon,
+  SettingsIcon,
+  UserIcon,
+  MailIcon,
+  MailUnreadIcon,
+  MailReadIcon,
+  ReplyIcon,
+  ForwardIcon,
+  DownloadIcon,
+  CheckIcon,
+  PlusIcon,
+  MenuIcon,
+  RefreshIcon,
+  FilterIcon,
+  InfoIcon,
+  WarningIcon,
+  ErrorIcon,
+  SuccessIcon,
+  iconRegistry,
+} from './components/Icons';
+export type { IconProps, IconName, IconSize } from './components/Icons';
+
 export { Button } from './components/Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './components/Button';
 
@@ -93,6 +133,62 @@ export type { UserSpaceLayoutProps } from './components/UserSpaceLayout';
 
 export { WebmailLayout } from './components/WebmailLayout';
 export type { WebmailLayoutProps } from './components/WebmailLayout';
+
+export { MailFolderTree } from './components/MailFolderTree';
+export type { MailFolderTreeProps, MailFolderTreeItem } from './components/MailFolderTree';
+
+export {
+  MailMessageRow,
+  MAIL_MESSAGE_DRAG_TYPE,
+  MAIL_MESSAGE_ROW_COLLAPSED_HEIGHT_DESKTOP,
+} from './components/MailMessageRow';
+export type {
+  MailMessageRowProps,
+  MailMessageAttachment,
+  MailSwipeAction,
+  MailSwipeActionTone,
+} from './components/MailMessageRow';
+
+export { MailMessageList } from './components/MailMessageList';
+export type {
+  MailMessageListProps,
+  MailMessageListItem,
+} from './components/MailMessageList';
+
+export { MessageActionsSheet } from './components/MessageActionsSheet';
+export type { MessageActionsSheetProps } from './components/MessageActionsSheet';
+
+export { AttachmentActionsSheet } from './components/AttachmentActionsSheet';
+export type { AttachmentActionsSheetProps } from './components/AttachmentActionsSheet';
+
+export { FolderOperationModal } from './components/FolderOperationModal';
+export type {
+  FolderOperationModalProps,
+  FolderOperationMode,
+  FolderOperationOption,
+} from './components/FolderOperationModal';
+
+export { ComposeEmailModal } from './components/ComposeEmailModal';
+export type {
+  ComposeEmailModalProps,
+  ComposeAttachment,
+} from './components/ComposeEmailModal';
+
+export { WebmailSearchBar } from './components/WebmailSearchBar';
+export type { WebmailSearchBarProps } from './components/WebmailSearchBar';
+
+export { WebmailProfileMenu } from './components/WebmailProfileMenu';
+export type { WebmailProfileMenuProps, WebmailProfile } from './components/WebmailProfileMenu';
+
+export {
+  WebmailSettingsShell,
+  WebmailSettingsField,
+  WebmailSettingsLabel,
+  WebmailSettingsSelect,
+  WebmailSettingsHint,
+  WebmailSettingsGrid,
+} from './components/WebmailSettingsShell';
+export type { WebmailSettingsShellProps } from './components/WebmailSettingsShell';
 
 export { MailDuckThemeProvider, useThemeMode } from './theme';
 export { lightTheme, darkTheme } from './theme';

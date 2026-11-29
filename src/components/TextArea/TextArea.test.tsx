@@ -38,4 +38,17 @@ describe('TextArea', () => {
     });
     expect(onChange).toHaveBeenCalledTimes(1);
   });
+
+  it('uses warm border and surface styling', () => {
+    renderWithTheme(<TextArea placeholder="Type" />);
+
+    expect(screen.getByPlaceholderText('Type')).toHaveStyleRule(
+      'border-color',
+      lightTheme.colors.border,
+    );
+    expect(screen.getByPlaceholderText('Type')).toHaveStyleRule(
+      'background',
+      lightTheme.colors.surface,
+    );
+  });
 });

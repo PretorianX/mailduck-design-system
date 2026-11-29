@@ -23,6 +23,8 @@ const Overlay = styled.div`
 const Panel = styled.div`
   background: ${({ theme }) => theme.colors.surface};
   color: ${({ theme }) => theme.colors.text.primary};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-bottom: none;
   border-radius: ${({ theme }) =>
     `${theme.borderRadius['3xl']} ${theme.borderRadius['3xl']} 0 0`};
   max-width: 520px;
@@ -62,7 +64,12 @@ const CloseButton = styled.button`
 
   &:hover {
     background: ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.08)')};
+      adaptiveColor(theme, theme.colors.primaryLight, 'rgba(255,255,255,0.08)')};
+  }
+
+  &:focus-visible {
+    outline: 3px solid ${({ theme }) => theme.colors.primaryLight};
+    outline-offset: 3px;
   }
 `;
 
@@ -100,7 +107,7 @@ export function MobileMenu({ open, onClose, title, children }: MobileMenuProps) 
             ✕
           </CloseButton>
         </PanelHeader>
-        <PanelBody>{children}</PanelBody>
+        <PanelBody tabIndex={0}>{children}</PanelBody>
       </Panel>
     </Overlay>
   );

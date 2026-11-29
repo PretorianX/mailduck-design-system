@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import styled from 'styled-components';
 import { NavRail } from './NavRail';
 import type { NavRailItem } from './NavRail';
@@ -43,7 +44,7 @@ const SettingsIcon = () => (
 );
 
 const LogoIcon = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" style={{ width: 32, height: 32 }} />
+  <BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />
 );
 
 const defaultItems: NavRailItem[] = [
@@ -76,6 +77,29 @@ const meta: Meta<typeof NavRail> = {
 
 export default meta;
 type Story = StoryObj<typeof NavRail>;
+type NavRailStoryProps = ComponentProps<typeof NavRail>;
+
+function StatefulNavRailStory(args: NavRailStoryProps) {
+  const [activeId, setActiveId] = useState(args.activeId);
+  return (
+    <NavRail
+      {...args}
+      activeId={activeId}
+      onSelect={(id) => setActiveId(id)}
+    />
+  );
+}
+
+function EmptyNavRailStory(args: NavRailStoryProps) {
+  const [activeId, setActiveId] = useState<string | undefined>(undefined);
+  return (
+    <NavRail
+      {...args}
+      activeId={activeId}
+      onSelect={(id) => setActiveId(id)}
+    />
+  );
+}
 
 export const Default: Story = {
   args: {
@@ -83,16 +107,7 @@ export const Default: Story = {
     activeId: 'inbox',
     onSelect: () => {},
   },
-  render: (args) => {
-    const [activeId, setActiveId] = useState(args.activeId);
-    return (
-      <NavRail
-        {...args}
-        activeId={activeId}
-        onSelect={(id) => setActiveId(id)}
-      />
-    );
-  },
+  render: (args) => <StatefulNavRailStory {...args} />,
 };
 
 export const WithLogo: Story = {
@@ -102,16 +117,7 @@ export const WithLogo: Story = {
     logo: <LogoIcon />,
     onSelect: () => {},
   },
-  render: (args) => {
-    const [activeId, setActiveId] = useState(args.activeId);
-    return (
-      <NavRail
-        {...args}
-        activeId={activeId}
-        onSelect={(id) => setActiveId(id)}
-      />
-    );
-  },
+  render: (args) => <StatefulNavRailStory {...args} />,
 };
 
 export const NoActiveItem: Story = {
@@ -119,14 +125,5 @@ export const NoActiveItem: Story = {
     items: defaultItems,
     onSelect: () => {},
   },
-  render: (args) => {
-    const [activeId, setActiveId] = useState<string | undefined>(undefined);
-    return (
-      <NavRail
-        {...args}
-        activeId={activeId}
-        onSelect={(id) => setActiveId(id)}
-      />
-    );
-  },
+  render: (args) => <EmptyNavRailStory {...args} />,
 };

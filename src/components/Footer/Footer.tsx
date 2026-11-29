@@ -117,12 +117,12 @@ const BottomRow = styled.div`
 
 const Copyright = styled.span`
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
-  color: ${({ theme }) => theme.colors.text.disabled};
+  color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
 const BottomSlot = styled.div`
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
-  color: ${({ theme }) => theme.colors.text.disabled};
+  color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
 export function FooterLinkGroup({ title, links }: FooterLinkGroupProps) {
@@ -130,7 +130,7 @@ export function FooterLinkGroup({ title, links }: FooterLinkGroupProps) {
     <GroupColumn>
       <GroupTitle>{title}</GroupTitle>
       {links.map((link) => (
-        <GroupLink key={link.href} href={link.href}>
+        <GroupLink key={link.label} href={link.href}>
           {link.label}
         </GroupLink>
       ))}

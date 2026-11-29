@@ -1,4 +1,4 @@
-import { TextareaHTMLAttributes, forwardRef } from 'react';
+import { TextareaHTMLAttributes, forwardRef, useId } from 'react';
 import styled, { css } from 'styled-components';
 import { adaptiveColor } from '../../theme/helpers';
 
@@ -35,7 +35,7 @@ const StyledTextArea = styled.textarea<{ $variant: TextAreaVariant }>`
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   font-size: ${({ theme }) => theme.typography.fontSize.md};
   color: ${({ theme }) => theme.colors.text.primary};
-  background: transparent;
+  background: ${({ theme }) => theme.colors.surface};
   line-height: ${({ theme }) => theme.typography.lineHeight.normal};
   transition: all 0.2s ease;
   box-sizing: border-box;
@@ -56,23 +56,19 @@ const StyledTextArea = styled.textarea<{ $variant: TextAreaVariant }>`
           box-shadow: 0 0 0 3px ${theme.colors.error}12;
         `
       : css`
-          border-color: ${adaptiveColor(
-            theme,
-            'rgba(0, 0, 0, 0.12)',
-            'rgba(255, 255, 255, 0.12)',
-          )};
+          border-color: ${theme.colors.border};
 
           &:hover {
             border-color: ${adaptiveColor(
               theme,
-              'rgba(0, 0, 0, 0.25)',
-              'rgba(255, 255, 255, 0.25)',
+              theme.colors.text.disabled,
+              'rgba(255, 255, 255, 0.28)',
             )};
           }
 
           &:focus {
             border-color: ${theme.colors.primary};
-            box-shadow: 0 0 0 3px ${theme.colors.primary}18;
+            box-shadow: 0 0 0 3px ${theme.colors.primaryLight};
           }
         `}
 `;
@@ -86,10 +82,12 @@ const HelperText = styled.span<{ $variant: TextAreaVariant }>`
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
   ({ variant = 'default', label, helperText, id, ...props }, ref) => {
+    const generatedId = useId();
+    const finalId = id || generatedId;
     return (
       <Wrapper>
-        {label && <Label htmlFor={id}>{label}</Label>}
-        <StyledTextArea ref={ref} id={id} $variant={variant} {...props} />
+        {label && <Label htmlFor={finalId}>{label}</Label>}
+        <StyledTextArea ref={ref} id={finalId} $variant={variant} {...props} />
         {helperText && (
           <HelperText $variant={variant}>{helperText}</HelperText>
         )}

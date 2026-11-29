@@ -23,10 +23,9 @@ const StyledNav = styled.nav`
   align-items: center;
   padding: ${({ theme }) => theme.spacing.md} 0;
   gap: ${({ theme }) => theme.spacing.xs};
-  background: ${({ theme }) => theme.colors.surface};
-  border-right: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
+  background: ${({ theme }) =>
+    adaptiveColor(theme, theme.colors.gray[200], theme.colors.surface)};
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const LogoSlot = styled.div`
@@ -41,11 +40,11 @@ const LogoSlot = styled.div`
 const StyledButton = styled.button<{ $active: boolean }>`
   width: 40px;
   height: 40px;
-  border: none;
+  border: 1px solid transparent;
   background: ${({ theme, $active }) =>
-    $active ? theme.colors.primary : 'transparent'};
+    $active ? theme.colors.primaryLight : 'transparent'};
   color: ${({ theme, $active }) =>
-    $active ? '#fff' : theme.colors.text.secondary};
+    $active ? theme.colors.primaryDark : theme.colors.text.secondary};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   cursor: pointer;
   display: flex;
@@ -56,13 +55,13 @@ const StyledButton = styled.button<{ $active: boolean }>`
   &:hover {
     background: ${({ theme, $active }) =>
       $active
-        ? theme.colors.primaryDark
-        : adaptiveColor(theme, 'rgba(0,0,0,0.04)', 'rgba(255,255,255,0.06)')};
+        ? theme.colors.primaryLight
+        : adaptiveColor(theme, 'rgba(255,255,255,0.62)', 'rgba(255,255,255,0.06)')};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.accent};
-    outline-offset: 2px;
+    outline: 3px solid ${({ theme }) => theme.colors.primaryLight};
+    outline-offset: 3px;
   }
 `;
 

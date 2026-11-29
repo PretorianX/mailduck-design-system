@@ -24,9 +24,7 @@ const StyledHeader = styled.header<{ $sticky: boolean }>`
   padding: 0 ${({ theme }) => theme.spacing.lg};
   background: ${({ theme }) => theme.colors.surface};
   color: ${({ theme }) => theme.colors.text.primary};
-  border-bottom: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   overflow: hidden;
 
@@ -47,7 +45,7 @@ const StyledHeader = styled.header<{ $sticky: boolean }>`
       backdrop-filter: blur(12px);
       background: ${adaptiveColor(
         theme,
-        'rgba(255,255,255,0.85)',
+        'rgba(255, 253, 248, 0.88)',
         'rgba(30,38,53,0.85)',
       )};
     `}
@@ -99,13 +97,13 @@ const Nav = styled.nav`
       background: ${({ theme }) =>
         adaptiveColor(
           theme,
-          'rgba(0,0,0,0.04)',
+          theme.colors.primaryLight,
           'rgba(255,255,255,0.06)',
         )};
     }
 
     &[aria-current='page'] {
-      color: ${({ theme }) => theme.colors.primary};
+      color: ${({ theme }) => theme.colors.primaryDark};
       font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
     }
   }

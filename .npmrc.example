@@ -1,0 +1,3 @@
+# GitHub Packages (required to install @pretorianx/*)
+@pretorianx:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}

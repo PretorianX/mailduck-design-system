@@ -44,7 +44,7 @@ const Label = styled.span`
 
 const FileName = styled.code`
   font-size: 11px;
-  color: ${({ theme }) => theme.colors.text.disabled};
+  color: ${({ theme }) => theme.colors.text.secondary};
   font-family: monospace;
 `;
 

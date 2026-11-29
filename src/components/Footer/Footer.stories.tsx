@@ -3,7 +3,7 @@ import { Footer } from './Footer';
 import { BrandIcon } from '../Header';
 
 const DuckLogo = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" style={{ width: 24, height: 24 }} />
+  <BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 24, height: 24 }} />
 );
 
 const TwitterIcon = () => (

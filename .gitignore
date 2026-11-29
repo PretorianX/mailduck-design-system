@@ -1,6 +1,11 @@
 node_modules/
 dist/
 storybook-static/
+storybook.log
+debug-storybook.log
+screenshots/
 coverage/
+.superpowers/
+.tmp/
 *.tsbuildinfo
 .DS_Store

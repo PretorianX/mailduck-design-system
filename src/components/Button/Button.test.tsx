@@ -51,4 +51,26 @@ describe('Button', () => {
     );
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
+
+  it('uses restrained Apricot Slate styling for primary actions', () => {
+    renderWithTheme(<Button>Send message</Button>);
+
+    expect(screen.getByRole('button')).toHaveStyleRule(
+      'background',
+      `linear-gradient(180deg, ${lightTheme.colors.brand.duckOrangeLight} 0%, ${lightTheme.colors.primary} 100%)`,
+    );
+  });
+
+  it('uses warm surface treatment for secondary actions', () => {
+    renderWithTheme(<Button variant="secondary">Cancel</Button>);
+
+    expect(screen.getByRole('button')).toHaveStyleRule(
+      'border',
+      `1px solid ${lightTheme.colors.border}`,
+    );
+    expect(screen.getByRole('button')).toHaveStyleRule(
+      'background',
+      'linear-gradient(180deg, #FFFFFF 0%, #FBF8F3 100%)',
+    );
+  });
 });

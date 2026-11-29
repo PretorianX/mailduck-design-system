@@ -52,6 +52,36 @@ const meta: Meta<typeof DropdownMenu> = {
 export default meta;
 type Story = StoryObj<typeof DropdownMenu>;
 
+function DropdownMenuSelectionStory() {
+  const [selected, setSelected] = useState('inbox');
+  const options = [
+    { id: 'inbox', label: 'Inbox' },
+    { id: 'sent', label: 'Sent' },
+    { id: 'drafts', label: 'Drafts' },
+    { id: 'archive', label: 'Archive' },
+  ];
+
+  return (
+    <DropdownMenu
+      trigger={
+        <Button variant="secondary" size="sm">
+          {options.find((o) => o.id === selected)?.label} ▾
+        </Button>
+      }
+    >
+      {options.map((opt) => (
+        <DropdownMenuItem
+          key={opt.id}
+          selected={selected === opt.id}
+          onSelect={() => setSelected(opt.id)}
+        >
+          {opt.label}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenu>
+  );
+}
+
 export const Actions: Story = {
   render: () => (
     <DropdownMenu trigger={<Button variant="secondary" size="sm">Actions ▾</Button>}>
@@ -76,34 +106,7 @@ export const Actions: Story = {
 };
 
 export const WithSelection: Story = {
-  render: () => {
-    const [selected, setSelected] = useState('inbox');
-    const options = [
-      { id: 'inbox', label: 'Inbox' },
-      { id: 'sent', label: 'Sent' },
-      { id: 'drafts', label: 'Drafts' },
-      { id: 'archive', label: 'Archive' },
-    ];
-    return (
-      <DropdownMenu
-        trigger={
-          <Button variant="secondary" size="sm">
-            {options.find((o) => o.id === selected)?.label} ▾
-          </Button>
-        }
-      >
-        {options.map((opt) => (
-          <DropdownMenuItem
-            key={opt.id}
-            selected={selected === opt.id}
-            onSelect={() => setSelected(opt.id)}
-          >
-            {opt.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenu>
-    );
-  },
+  render: () => <DropdownMenuSelectionStory />,
 };
 
 export const ContextMenu: Story = {

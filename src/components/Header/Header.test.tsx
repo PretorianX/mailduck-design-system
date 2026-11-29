@@ -115,4 +115,13 @@ describe('Header', () => {
     expect(link).toHaveAttribute('href', '/');
     expect(link).toHaveTextContent('Logo');
   });
+
+  it('uses the theme border for the shell divider', () => {
+    renderWithTheme(<Header logo={<span>Logo</span>} />);
+
+    expect(screen.getByRole('banner')).toHaveStyleRule(
+      'border-bottom',
+      `1px solid ${lightTheme.colors.border}`,
+    );
+  });
 });

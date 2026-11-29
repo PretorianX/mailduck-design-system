@@ -8,6 +8,10 @@ const FontReset = createGlobalStyle`
   *, *::before, *::after {
     font-family: 'Google Sans Variable', 'Google Sans', system-ui, sans-serif;
   }
+
+  body {
+    background: ${({ theme }) => theme.colors.background};
+  }
 `;
 
 const preview: Preview = {
@@ -17,6 +21,9 @@ const preview: Preview = {
         color: /(background|color)$/i,
         date: /Date$/i,
       },
+    },
+    a11y: {
+      test: 'error',
     },
   },
   globalTypes: {
@@ -39,18 +46,24 @@ const preview: Preview = {
   decorators: [
     (Story, context) => {
       const theme = context.globals.theme === 'dark' ? darkTheme : lightTheme;
+      const isFullscreen = context.parameters?.layout === 'fullscreen';
+      const wrapperStyle: React.CSSProperties = isFullscreen
+        ? {
+            background: theme.colors.background,
+            color: theme.colors.text.primary,
+            fontFamily: theme.typography.fontFamily.sans,
+          }
+        : {
+            background: theme.colors.background,
+            color: theme.colors.text.primary,
+            padding: '24px',
+            minHeight: '100vh',
+            fontFamily: theme.typography.fontFamily.sans,
+          };
       return (
         <ThemeProvider theme={theme}>
           <FontReset />
-          <div
-            style={{
-              background: theme.colors.background,
-              color: theme.colors.text.primary,
-              padding: '24px',
-              minHeight: '100vh',
-              fontFamily: theme.typography.fontFamily.sans,
-            }}
-          >
+          <div style={wrapperStyle}>
             <Story />
           </div>
         </ThemeProvider>

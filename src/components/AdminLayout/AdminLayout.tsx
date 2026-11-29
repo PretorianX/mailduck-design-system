@@ -44,7 +44,7 @@ const LayoutRoot = styled.div`
   }
 `;
 
-const HeaderSlot = styled.header`
+const HeaderSlot = styled.div`
   grid-area: header;
   position: sticky;
   top: 0;
@@ -55,10 +55,9 @@ const SidebarSlot = styled.aside`
   grid-area: sidebar;
   display: none;
   flex-direction: column;
-  background: ${({ theme }) => theme.colors.surface};
-  border-right: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
+  background: ${({ theme }) =>
+    adaptiveColor(theme, theme.colors.gray[200], theme.colors.surface)};
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -93,6 +92,7 @@ const Main = styled.main`
   grid-area: main;
   overflow-y: auto;
   padding: ${({ theme }) => theme.spacing.lg};
+  background: ${({ theme }) => theme.colors.background};
 `;
 
 export function AdminLayout(props: AdminLayoutProps) {
@@ -110,7 +110,7 @@ export function AdminLayout(props: AdminLayoutProps) {
     <LayoutRoot>
       {header && <HeaderSlot>{header}</HeaderSlot>}
 
-      <SidebarSlot>
+      <SidebarSlot aria-hidden={mobileOpen ? "true" : undefined}>
         {sidebarCollapsed && (
           <CollapsedContent>{sidebarCollapsed}</CollapsedContent>
         )}

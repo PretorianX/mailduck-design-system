@@ -24,12 +24,11 @@ const StyledNav = styled.nav`
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: ${({ theme }) => theme.colors.surface};
+  background: ${({ theme }) =>
+    adaptiveColor(theme, theme.colors.gray[200], theme.colors.surface)};
   overflow-y: auto;
   padding: ${({ theme }) => theme.spacing.lg} ${({ theme }) => theme.spacing.md};
-  border-right: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const HeaderSlot = styled.div`
@@ -49,13 +48,14 @@ const ItemButton = styled.button<{
   $active: boolean;
   $isChild?: boolean;
 }>`
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   width: 100%;
   padding: ${({ $isChild, theme }) =>
     $isChild ? `6px ${theme.spacing.md}` : `${theme.spacing.sm} ${theme.spacing.md}`};
   gap: 10px;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   cursor: pointer;
   border-radius: ${({ theme }) => theme.borderRadius.lg};
@@ -65,25 +65,26 @@ const ItemButton = styled.button<{
   font-weight: ${({ theme, $active }) =>
     $active ? theme.typography.fontWeight.bold : theme.typography.fontWeight.medium};
   color: ${({ theme, $active }) =>
-    $active ? '#fff' : theme.colors.text.primary};
+    $active ? theme.colors.primaryDark : theme.colors.text.primary};
   transition: all 0.15s ease;
 
   ${({ $active, theme }) =>
     $active &&
     `
-    background: ${theme.colors.primary};
+    background: ${theme.colors.primaryLight};
+    border-color: ${theme.colors.primaryLight};
   `}
 
   &:hover {
     background: ${({ theme, $active }) =>
       $active
-        ? theme.colors.primaryDark
-        : adaptiveColor(theme, 'rgba(0,0,0,0.04)', 'rgba(255,255,255,0.06)')};
+        ? theme.colors.primaryLight
+        : adaptiveColor(theme, 'rgba(255,255,255,0.62)', 'rgba(255,255,255,0.06)')};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.accent};
-    outline-offset: 2px;
+    outline: 3px solid ${({ theme }) => theme.colors.primaryLight};
+    outline-offset: 3px;
   }
 `;
 
@@ -93,16 +94,16 @@ const ChildItemButton = styled(ItemButton)<{ $activeChild: boolean }>`
   ${({ $activeChild, theme }) =>
     $activeChild &&
     `
-    background: ${adaptiveColor(theme, 'rgba(255,107,0,0.06)', 'rgba(255,107,0,0.1)')} !important;
-    color: ${theme.colors.primary} !important;
+    background: ${theme.colors.primaryLight} !important;
+    color: ${theme.colors.primaryDark} !important;
     font-weight: ${theme.typography.fontWeight.bold} !important;
   `}
 
   &:hover {
     background: ${({ theme, $activeChild }) =>
       $activeChild
-        ? adaptiveColor(theme, 'rgba(255,107,0,0.06)', 'rgba(255,107,0,0.1)')
-        : adaptiveColor(theme, 'rgba(0,0,0,0.04)', 'rgba(255,255,255,0.06)')} !important;
+        ? theme.colors.primaryLight
+        : adaptiveColor(theme, 'rgba(255,255,255,0.62)', 'rgba(255,255,255,0.06)')} !important;
   }
 `;
 
@@ -151,15 +152,6 @@ const ChildrenWrapper = styled.div`
   gap: ${({ theme }) => theme.spacing.xs};
 `;
 
-function hasActiveChild(items: SideMenuItem[], activeId?: string): boolean {
-  if (!activeId) return false;
-  return items.some(
-    (item) =>
-      item.id === activeId ||
-      (item.children && hasActiveChild(item.children, activeId))
-  );
-}
-
 export function SideMenu({
   items,
   activeId,
@@ -184,70 +176,71 @@ export function SideMenu({
   };
 
   return (
-    <StyledNav role="navigation" aria-label="Sidebar">
+    <StyledNav role="navigation" aria-label="Main Sidebar">
       {header && <HeaderSlot>{header}</HeaderSlot>}
       <ItemsList>
         {items.map((item) => {
           const hasChildren = item.children && item.children.length > 0;
           const isExpanded = expandedIds.has(item.id);
           const isParentActive = activeId === item.id;
-          const isChildActive =
-            hasChildren && hasActiveChild(item.children!, activeId);
 
           if (hasChildren) {
             return (
               <div key={item.id}>
-                <ItemButton
-                  type="button"
-                  $active={isParentActive}
-                  $isChild={false}
-                  aria-label={item.label}
-                  aria-expanded={isExpanded}
-                  aria-current={isParentActive ? 'page' : undefined}
-                  onClick={() => toggleExpanded(item.id)}
-                >
-                  {item.icon && (
-                    <IconSlot $active={isParentActive}>{item.icon}</IconSlot>
-                  )}
-                  <LabelSlot>{item.label}</LabelSlot>
-                  {item.badge && <BadgeSlot>{item.badge}</BadgeSlot>}
-                  <ActionSlot>
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                  <ItemButton
+                    type="button"
+                    $active={isParentActive}
+                    $isChild={false}
+                    aria-label={item.label}
+                    aria-expanded={isExpanded}
+                    aria-current={isParentActive ? 'page' : undefined}
+                    onClick={() => toggleExpanded(item.id)}
+                    style={{ paddingRight: 40 }}
+                  >
+                    {item.icon && (
+                      <IconSlot $active={isParentActive}>{item.icon}</IconSlot>
+                    )}
+                    <LabelSlot>{item.label}</LabelSlot>
+                    {item.badge && <BadgeSlot>{item.badge}</BadgeSlot>}
+                  </ItemButton>
+                  <div style={{ position: 'absolute', right: 12, display: 'flex', alignItems: 'center', pointerEvents: 'none' }}>
                     <Chevron $expanded={isExpanded}>▸</Chevron>
-                  </ActionSlot>
-                </ItemButton>
+                  </div>
+                </div>
                 {isExpanded && (
                   <ChildrenWrapper>
                     {item.children!.map((child) => {
                       const isChildItemActive = activeId === child.id;
                       return (
-                        <ChildItemButton
-                          key={child.id}
-                          type="button"
-                          $active={false}
-                          $activeChild={isChildItemActive}
-                          $isChild
-                          aria-label={child.label}
-                          aria-current={isChildItemActive ? 'page' : undefined}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelect(child.id);
-                          }}
-                        >
-                          {child.icon && (
-                            <IconSlot $active={isChildItemActive}>
-                              {child.icon}
-                            </IconSlot>
-                          )}
-                          <LabelSlot>{child.label}</LabelSlot>
-                          {child.badge && <BadgeSlot>{child.badge}</BadgeSlot>}
+                        <div key={child.id} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                          <ChildItemButton
+                            type="button"
+                            $active={false}
+                            $activeChild={isChildItemActive}
+                            $isChild
+                            aria-label={child.label}
+                            aria-current={isChildItemActive ? 'page' : undefined}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelect(child.id);
+                            }}
+                            style={{ paddingRight: child.action ? 40 : undefined }}
+                          >
+                            {child.icon && (
+                              <IconSlot $active={isChildItemActive}>
+                                {child.icon}
+                              </IconSlot>
+                            )}
+                            <LabelSlot>{child.label}</LabelSlot>
+                            {child.badge && <BadgeSlot>{child.badge}</BadgeSlot>}
+                          </ChildItemButton>
                           {child.action && (
-                            <ActionSlot
-                              onClick={(e) => e.stopPropagation()}
-                            >
+                            <div style={{ position: 'absolute', right: 12, display: 'flex', alignItems: 'center', zIndex: 1 }}>
                               {child.action}
-                            </ActionSlot>
+                            </div>
                           )}
-                        </ChildItemButton>
+                        </div>
                       );
                     })}
                   </ChildrenWrapper>
@@ -257,22 +250,28 @@ export function SideMenu({
           }
 
           return (
-            <ItemButton
-              key={item.id}
-              type="button"
-              $active={isParentActive}
-              $isChild={false}
-              aria-label={item.label}
-              aria-current={isParentActive ? 'page' : undefined}
-              onClick={() => onSelect(item.id)}
-            >
-              {item.icon && (
-                <IconSlot $active={isParentActive}>{item.icon}</IconSlot>
+            <div key={item.id} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <ItemButton
+                type="button"
+                $active={isParentActive}
+                $isChild={false}
+                aria-label={item.label}
+                aria-current={isParentActive ? 'page' : undefined}
+                onClick={() => onSelect(item.id)}
+                style={{ paddingRight: item.action ? 40 : undefined }}
+              >
+                {item.icon && (
+                  <IconSlot $active={isParentActive}>{item.icon}</IconSlot>
+                )}
+                <LabelSlot>{item.label}</LabelSlot>
+                {item.badge && <BadgeSlot>{item.badge}</BadgeSlot>}
+              </ItemButton>
+              {item.action && (
+                <div style={{ position: 'absolute', right: 12, display: 'flex', alignItems: 'center', zIndex: 1 }}>
+                  {item.action}
+                </div>
               )}
-              <LabelSlot>{item.label}</LabelSlot>
-              {item.badge && <BadgeSlot>{item.badge}</BadgeSlot>}
-              {item.action && <ActionSlot>{item.action}</ActionSlot>}
-            </ItemButton>
+            </div>
           );
         })}
       </ItemsList>

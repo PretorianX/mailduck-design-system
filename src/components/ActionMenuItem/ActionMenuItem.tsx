@@ -30,6 +30,7 @@ const variantStyles = {
 };
 
 const StyledButton = styled.button<{ $variant: ActionMenuItemVariant }>`
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};

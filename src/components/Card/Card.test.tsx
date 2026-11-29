@@ -31,4 +31,21 @@ describe('Card', () => {
     renderWithTheme(<Card data-testid="my-card">Content</Card>);
     expect(screen.getByTestId('my-card')).toBeInTheDocument();
   });
+
+  it('uses Apricot Slate surface and elevation tokens', () => {
+    renderWithTheme(<Card data-testid="my-card">Content</Card>);
+
+    expect(screen.getByTestId('my-card')).toHaveStyleRule(
+      'background',
+      lightTheme.colors.surface,
+    );
+    expect(screen.getByTestId('my-card')).toHaveStyleRule(
+      'box-shadow',
+      lightTheme.shadows.sm,
+    );
+    expect(screen.getByTestId('my-card')).toHaveStyleRule(
+      'border',
+      `1px solid ${lightTheme.colors.border}`,
+    );
+  });
 });

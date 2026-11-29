@@ -12,9 +12,13 @@ export interface WebmailLayoutProps {
   header?: ReactNode;
   /** Mobile topbar: folder switcher + profile menu. Hidden on desktop. */
   mobileTopbar?: ReactNode;
-  /** Footer inside content area: quota, copyright. Hidden on mobile. */
+  /** Footer inside content column: quota, copyright. Shown on all breakpoints when set. */
   footer?: ReactNode;
-  /** Floating compose dock — fixed bottom, visible on mobile. */
+  /**
+   * Mobile-only compose control rendered in its own row between the message
+   * list and the footer. Aligned to the right edge as a circular FAB.
+   * On desktop, place compose in the sidebar (folder column) instead.
+   */
   composeSlot?: ReactNode;
 }
 
@@ -22,20 +26,27 @@ const SIDEBAR_WIDTH = '260px';
 
 const Shell = styled.div`
   min-height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   background: ${({ theme }) => theme.colors.background};
   color: ${({ theme }) => theme.colors.text.primary};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   display: grid;
   grid-template-areas: 'content';
   grid-template-columns: 1fr;
-  grid-template-rows: 1fr;
+  grid-template-rows: minmax(0, 1fr);
 
   ${media.desktop} {
     grid-template-areas:
       'header header'
       'sidebar content';
     grid-template-columns: ${SIDEBAR_WIDTH} 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
   }
 `;
 
@@ -44,11 +55,13 @@ const HeaderSlot = styled.header`
   display: none;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.lg};
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: ${({ theme }) => `${theme.spacing.md} ${theme.spacing.lg}`};
   background: ${({ theme }) => theme.colors.surface};
-  border-bottom: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  flex-shrink: 0;
 
   ${media.desktop} {
     display: flex;
@@ -58,15 +71,15 @@ const HeaderSlot = styled.header`
 const Sidebar = styled.aside`
   grid-area: sidebar;
   display: none;
-  flex-direction: column;
-  background: ${({ theme }) => theme.colors.surface};
-  border-right: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
+  background: ${({ theme }) =>
+    adaptiveColor(theme, theme.colors.gray[200], theme.colors.surface)};
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
   overflow: hidden;
+  min-height: 0;
 
   ${media.desktop} {
     display: flex;
+    flex-direction: column;
   }
 `;
 
@@ -82,13 +95,12 @@ const Content = styled.main`
 const MobileTopbar = styled.div`
   display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.spacing.md};
-  padding: ${({ theme }) => theme.spacing.md} ${({ theme }) => theme.spacing.lg};
-  padding-top: calc(${({ theme }) => theme.spacing.md} + env(safe-area-inset-top, 0px));
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.spacing.sm};
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
+  padding-top: calc(${({ theme }) => theme.spacing.sm} + env(safe-area-inset-top, 0px));
   background: ${({ theme }) => theme.colors.surface};
-  border-bottom: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   flex-shrink: 0;
 
   ${media.desktop} {
@@ -97,36 +109,33 @@ const MobileTopbar = styled.div`
 `;
 
 const ContentBody = styled.div`
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
 `;
 
 const FooterSlot = styled.footer`
-  display: none;
-  margin-top: auto;
+  display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
   gap: ${({ theme }) => theme.spacing.md};
   padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.md}`};
+  padding-bottom: calc(${({ theme }) => theme.spacing.xs} + env(safe-area-inset-bottom, 0px));
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
   color: ${({ theme }) => theme.colors.text.secondary};
   background: ${({ theme }) => theme.colors.surface};
-  border-top: 1px solid
-    ${({ theme }) =>
-      adaptiveColor(theme, 'rgba(0,0,0,0.06)', 'rgba(255,255,255,0.06)')};
-  flex-shrink: 0;
-
-  ${media.desktop} {
-    display: flex;
-  }
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  z-index: ${({ theme }) => theme.zIndex.sticky};
 `;
 
-const ComposeDock = styled.div`
-  position: fixed;
-  left: ${({ theme }) => theme.spacing.lg};
-  right: ${({ theme }) => theme.spacing.lg};
-  bottom: calc(${({ theme }) => theme.spacing.lg} + env(safe-area-inset-bottom, 0px));
+const MobileComposeRow = styled.div`
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
   z-index: ${({ theme }) => theme.zIndex.composeDock};
 
   ${media.desktop} {
@@ -149,14 +158,14 @@ export function WebmailLayout({
       <Sidebar data-area="sidebar">{sidebar}</Sidebar>
 
       <Content data-area="content">
-        {mobileTopbar && <MobileTopbar>{mobileTopbar}</MobileTopbar>}
+        {mobileTopbar ? <MobileTopbar>{mobileTopbar}</MobileTopbar> : null}
 
         <ContentBody>{children}</ContentBody>
 
+        {composeSlot && <MobileComposeRow>{composeSlot}</MobileComposeRow>}
+
         {footer && <FooterSlot>{footer}</FooterSlot>}
       </Content>
-
-      {composeSlot && <ComposeDock>{composeSlot}</ComposeDock>}
     </Shell>
   );
 }

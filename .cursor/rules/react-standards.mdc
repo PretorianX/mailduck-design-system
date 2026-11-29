@@ -1,0 +1,18 @@
+---
+description: React/TypeScript standards for all MailDuck frontend projects
+globs: "**/*.{tsx,ts,jsx,js}"
+alwaysApply: false
+---
+
+# React/TypeScript Standards
+
+- TypeScript strict mode for all new projects
+- React 18+ functional components only
+- `styled-components` for styling (aligned with hide-mail.org)
+- Use the mailduck-design-system components as base
+- Jest + React Testing Library for tests
+- ESLint + Prettier for linting/formatting
+- Use `mailduck-i18n` for all user-facing strings
+- TDD flow: failing test → minimal impl → refactor → lint
+- Conventional commits required
+- Never edit changelog.md

@@ -31,7 +31,7 @@ const StyledToggle = styled.button<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1px solid transparent;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
@@ -43,16 +43,30 @@ const StyledToggle = styled.button<{
       ? css`
           background: ${theme.colors.primary};
           color: #fff;
-          box-shadow: 0 2px 4px rgba(255, 107, 0, 0.25);
+          box-shadow: ${theme.shadows.sm};
         `
       : css`
-          background: ${adaptiveColor(theme, 'rgba(0, 0, 0, 0.04)', 'rgba(255, 255, 255, 0.06)')};
+          background: ${adaptiveColor(
+            theme,
+            theme.colors.surface,
+            'rgba(255, 255, 255, 0.06)',
+          )};
           color: ${theme.colors.text.secondary};
+          border-color: ${theme.colors.border};
 
           &:hover {
-            background: ${adaptiveColor(theme, 'rgba(0, 0, 0, 0.07)', 'rgba(255, 255, 255, 0.1)')};
+            background: ${adaptiveColor(
+              theme,
+              theme.colors.primaryLight,
+              'rgba(255, 255, 255, 0.1)',
+            )};
           }
         `}
+
+  &:focus-visible {
+    outline: 3px solid ${({ theme }) => theme.colors.primaryLight};
+    outline-offset: 3px;
+  }
 
   ${({ $size }) => sizeStyles[$size]}
 `;

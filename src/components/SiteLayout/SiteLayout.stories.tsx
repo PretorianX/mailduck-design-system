@@ -6,7 +6,7 @@ import { Footer, FooterLinkGroup } from '../Footer';
 import { Button } from '../Button';
 
 const DuckLogo = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" />
+  <BrandIcon src="/favicon-32x32.png" alt="" />
 );
 
 const MenuIcon = () => (
@@ -32,7 +32,7 @@ const PlaceholderBlock = ({
       justifyContent: 'center',
       borderRadius: 8,
       border: '2px dashed #ccc',
-      color: '#888',
+      color: '#555',
       fontSize: 14,
     }}
   >

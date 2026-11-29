@@ -1,3 +1,8 @@
+---
+name: design-system
+description: MailDuck shared React component library. Use for components, tokens, Storybook, and tests. See docs/ecosystem.md.
+---
+
 # MailDuck Design System Skill
 
 ## Description

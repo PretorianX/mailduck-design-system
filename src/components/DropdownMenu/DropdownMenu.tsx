@@ -75,6 +75,7 @@ const ItemButton = styled.button<{
   $variant: DropdownMenuItemVariant;
   $disabled: boolean;
 }>`
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   width: 100%;
@@ -172,6 +173,21 @@ const ITEM_TYPE = Symbol('DropdownMenuItem');
 const DIVIDER_TYPE = Symbol('DropdownMenuDivider');
 const SECTION_TYPE = Symbol('DropdownMenuSection');
 
+type DropdownMenuChildType =
+  | typeof ITEM_TYPE
+  | typeof DIVIDER_TYPE
+  | typeof SECTION_TYPE;
+
+type DropdownMenuComponentType = {
+  __type?: DropdownMenuChildType;
+};
+
+type TriggerProps = {
+  onClick?: (event: React.MouseEvent) => void;
+  'aria-haspopup'?: 'menu';
+  'aria-expanded'?: boolean;
+};
+
 export function DropdownMenuItem({
   children,
   onSelect,
@@ -210,12 +226,14 @@ export function DropdownMenuItem({
     </ItemButton>
   );
 }
-(DropdownMenuItem as any).__type = ITEM_TYPE;
+(DropdownMenuItem as typeof DropdownMenuItem & DropdownMenuComponentType).__type =
+  ITEM_TYPE;
 
 export function DropdownMenuDivider() {
   return <DividerLine role="separator" />;
 }
-(DropdownMenuDivider as any).__type = DIVIDER_TYPE;
+(DropdownMenuDivider as typeof DropdownMenuDivider & DropdownMenuComponentType).__type =
+  DIVIDER_TYPE;
 
 export function DropdownMenuSection({
   title,
@@ -228,7 +246,8 @@ export function DropdownMenuSection({
     </div>
   );
 }
-(DropdownMenuSection as any).__type = SECTION_TYPE;
+(DropdownMenuSection as typeof DropdownMenuSection & DropdownMenuComponentType).__type =
+  SECTION_TYPE;
 
 /* ------------------------------------------------------------------ */
 /*  Root component                                                    */
@@ -366,7 +385,7 @@ export function DropdownMenu({
     return Children.map(nodes, (child) => {
       if (!isValidElement(child)) return child;
 
-      const ctor = child.type as any;
+      const ctor = child.type as DropdownMenuComponentType;
 
       if (ctor.__type === ITEM_TYPE) {
         return cloneElement(child as ReactElement<DropdownMenuItemProps>, {
@@ -389,9 +408,9 @@ export function DropdownMenu({
 
   return (
     <Anchor ref={anchorRef}>
-      {cloneElement(trigger, {
+      {cloneElement(trigger as ReactElement<TriggerProps>, {
         onClick: (e: React.MouseEvent) => {
-          (trigger.props as any).onClick?.(e);
+          (trigger.props as TriggerProps).onClick?.(e);
           setOpen(!open);
         },
         'aria-haspopup': 'menu',

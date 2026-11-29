@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import styled from 'styled-components';
 import { AdminLayout } from './AdminLayout';
 import { Header, HeaderBrandName, BrandIcon } from '../Header';
 import { IconButton } from '../IconButton';
@@ -9,7 +10,7 @@ import type { NavRailItem } from '../NavRail';
 import type { SideMenuItem } from '../SideMenu';
 
 const DuckLogo = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" />
+  <BrandIcon src="/favicon-32x32.png" alt="" />
 );
 
 const MenuIcon = () => (
@@ -21,19 +22,19 @@ const MenuIcon = () => (
 );
 
 const navRailItems: NavRailItem[] = [
-  { id: 'dashboard', icon: <span>📊</span>, label: 'Dashboard' },
-  { id: 'messages', icon: <span>✉️</span>, label: 'Messages' },
-  { id: 'contacts', icon: <span>👥</span>, label: 'Contacts' },
-  { id: 'settings', icon: <span>⚙️</span>, label: 'Settings' },
+  { id: 'dashboard', icon: <span>D</span>, label: 'Dashboard' },
+  { id: 'messages', icon: <span>M</span>, label: 'Messages' },
+  { id: 'contacts', icon: <span>C</span>, label: 'Contacts' },
+  { id: 'settings', icon: <span>S</span>, label: 'Settings' },
 ];
 
 const sideMenuItems: SideMenuItem[] = [
-  { id: 'dashboard', icon: <span>📊</span>, label: 'Dashboard' },
-  { id: 'messages', icon: <span>✉️</span>, label: 'Messages' },
-  { id: 'contacts', icon: <span>👥</span>, label: 'Contacts' },
+  { id: 'dashboard', icon: <span>D</span>, label: 'Dashboard' },
+  { id: 'messages', icon: <span>M</span>, label: 'Messages' },
+  { id: 'contacts', icon: <span>C</span>, label: 'Contacts' },
   {
     id: 'settings',
-    icon: <span>⚙️</span>,
+    icon: <span>S</span>,
     label: 'Settings',
     children: [
       { id: 'general', label: 'General' },
@@ -43,14 +44,18 @@ const sideMenuItems: SideMenuItem[] = [
   },
 ];
 
+const ContentCopy = styled.p`
+  color: ${({ theme }) => theme.colors.text.secondary};
+`;
+
 const ContentBlock = ({ title }: { title: string }) => (
   <div style={{ padding: 24 }}>
     <h2 style={{ margin: '0 0 12px' }}>{title}</h2>
-    <p style={{ color: '#888' }}>
+    <ContentCopy>
       Resize the browser to see the sidebar switch between NavRail
       (tablet) and full SideMenu (desktop). On mobile, use the menu
       button.
-    </p>
+    </ContentCopy>
   </div>
 );
 

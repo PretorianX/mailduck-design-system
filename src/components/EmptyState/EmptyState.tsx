@@ -18,7 +18,7 @@ const Container = styled.div`
 
 const IconContainer = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing.md};
-  color: ${({ theme }) => theme.colors.text.disabled};
+  color: ${({ theme }) => theme.colors.text.secondary};
   font-size: 32px;
 `;
 
@@ -30,7 +30,7 @@ const Title = styled.h3`
 `;
 
 const Description = styled.p`
-  color: ${({ theme }) => theme.colors.text.disabled};
+  color: ${({ theme }) => theme.colors.text.secondary};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   margin-top: ${({ theme }) => theme.spacing.xs};
   margin-bottom: 0;

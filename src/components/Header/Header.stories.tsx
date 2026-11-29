@@ -5,7 +5,7 @@ import { Avatar } from '../Avatar';
 import { IconButton } from '../IconButton';
 
 const DuckLogo = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="MailDuck" />
+  <BrandIcon src="/favicon-32x32.png" alt="" />
 );
 
 const BellIcon = () => (
@@ -135,7 +135,7 @@ export const Sticky: Story = {
       />
       <div style={{ padding: 24 }}>
         {Array.from({ length: 40 }, (_, i) => (
-          <p key={i} style={{ opacity: 0.6 }}>
+          <p key={i} style={{ color: '#555' }}>
             Scroll to see the sticky header in action. Line {i + 1}.
           </p>
         ))}

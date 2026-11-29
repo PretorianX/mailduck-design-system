@@ -1,5 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import styled from 'styled-components';
 import { Card } from './Card';
+
+const CardShowcase = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: ${({ theme }) => theme.spacing.lg};
+  max-width: 720px;
+`;
+
+const CardTitle = styled.h3`
+  margin: 0 0 ${({ theme }) => theme.spacing.sm};
+  font-size: ${({ theme }) => theme.typography.fontSize.md};
+`;
+
+const CardCopy = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.text.secondary};
+  line-height: ${({ theme }) => theme.typography.lineHeight.normal};
+`;
 
 const meta: Meta<typeof Card> = {
   title: 'Components/Card',
@@ -46,4 +65,19 @@ export const LargePadding: Story = {
     children:
       'This card has large padding, giving the content more breathing room.',
   },
+};
+
+export const ApricotSlateSurfaces: Story = {
+  render: () => (
+    <CardShowcase>
+      <Card>
+        <CardTitle>Delivery health</CardTitle>
+        <CardCopy>Warm surface, subtle border, and quiet elevation for dense admin views.</CardCopy>
+      </Card>
+      <Card variant="elevated">
+        <CardTitle>Inbox activity</CardTitle>
+        <CardCopy>Elevated cards are reserved for the surfaces that need clear priority.</CardCopy>
+      </Card>
+    </CardShowcase>
+  ),
 };

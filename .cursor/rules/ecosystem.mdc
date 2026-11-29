@@ -1,0 +1,12 @@
+---
+description: MailDuck Portal ecosystem context
+alwaysApply: true
+---
+
+# MailDuck Ecosystem
+
+1. Read `docs/ecosystem.md` in this repo first.
+2. Portal architecture: [../docs/architecture.md](../docs/architecture.md)
+3. Scaffolding: [../docs/scaffolding/](../docs/scaffolding/)
+4. TDD required; conventional commits; never edit `changelog.md` manually.
+
