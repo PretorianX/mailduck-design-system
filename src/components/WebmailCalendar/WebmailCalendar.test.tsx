@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
 import { WebmailCalendar } from './WebmailCalendar';
@@ -79,5 +79,29 @@ describe('WebmailCalendar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Week' }));
     expect(screen.getByText('Weekly planning')).toBeInTheDocument();
+  });
+
+  it('renders the agenda list instead of the empty state for the agenda view', () => {
+    renderCalendar({ initialView: 'agenda' });
+    expect(screen.getByRole('button', { name: 'Agenda' })).toHaveAttribute('aria-pressed', 'true');
+    const agenda = screen.getByRole('region', { name: 'Agenda' });
+    expect(within(agenda).getByText('Mon, Nov 23')).toBeInTheDocument();
+    expect(within(agenda).getByText('Weekly planning')).toBeInTheDocument();
+    expect(screen.queryByText(/not part of the P0 shell/)).not.toBeInTheDocument();
+  });
+
+  it('switches to the agenda from the toolbar and respects hidden calendars', () => {
+    renderCalendar();
+    fireEvent.click(screen.getByRole('button', { name: 'Agenda' }));
+    fireEvent.click(screen.getByLabelText('Home'));
+    const agenda = screen.getByRole('region', { name: 'Agenda' });
+    expect(within(agenda).queryByText('Dentist appointment')).not.toBeInTheDocument();
+    expect(within(agenda).getByText('Weekly planning')).toBeInTheDocument();
+  });
+
+  it('shows the empty state in the agenda view when nothing is scheduled', () => {
+    renderCalendar({ initialView: 'agenda', empty: true });
+    expect(screen.getByText('No events this week')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Agenda' })).not.toBeInTheDocument();
   });
 });

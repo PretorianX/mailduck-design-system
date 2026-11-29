@@ -10,6 +10,8 @@ export interface AddressBookSidebarItem {
   name: string;
   kind: AddressBookKind;
   isDefault?: boolean;
+  /** Whether contacts can be changed. Subscriptions and global books are usually read-only. */
+  writable?: boolean;
 }
 
 export interface AddressBookSidebarProps {

@@ -23,6 +23,11 @@ export const DesktopWeek: Story = {
   render: () => <WebmailCalendar />,
 };
 
+export const Agenda: Story = {
+  name: 'Agenda',
+  render: () => <WebmailCalendar initialView="agenda" />,
+};
+
 export const Empty: Story = {
   name: 'Empty',
   render: () => <WebmailCalendar empty />,

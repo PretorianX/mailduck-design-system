@@ -218,6 +218,26 @@ export type {
 export { WebmailAddressBook } from './components/WebmailAddressBook';
 export type { WebmailAddressBookProps } from './components/WebmailAddressBook';
 
+export { CalendarAgendaList } from './components/CalendarAgendaList';
+export type { CalendarAgendaListProps, CalendarAgendaItem } from './components/CalendarAgendaList';
+
+export { EventDetails } from './components/EventDetails';
+export type {
+  EventDetailsProps,
+  EventRsvpResponse,
+  EventRsvpStatus,
+} from './components/EventDetails';
+
+export { ContactDetails } from './components/ContactDetails';
+export type {
+  ContactDetailsProps,
+  ContactDetailsKind,
+  ContactValue,
+} from './components/ContactDetails';
+
+export { ReadOnlyBanner } from './components/ReadOnlyBanner';
+export type { ReadOnlyBannerProps } from './components/ReadOnlyBanner';
+
 export {
   MailDuckThemeProvider,
   useThemeMode,

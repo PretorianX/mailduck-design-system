@@ -110,4 +110,43 @@ describe('WebmailAddressBook', () => {
     fireEvent.click(screen.getByLabelText('Back to contacts'));
     expect(within(details()).getByText('Select a contact')).toBeInTheDocument();
   });
+
+  it('does not show the read-only banner for a writable book', () => {
+    renderBook();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('shows the read-only banner for a non-writable book', () => {
+    renderBook({ initialBookId: 'directory' });
+    expect(screen.getByRole('status')).toHaveTextContent('Company directory is read-only');
+    expect(within(list()).getByText('Ivan Petrov')).toBeInTheDocument();
+  });
+
+  it('shows the read-only banner for an empty subscription book', () => {
+    renderBook({ initialBookId: 'birthdays' });
+    expect(screen.getByRole('status')).toHaveTextContent('Birthdays is read-only');
+  });
+
+  it('offers Edit and Delete for writable books', () => {
+    renderBook();
+    fireEvent.click(within(list()).getByRole('option', { name: /Maya Chen/ }));
+    expect(within(details()).getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(within(details()).getByRole('button', { name: 'Delete' })).toBeInTheDocument();
+    expect(within(details()).getByRole('button', { name: 'Write message' })).toBeInTheDocument();
+  });
+
+  it('hides Edit and Delete for contacts of a read-only book', () => {
+    renderBook({ initialBookId: 'directory' });
+    fireEvent.click(within(list()).getByRole('option', { name: /Ivan Petrov/ }));
+    expect(within(details()).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(within(details()).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    expect(within(details()).getByRole('button', { name: 'Write message' })).toBeInTheDocument();
+  });
+
+  it('hides Edit and Delete for read-only contacts in All Contacts', () => {
+    renderBook({ initialBookId: 'all' });
+    fireEvent.click(within(list()).getByRole('option', { name: /Ivan Petrov/ }));
+    expect(within(details()).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
 });

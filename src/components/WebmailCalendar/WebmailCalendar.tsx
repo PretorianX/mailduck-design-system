@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { media } from '../../tokens/breakpoints';
 import { BrandIcon } from '../Header';
 import { CalendarIcon, ContactsIcon, MailIcon } from '../Icons';
+import { CalendarAgendaList } from '../CalendarAgendaList';
 import { CalendarSidebar } from '../CalendarSidebar';
 import type { CalendarSidebarItem } from '../CalendarSidebar';
 import { CalendarToolbar } from '../CalendarToolbar';
@@ -20,8 +21,14 @@ import { WeekGrid } from './WeekGrid';
 export interface WebmailCalendarProps {
   /** When true, the grid shows the empty state regardless of calendars. */
   empty?: boolean;
-  /** Initially selected view. Only `week` renders a grid in the P0 shell. */
+  /** Initially selected view. `week` renders the grid and `agenda` the schedule list; day/month are placeholders. */
   initialView?: CalendarViewId;
+  /** When false, omit the built-in NavRail (app shell provides module navigation). Default true. */
+  showNavRail?: boolean;
+  /** Active module id when `showNavRail` is true. Defaults to `calendar`. */
+  activeModuleId?: string;
+  /** Called when a NavRail item is selected. */
+  onModuleSelect?: (id: string) => void;
 }
 
 const VIEW_NAMES: Record<CalendarViewId, string> = {
@@ -95,10 +102,16 @@ const GridScroll = styled.div`
 `;
 
 /**
- * Composed webmail calendar shell for Storybook demos (P0: week view only).
+ * Composed webmail calendar shell for Storybook demos (week grid and agenda list; day/month are placeholders).
  * NavRail + WebmailLayout with CalendarSidebar, CalendarToolbar and a fixture-driven week grid.
  */
-export function WebmailCalendar({ empty = false, initialView = 'week' }: WebmailCalendarProps) {
+export function WebmailCalendar({
+  empty = false,
+  initialView = 'week',
+  showNavRail = true,
+  activeModuleId = 'calendar',
+  onModuleSelect,
+}: WebmailCalendarProps) {
   const [view, setView] = useState<CalendarViewId>(initialView);
   const [weekStart, setWeekStart] = useState(FIXTURE_WEEK_START);
   const [calendars, setCalendars] = useState<CalendarSidebarItem[]>(FIXTURE_CALENDARS);
@@ -127,7 +140,7 @@ export function WebmailCalendar({ empty = false, initialView = 'week' }: Webmail
     );
 
   let body;
-  if (view !== 'week') {
+  if (view === 'day' || view === 'month') {
     body = (
       <EmptyState
         icon={<CalendarIcon size={32} />}
@@ -143,6 +156,8 @@ export function WebmailCalendar({ empty = false, initialView = 'week' }: Webmail
         description="Events from visible calendars will show up here."
       />
     );
+  } else if (view === 'agenda') {
+    body = <CalendarAgendaList events={visibleEvents} />;
   } else {
     body = (
       <GridScroll>
@@ -153,14 +168,16 @@ export function WebmailCalendar({ empty = false, initialView = 'week' }: Webmail
 
   return (
     <Frame>
-      <RailSlot>
-        <NavRail
-          items={NAV_ITEMS}
-          activeId="calendar"
-          onSelect={() => undefined}
-          logo={<BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />}
-        />
-      </RailSlot>
+      {showNavRail ? (
+        <RailSlot>
+          <NavRail
+            items={NAV_ITEMS}
+            activeId={activeModuleId}
+            onSelect={(id) => onModuleSelect?.(id)}
+            logo={<BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />}
+          />
+        </RailSlot>
+      ) : null}
       <Main>
         <WebmailLayout
           header={

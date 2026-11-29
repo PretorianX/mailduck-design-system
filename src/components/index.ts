@@ -214,3 +214,23 @@ export type {
 
 export { WebmailAddressBook } from './WebmailAddressBook';
 export type { WebmailAddressBookProps } from './WebmailAddressBook';
+
+export { CalendarAgendaList } from './CalendarAgendaList';
+export type { CalendarAgendaListProps, CalendarAgendaItem } from './CalendarAgendaList';
+
+export { EventDetails } from './EventDetails';
+export type {
+  EventDetailsProps,
+  EventRsvpResponse,
+  EventRsvpStatus,
+} from './EventDetails';
+
+export { ContactDetails } from './ContactDetails';
+export type {
+  ContactDetailsProps,
+  ContactDetailsKind,
+  ContactValue,
+} from './ContactDetails';
+
+export { ReadOnlyBanner } from './ReadOnlyBanner';
+export type { ReadOnlyBannerProps } from './ReadOnlyBanner';

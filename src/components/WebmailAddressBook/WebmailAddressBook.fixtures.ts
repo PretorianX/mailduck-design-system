@@ -4,9 +4,10 @@ import type { ContactRef } from './contactTypes';
 export const DEFAULT_BOOK_ID = 'personal';
 
 export const FIXTURE_BOOKS: AddressBookSidebarItem[] = [
-  { id: 'personal', name: 'Personal', kind: 'personal', isDefault: true },
-  { id: 'team', name: 'Design team', kind: 'shared' },
-  { id: 'birthdays', name: 'Birthdays', kind: 'subscription' },
+  { id: 'personal', name: 'Personal', kind: 'personal', isDefault: true, writable: true },
+  { id: 'team', name: 'Design team', kind: 'shared', writable: true },
+  { id: 'birthdays', name: 'Birthdays', kind: 'subscription', writable: false },
+  { id: 'directory', name: 'Company directory', kind: 'global', writable: false },
 ];
 
 export const FIXTURE_CONTACTS: ContactRef[] = [
@@ -66,5 +67,22 @@ export const FIXTURE_CONTACTS: ContactRef[] = [
     displayName: 'Chris Alvarez',
     organization: 'Design team',
     emails: [{ value: 'chris.alvarez@proton.me', type: 'Work', preferred: true }],
+  },
+  {
+    id: 'c8',
+    bookId: 'directory',
+    kind: 'individual',
+    displayName: 'Ivan Petrov',
+    organization: 'Engineering',
+    emails: [{ value: 'ivan.petrov@company.example', type: 'Work', preferred: true }],
+    phones: [{ value: '+1 650 555 0101', type: 'Desk' }],
+  },
+  {
+    id: 'c9',
+    bookId: 'directory',
+    kind: 'individual',
+    displayName: 'Sofia Rossi',
+    organization: 'People Operations',
+    emails: [{ value: 'sofia.rossi@company.example', type: 'Work', preferred: true }],
   },
 ];

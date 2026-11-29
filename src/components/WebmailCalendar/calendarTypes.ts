@@ -7,4 +7,6 @@ export interface CalendarEventRef {
   end: string;
   allDay?: boolean;
   location?: string;
+  description?: string;
+  recurring?: boolean;
 }

@@ -2,16 +2,17 @@ import { useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { media } from '../../tokens/breakpoints';
 import { ALL_CONTACTS_ID, AddressBookSidebar } from '../AddressBookSidebar';
+import { ContactDetails } from '../ContactDetails';
 import { ContactListItem } from '../ContactListItem';
 import { EmptyState } from '../EmptyState';
 import { BrandIcon } from '../Header';
 import { CalendarIcon, ContactsIcon, MailIcon } from '../Icons';
 import { NavRail } from '../NavRail';
+import { ReadOnlyBanner } from '../ReadOnlyBanner';
 import type { NavRailItem } from '../NavRail';
 import { WebmailLayout } from '../WebmailLayout';
 import { WebmailProfileMenu } from '../WebmailProfileMenu';
 import { WebmailSearchBar } from '../WebmailSearchBar';
-import { ContactDetailPanel } from './ContactDetailPanel';
 import {
   DEFAULT_BOOK_ID,
   FIXTURE_BOOKS,
@@ -24,6 +25,12 @@ export interface WebmailAddressBookProps {
   empty?: boolean;
   /** Initially selected book id (`all` for All Contacts). Defaults to the personal book. */
   initialBookId?: string;
+  /** When false, omit the built-in NavRail (app shell provides module navigation). Default true. */
+  showNavRail?: boolean;
+  /** Active module id when `showNavRail` is true. Defaults to `contacts`. */
+  activeModuleId?: string;
+  /** Called when a NavRail item is selected. */
+  onModuleSelect?: (id: string) => void;
 }
 
 const NAV_ITEMS: NavRailItem[] = [
@@ -115,6 +122,10 @@ function bookNameOf(bookId: string): string {
   return FIXTURE_BOOKS.find((book) => book.id === bookId)?.name ?? '';
 }
 
+function isWritable(bookId: string): boolean {
+  return FIXTURE_BOOKS.find((book) => book.id === bookId)?.writable !== false;
+}
+
 function primaryEmail(contact: ContactRef): string | undefined {
   const emails = contact.emails ?? [];
   return (emails.find((email) => email.preferred) ?? emails[0])?.value;
@@ -143,12 +154,15 @@ function matchesQuery(contact: ContactRef, query: string): boolean {
 }
 
 /**
- * Composed webmail address book shell for Storybook demos (P0).
+ * Composed webmail address book shell for Storybook demos (P0/P1).
  * NavRail + WebmailLayout with AddressBookSidebar, a contact list and a detail pane.
  */
 export function WebmailAddressBook({
   empty = false,
   initialBookId = DEFAULT_BOOK_ID,
+  showNavRail = true,
+  activeModuleId = 'contacts',
+  onModuleSelect,
 }: WebmailAddressBookProps) {
   const [bookId, setBookId] = useState(initialBookId);
   const [search, setSearch] = useState('');
@@ -168,6 +182,9 @@ export function WebmailAddressBook({
 
   const selectedContact = visibleContacts.find((contact) => contact.id === selectedId);
   const showBookLabel = bookId === ALL_CONTACTS_ID;
+  const activeBook = FIXTURE_BOOKS.find((book) => book.id === bookId);
+  const showReadOnlyBanner = Boolean(activeBook) && !isWritable(bookId);
+  const canModifySelected = selectedContact ? isWritable(selectedContact.bookId) : false;
 
   let listBody;
   if (bookContacts.length === 0) {
@@ -212,14 +229,16 @@ export function WebmailAddressBook({
 
   return (
     <Frame>
-      <RailSlot>
-        <NavRail
-          items={NAV_ITEMS}
-          activeId="contacts"
-          onSelect={() => undefined}
-          logo={<BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />}
-        />
-      </RailSlot>
+      {showNavRail ? (
+        <RailSlot>
+          <NavRail
+            items={NAV_ITEMS}
+            activeId={activeModuleId}
+            onSelect={(id) => onModuleSelect?.(id)}
+            logo={<BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />}
+          />
+        </RailSlot>
+      ) : null}
       <Main>
         <WebmailLayout
           header={
@@ -260,13 +279,25 @@ export function WebmailAddressBook({
           }
         >
           <Split>
-            <ListPane $hiddenOnMobile={Boolean(selectedContact)}>{listBody}</ListPane>
+            <ListPane $hiddenOnMobile={Boolean(selectedContact)}>
+              {showReadOnlyBanner ? <ReadOnlyBanner bookName={activeBook?.name} /> : null}
+              {listBody}
+            </ListPane>
             <DetailPane aria-label="Contact details" $hiddenOnMobile={!selectedContact}>
               {selectedContact ? (
-                <ContactDetailPanel
-                  contact={selectedContact}
+                <ContactDetails
+                  displayName={selectedContact.displayName}
+                  kind={selectedContact.kind}
+                  organization={selectedContact.organization}
+                  emails={selectedContact.emails}
+                  phones={selectedContact.phones}
+                  photoUrl={selectedContact.photoUrl}
+                  memberCount={selectedContact.memberCount}
                   bookName={bookNameOf(selectedContact.bookId)}
                   onBack={() => setSelectedId(null)}
+                  onCompose={() => undefined}
+                  onEdit={canModifySelected ? () => undefined : undefined}
+                  onDelete={canModifySelected ? () => undefined : undefined}
                 />
               ) : (
                 <EmptyState

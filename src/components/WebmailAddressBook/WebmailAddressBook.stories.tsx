@@ -9,7 +9,7 @@ const meta: Meta<typeof WebmailAddressBook> = {
     docs: {
       description: {
         component:
-          'Composed webmail address book shell (P0): NavRail with the contacts module active, AddressBookSidebar, a contact list and a master/detail pane. Presentational only — no CardDAV.',
+          'Composed webmail address book shell (P0/P1): NavRail with the contacts module active, AddressBookSidebar, a contact list and a master/detail pane with ContactDetails and a read-only banner for non-writable books. Presentational only — no CardDAV.',
       },
     },
   },
@@ -26,6 +26,11 @@ export const Desktop: Story = {
 export const AllContacts: Story = {
   name: 'AllContacts',
   render: () => <WebmailAddressBook initialBookId="all" />,
+};
+
+export const ReadOnlyBook: Story = {
+  name: 'ReadOnlyBook',
+  render: () => <WebmailAddressBook initialBookId="directory" />,
 };
 
 export const Empty: Story = {
