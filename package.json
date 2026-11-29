@@ -1,6 +1,6 @@
 {
   "name": "@pretorianx/mailduck-design-system",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "MailDuck Portal shared React component library with Storybook",
   "main": "dist/index.js",
@@ -17,7 +17,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build": "tsc --project tsconfig.build.json",
+    "build": "tsc --project tsconfig.build.json && node scripts/fix-esm-imports.mjs",
     "prepublishOnly": "npm run build",
     "test": "jest",
     "generate-icons": "node scripts/generate-icons.mjs",
