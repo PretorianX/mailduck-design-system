@@ -1,0 +1,38 @@
+name: print-package-meta
+
+on:
+  workflow_dispatch:
+
+permissions:
+  packages: read
+  contents: read
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: https://npm.pkg.github.com
+          scope: '@pretorianx'
+      - name: Print package metadata
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm view @pretorianx/mailduck-design-system@0.2.0 --json > meta.json
+          node -e '
+            const m = require("./meta.json");
+            console.log("name=", m.name);
+            console.log("version=", m.version);
+            console.log("dist.tarball=", m.dist.tarball);
+            console.log("dist.integrity=", m.dist.integrity);
+            console.log("dist.shasum=", m.dist.shasum);
+          '
+          npm pack @pretorianx/mailduck-design-system@0.2.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-meta
+          path: |
+            meta.json
+            *.tgz
