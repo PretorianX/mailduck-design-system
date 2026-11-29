@@ -1,6 +1,5 @@
 name: grant-package-access
 
-# Allow sibling repos to install this package with their GITHUB_TOKEN.
 on:
   workflow_dispatch:
     inputs:
@@ -24,13 +23,28 @@ jobs:
           set -euo pipefail
           REPO="${{ inputs.repository }}"
           REPO_ID="$(gh api "repos/${REPO}" --jq .id)"
-          echo "Granting package access to ${REPO} (id=${REPO_ID})"
-          gh api \
-            --method PUT \
+          echo "Target repo ${REPO} id=${REPO_ID}"
+
+          echo "=== List user npm packages ==="
+          gh api "/user/packages?package_type=npm" --jq '.[].name' || true
+
+          PKG_ENCODED='%40pretorianx%2Fmailduck-design-system'
+          for PATH in \
+            "/user/packages/npm/${PKG_ENCODED}" \
+            "/users/PretorianX/packages/npm/${PKG_ENCODED}" \
+            "/user/packages/npm/mailduck-design-system" \
+            "/users/PretorianX/packages/npm/mailduck-design-system"
+          do
+            echo "=== GET ${PATH} ==="
+            gh api -H "Accept: application/vnd.github+json" "${PATH}" --jq '{name,package_type,visibility,repository:.repository.full_name}' || true
+          done
+
+          echo "=== PUT link with scoped name ==="
+          gh api --method PUT \
             -H "Accept: application/vnd.github+json" \
-            "/user/packages/npm/mailduck-design-system/repositories/${REPO_ID}"
-          echo "Linked repositories:"
-          gh api \
-            -H "Accept: application/vnd.github+json" \
-            "/user/packages/npm/mailduck-design-system/repositories" \
+            "/user/packages/npm/${PKG_ENCODED}/repositories/${REPO_ID}"
+
+          echo "=== Linked repositories ==="
+          gh api -H "Accept: application/vnd.github+json" \
+            "/user/packages/npm/${PKG_ENCODED}/repositories" \
             --jq '.[].full_name'
