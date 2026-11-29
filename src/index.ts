@@ -190,9 +190,20 @@ export {
 } from './components/WebmailSettingsShell';
 export type { WebmailSettingsShellProps } from './components/WebmailSettingsShell';
 
-export { MailDuckThemeProvider, useThemeMode } from './theme';
-export { lightTheme, darkTheme } from './theme';
-export type { Theme } from './theme';
+export {
+  MailDuckThemeProvider,
+  useThemeMode,
+  lightTheme,
+  darkTheme,
+  getTheme,
+  THEME_SCHEME_IDS,
+  isThemeSchemeId,
+  DEFAULT_THEME_SCHEME,
+  THEME_SCHEMES,
+  buildSchemeCss,
+  schemeCssFor,
+} from './theme';
+export type { Theme, ThemeSchemeId, ThemeMode, SchemedTheme } from './theme';
 
 export { colors } from './tokens/colors';
 export { typography, fontFamily, fontSize, fontWeight, lineHeight } from './tokens/typography';

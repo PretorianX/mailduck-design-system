@@ -130,18 +130,27 @@ interface ThemeColors {
   text: { primary: string; secondary: string; disabled: string };
   border: string;
   gray: LightTheme['colors']['gray'];
-  brand: LightTheme['colors']['brand'];
+  brand: {
+    duckOrange: string;
+    duckOrangeLight: string;
+    duckYellow: string;
+    duckBlack: string;
+    duckGray: string;
+    duckWhite: string;
+  };
 }
 
 export interface Theme {
   mode: string;
+  /** Present when created via getTheme / MailDuckThemeProvider. */
+  scheme?: string;
   typography: LightTheme['typography'];
   spacing: LightTheme['spacing'];
   borderRadius: LightTheme['borderRadius'];
   transitions: LightTheme['transitions'];
   zIndex: LightTheme['zIndex'];
   breakpoints: LightTheme['breakpoints'];
-  brand: LightTheme['brand'];
+  brand: ThemeColors['brand'];
   colors: ThemeColors;
   shadows: LightTheme['shadows'] | DarkTheme['shadows'];
 }
