@@ -59,6 +59,26 @@ export const WithRsvp: Story = {
   args: { onRsvp: () => undefined, rsvpStatus: 'needs-action' },
 };
 
+/** Received invitation — same surface as WithRsvp; named for the invite round-trip. */
+export const InviteReceived: Story = {
+  name: 'InviteReceived',
+  args: {
+    event: {
+      id: 'invite-1',
+      calendarId: 'work',
+      title: 'Design review',
+      start: '2026-11-30T10:00:00',
+      end: '2026-11-30T11:00:00',
+      location: 'Room 4',
+      description: 'You are invited. Respond with Accept, Maybe, or Decline.',
+    },
+    calendarName: 'Work',
+    calendarColor: colors.info,
+    onRsvp: () => undefined,
+    rsvpStatus: 'needs-action',
+  },
+};
+
 export const AllDay: Story = {
   args: {
     event: {

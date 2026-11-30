@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { EventFormModal } from '../EventForm';
+import type { EventFormValue } from '../EventForm';
 import { WebmailCalendar } from './WebmailCalendar';
 
 const meta: Meta<typeof WebmailCalendar> = {
@@ -17,6 +20,19 @@ const meta: Meta<typeof WebmailCalendar> = {
 
 export default meta;
 type Story = StoryObj<typeof WebmailCalendar>;
+
+const emptyEvent: EventFormValue = {
+  calendarId: 'work',
+  title: '',
+  allDay: false,
+  start: '2026-11-30T10:00:00',
+  end: '2026-11-30T11:00:00',
+  location: '',
+  description: '',
+  attendees: [],
+  reminder: 'none',
+  recurrence: 'none',
+};
 
 export const DesktopWeek: Story = {
   name: 'DesktopWeek',
@@ -50,4 +66,43 @@ export const Mobile: Story = {
     chromatic: { viewports: [390] },
   },
   render: () => <WebmailCalendar initialView="agenda" />,
+};
+
+export const EventCreate: Story = {
+  name: 'EventCreate',
+  render: function EventCreateStory() {
+    const [open, setOpen] = useState(true);
+    const [value, setValue] = useState(emptyEvent);
+    return (
+      <>
+        <WebmailCalendar
+          initialView="week"
+          onCreateEvent={() => setOpen(true)}
+        />
+        <EventFormModal
+          open={open}
+          title="Create event"
+          value={value}
+          calendarOptions={[
+            { id: 'work', name: 'Work' },
+            { id: 'home', name: 'Home' },
+          ]}
+          freeBusySegments={
+            value.attendees.length > 0
+              ? [
+                  {
+                    start: '2026-11-30T10:15:00',
+                    end: '2026-11-30T10:45:00',
+                    status: 'busy',
+                  },
+                ]
+              : []
+          }
+          onChange={setValue}
+          onSubmit={() => setOpen(false)}
+          onCancel={() => setOpen(false)}
+        />
+      </>
+    );
+  },
 };

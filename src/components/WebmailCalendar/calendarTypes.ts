@@ -10,3 +10,19 @@ export interface CalendarEventRef {
   description?: string;
   recurring?: boolean;
 }
+
+export type FreeBusyStatus = 'free' | 'busy' | 'tentative' | 'unknown';
+
+export interface FreeBusySegment {
+  start: string;
+  end: string;
+  status: FreeBusyStatus;
+}
+
+export interface AttendeeRef {
+  id: string;
+  email: string;
+  displayName?: string;
+  /** Snapshot status for the event window; used in attendee rows. */
+  freeBusy?: FreeBusyStatus;
+}

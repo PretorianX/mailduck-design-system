@@ -35,6 +35,8 @@ export interface WebmailAddressBookProps {
   activeModuleId?: string;
   /** Called when a NavRail item is selected. */
   onModuleSelect?: (id: string) => void;
+  /** Opens create-contact UI (Storybook / app host). */
+  onCreateContact?: () => void;
 }
 
 const NAV_ITEMS: NavRailItem[] = [
@@ -183,6 +185,7 @@ export function WebmailAddressBook({
   showNavRail = true,
   activeModuleId = 'contacts',
   onModuleSelect,
+  onCreateContact,
 }: WebmailAddressBookProps) {
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
   const [bookId, setBookId] = useState(initialBookId);
@@ -255,7 +258,7 @@ export function WebmailAddressBook({
       books={FIXTURE_BOOKS}
       activeBookId={bookId}
       onSelectBook={selectBook}
-      onCreateContact={() => undefined}
+      onCreateContact={onCreateContact ?? (() => undefined)}
       onCreateBook={() => undefined}
     />
   );

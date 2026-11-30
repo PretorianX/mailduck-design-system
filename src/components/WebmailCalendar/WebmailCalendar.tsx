@@ -37,6 +37,8 @@ export interface WebmailCalendarProps {
   activeModuleId?: string;
   /** Called when a module nav item is selected. */
   onModuleSelect?: (id: string) => void;
+  /** Opens create-event UI (Storybook / app host). */
+  onCreateEvent?: () => void;
 }
 
 const VIEW_NAMES: Record<CalendarViewId, string> = {
@@ -153,6 +155,7 @@ export function WebmailCalendar({
   showNavRail = true,
   activeModuleId = 'calendar',
   onModuleSelect,
+  onCreateEvent,
 }: WebmailCalendarProps) {
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
   const [view, setView] = useState<CalendarViewId>(initialView);
@@ -227,7 +230,7 @@ export function WebmailCalendar({
     <CalendarSidebar
       calendars={calendars}
       onToggleCalendar={toggleCalendar}
-      onCreateEvent={() => undefined}
+      onCreateEvent={onCreateEvent ?? (() => undefined)}
       onCreateCalendar={() => undefined}
     />
   );

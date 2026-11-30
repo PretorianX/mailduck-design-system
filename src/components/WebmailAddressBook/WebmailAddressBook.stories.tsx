@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ContactFormModal } from '../ContactForm';
+import type { ContactFormValue } from '../ContactForm';
 import { WebmailAddressBook } from './WebmailAddressBook';
 
 const meta: Meta<typeof WebmailAddressBook> = {
@@ -17,6 +20,14 @@ const meta: Meta<typeof WebmailAddressBook> = {
 
 export default meta;
 type Story = StoryObj<typeof WebmailAddressBook>;
+
+const emptyContact: ContactFormValue = {
+  displayName: '',
+  organization: '',
+  emails: [{ value: '', type: 'work' }],
+  phones: [{ value: '', type: 'mobile' }],
+  notes: '',
+};
 
 export const Desktop: Story = {
   name: 'Desktop',
@@ -55,4 +66,25 @@ export const Mobile: Story = {
     chromatic: { viewports: [390] },
   },
   render: () => <WebmailAddressBook />,
+};
+
+export const ContactCreate: Story = {
+  name: 'ContactCreate',
+  render: function ContactCreateStory() {
+    const [open, setOpen] = useState(true);
+    const [value, setValue] = useState(emptyContact);
+    return (
+      <>
+        <WebmailAddressBook onCreateContact={() => setOpen(true)} />
+        <ContactFormModal
+          open={open}
+          title="Create contact"
+          value={value}
+          onChange={setValue}
+          onSubmit={() => setOpen(false)}
+          onCancel={() => setOpen(false)}
+        />
+      </>
+    );
+  },
 };

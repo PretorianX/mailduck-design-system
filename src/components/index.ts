@@ -228,6 +228,33 @@ export type {
   EventRsvpStatus,
 } from './EventDetails';
 
+export { FreeBusyStrip } from './FreeBusyStrip';
+export type { FreeBusyStripProps } from './FreeBusyStrip';
+
+export { EventForm, EventFormModal } from './EventForm';
+export type {
+  EventFormProps,
+  EventFormValue,
+  EventFormModalProps,
+  EventCalendarOption,
+  EventReminder,
+  EventRecurrence,
+} from './EventForm';
+
+export { ContactForm, ContactFormModal } from './ContactForm';
+export type {
+  ContactFormProps,
+  ContactFormValue,
+  ContactFormModalProps,
+} from './ContactForm';
+
+export type {
+  CalendarEventRef,
+  AttendeeRef,
+  FreeBusyStatus,
+  FreeBusySegment,
+} from './WebmailCalendar/calendarTypes';
+
 export { ContactDetails } from './ContactDetails';
 export type {
   ContactDetailsProps,
