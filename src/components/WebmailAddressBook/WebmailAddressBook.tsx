@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react';
 import styled from 'styled-components';
-import { media } from '../../tokens/breakpoints';
+import { breakpoints, media } from '../../tokens/breakpoints';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ALL_CONTACTS_ID, AddressBookSidebar } from '../AddressBookSidebar';
+import { Button } from '../Button';
 import { ContactDetails } from '../ContactDetails';
 import { ContactListItem } from '../ContactListItem';
 import { EmptyState } from '../EmptyState';
 import { BrandIcon } from '../Header';
 import { CalendarIcon, ContactsIcon, MailIcon } from '../Icons';
+import { MobileMenu } from '../MobileMenu';
+import { ModuleBottomNav } from '../ModuleBottomNav';
 import { NavRail } from '../NavRail';
 import { ReadOnlyBanner } from '../ReadOnlyBanner';
 import type { NavRailItem } from '../NavRail';
@@ -46,8 +50,13 @@ const PROFILES = [
 
 const Frame = styled.div`
   display: flex;
+  flex-direction: row;
   height: 100dvh;
   background: ${({ theme }) => theme.colors.background};
+
+  ${media.mobile} {
+    flex-direction: column;
+  }
 `;
 
 const RailSlot = styled.div`
@@ -60,6 +69,22 @@ const RailSlot = styled.div`
 `;
 
 const Main = styled.div`
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+`;
+
+const MobileTopRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  width: 100%;
+  min-width: 0;
+`;
+
+const MobileSearch = styled.div`
   flex: 1 1 auto;
   min-width: 0;
 `;
@@ -82,11 +107,6 @@ const HeaderSearchRegion = styled.div`
   min-width: 0;
   display: flex;
   justify-content: center;
-`;
-
-const MobileTitle = styled.span`
-  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-  color: ${({ theme }) => theme.colors.text.primary};
 `;
 
 const Split = styled.div`
@@ -164,9 +184,11 @@ export function WebmailAddressBook({
   activeModuleId = 'contacts',
   onModuleSelect,
 }: WebmailAddressBookProps) {
+  const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
   const [bookId, setBookId] = useState(initialBookId);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [booksOpen, setBooksOpen] = useState(false);
 
   const bookContacts = useMemo(() => {
     if (empty) return [];
@@ -225,7 +247,18 @@ export function WebmailAddressBook({
   const selectBook = (id: string) => {
     setBookId(id);
     setSelectedId(null);
+    setBooksOpen(false);
   };
+
+  const sidebar = (
+    <AddressBookSidebar
+      books={FIXTURE_BOOKS}
+      activeBookId={bookId}
+      onSelectBook={selectBook}
+      onCreateContact={() => undefined}
+      onCreateBook={() => undefined}
+    />
+  );
 
   return (
     <Frame>
@@ -258,24 +291,34 @@ export function WebmailAddressBook({
               />
             </HeaderRow>
           }
-          sidebar={
-            <AddressBookSidebar
-              books={FIXTURE_BOOKS}
-              activeBookId={bookId}
-              onSelectBook={selectBook}
-              onCreateContact={() => undefined}
-              onCreateBook={() => undefined}
-            />
-          }
+          sidebar={sidebar}
           mobileTopbar={
-            <>
-              <MobileTitle>Contacts</MobileTitle>
-              <WebmailProfileMenu
-                activeProfileName="Personal"
-                activeProfileId="personal"
-                profiles={PROFILES}
-              />
-            </>
+            isMobile ? (
+              <MobileTopRow>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  aria-haspopup="dialog"
+                  aria-expanded={booksOpen}
+                  onClick={() => setBooksOpen(true)}
+                >
+                  Books
+                </Button>
+                <MobileSearch>
+                  <WebmailSearchBar
+                    value={search}
+                    onChange={setSearch}
+                    inputProps={{ placeholder: 'Search', 'aria-label': 'Search contacts' }}
+                  />
+                </MobileSearch>
+                <WebmailProfileMenu
+                  activeProfileName="Personal"
+                  activeProfileId="personal"
+                  profiles={PROFILES}
+                />
+              </MobileTopRow>
+            ) : undefined
           }
         >
           <Split>
@@ -310,6 +353,16 @@ export function WebmailAddressBook({
           </Split>
         </WebmailLayout>
       </Main>
+      {showNavRail && isMobile ? (
+        <ModuleBottomNav
+          items={NAV_ITEMS}
+          activeId={activeModuleId}
+          onSelect={(id) => onModuleSelect?.(id)}
+        />
+      ) : null}
+      <MobileMenu open={booksOpen} onClose={() => setBooksOpen(false)} title="Address books">
+        {sidebar}
+      </MobileMenu>
     </Frame>
   );
 }

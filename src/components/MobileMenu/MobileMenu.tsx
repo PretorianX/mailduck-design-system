@@ -29,7 +29,7 @@ const Panel = styled.div`
     `${theme.borderRadius['3xl']} ${theme.borderRadius['3xl']} 0 0`};
   max-width: 520px;
   width: 100%;
-  max-height: 50vh;
+  max-height: min(85vh, 640px);
   display: flex;
   flex-direction: column;
 `;

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
 import { WebmailCalendar } from './WebmailCalendar';
@@ -103,5 +103,41 @@ describe('WebmailCalendar', () => {
     renderCalendar({ initialView: 'agenda', empty: true });
     expect(screen.getByText('No events this week')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Agenda' })).not.toBeInTheDocument();
+  });
+
+  it('on compact viewports remaps week to agenda and exposes the calendars drawer', async () => {
+    const matchMedia = window.matchMedia as jest.Mock;
+    matchMedia.mockImplementation((query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+
+    renderCalendar({ initialView: 'week' });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Agenda' })).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(screen.getByRole('region', { name: 'Agenda' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Week' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Calendars' }));
+    expect(screen.getByRole('dialog', { name: 'Calendars' })).toBeInTheDocument();
+
+    matchMedia.mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
   });
 });

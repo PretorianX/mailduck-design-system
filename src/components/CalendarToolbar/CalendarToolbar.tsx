@@ -13,9 +13,11 @@ export interface CalendarToolbarProps {
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
+  /** Subset of view toggles. Defaults to Day / Week / Month / Agenda. */
+  views?: Array<{ id: CalendarViewId; label: string }>;
 }
 
-const VIEWS: Array<{ id: CalendarViewId; label: string }> = [
+const DEFAULT_VIEWS: Array<{ id: CalendarViewId; label: string }> = [
   { id: 'day', label: 'Day' },
   { id: 'week', label: 'Week' },
   { id: 'month', label: 'Month' },
@@ -65,6 +67,7 @@ export function CalendarToolbar({
   onPrev,
   onNext,
   onToday,
+  views = DEFAULT_VIEWS,
 }: CalendarToolbarProps) {
   return (
     <Bar role="toolbar" aria-label="Calendar controls">
@@ -81,7 +84,7 @@ export function CalendarToolbar({
       </NavGroup>
       <Label>{label}</Label>
       <ViewGroup role="group" aria-label="Calendar view">
-        {VIEWS.map((item) => {
+        {views.map((item) => {
           const active = item.id === view;
           return (
             <Button

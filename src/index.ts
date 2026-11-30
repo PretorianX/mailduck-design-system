@@ -88,6 +88,12 @@ export type { SrOnlyProps } from './components/SrOnly';
 export { NavRail } from './components/NavRail';
 export type { NavRailProps, NavRailItem } from './components/NavRail';
 
+export { ModuleBottomNav } from './components/ModuleBottomNav';
+export type {
+  ModuleBottomNavProps,
+  ModuleBottomNavItem,
+} from './components/ModuleBottomNav';
+
 export { SideMenu } from './components/SideMenu';
 export type { SideMenuProps, SideMenuItem } from './components/SideMenu';
 

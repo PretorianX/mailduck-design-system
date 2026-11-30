@@ -20,7 +20,7 @@ type Story = StoryObj<typeof WebmailCalendar>;
 
 export const DesktopWeek: Story = {
   name: 'DesktopWeek',
-  render: () => <WebmailCalendar />,
+  render: () => <WebmailCalendar initialView="week" />,
 };
 
 export const Agenda: Story = {
@@ -49,5 +49,5 @@ export const Mobile: Story = {
     },
     chromatic: { viewports: [390] },
   },
-  render: () => <WebmailCalendar />,
+  render: () => <WebmailCalendar initialView="agenda" />,
 };

@@ -21,7 +21,9 @@ const HOURS = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR
 const Grid = styled.div`
   display: grid;
   grid-template-columns: 56px repeat(${DAYS_IN_WEEK}, minmax(0, 1fr));
+  /* Desktop week needs room; mobile uses Agenda instead of this grid. */
   min-width: 640px;
+  width: 100%;
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   color: ${({ theme }) => theme.colors.text.primary};
 `;
