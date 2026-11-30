@@ -34,6 +34,8 @@ export {
   WarningIcon,
   ErrorIcon,
   SuccessIcon,
+  CalendarIcon,
+  ContactsIcon,
   iconRegistry,
 } from './Icons';
 export type { IconProps, IconName, IconSize } from './Icons';

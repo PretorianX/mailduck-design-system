@@ -34,6 +34,8 @@ export {
   WarningIcon,
   ErrorIcon,
   SuccessIcon,
+  CalendarIcon,
+  ContactsIcon,
   iconRegistry,
 } from './components/Icons';
 export type { IconProps, IconName, IconSize } from './components/Icons';
@@ -85,6 +87,12 @@ export type { SrOnlyProps } from './components/SrOnly';
 
 export { NavRail } from './components/NavRail';
 export type { NavRailProps, NavRailItem } from './components/NavRail';
+
+export { ModuleBottomNav } from './components/ModuleBottomNav';
+export type {
+  ModuleBottomNavProps,
+  ModuleBottomNavItem,
+} from './components/ModuleBottomNav';
 
 export { SideMenu } from './components/SideMenu';
 export type { SideMenuProps, SideMenuItem } from './components/SideMenu';
@@ -189,6 +197,79 @@ export {
   WebmailSettingsGrid,
 } from './components/WebmailSettingsShell';
 export type { WebmailSettingsShellProps } from './components/WebmailSettingsShell';
+
+export { CalendarToolbar } from './components/CalendarToolbar';
+export type { CalendarToolbarProps, CalendarViewId } from './components/CalendarToolbar';
+
+export { CalendarSidebar } from './components/CalendarSidebar';
+export type {
+  CalendarSidebarProps,
+  CalendarSidebarItem,
+  CalendarKind,
+} from './components/CalendarSidebar';
+
+export { WebmailCalendar } from './components/WebmailCalendar';
+export type { WebmailCalendarProps } from './components/WebmailCalendar';
+
+export { ContactListItem } from './components/ContactListItem';
+export type { ContactListItemProps } from './components/ContactListItem';
+
+export { AddressBookSidebar } from './components/AddressBookSidebar';
+export type {
+  AddressBookSidebarProps,
+  AddressBookSidebarItem,
+  AddressBookKind,
+} from './components/AddressBookSidebar';
+
+export { WebmailAddressBook } from './components/WebmailAddressBook';
+export type { WebmailAddressBookProps } from './components/WebmailAddressBook';
+
+export { CalendarAgendaList } from './components/CalendarAgendaList';
+export type { CalendarAgendaListProps, CalendarAgendaItem } from './components/CalendarAgendaList';
+
+export { EventDetails } from './components/EventDetails';
+export type {
+  EventDetailsProps,
+  EventRsvpResponse,
+  EventRsvpStatus,
+} from './components/EventDetails';
+
+export { FreeBusyStrip } from './components/FreeBusyStrip';
+export type { FreeBusyStripProps } from './components/FreeBusyStrip';
+
+export { EventForm, EventFormModal } from './components/EventForm';
+export type {
+  EventFormProps,
+  EventFormValue,
+  EventFormModalProps,
+  EventCalendarOption,
+  EventReminder,
+  EventRecurrence,
+} from './components/EventForm';
+
+export { ContactForm, ContactFormModal } from './components/ContactForm';
+export type {
+  ContactFormProps,
+  ContactFormValue,
+  ContactFormModalProps,
+} from './components/ContactForm';
+
+export type {
+  CalendarEventRef,
+  AttendeeRef,
+  FreeBusyStatus,
+  FreeBusySegment,
+} from './components/WebmailCalendar/calendarTypes';
+
+export { ContactDetails } from './components/ContactDetails';
+export type {
+  ContactDetailsProps,
+  ContactDetailsKind,
+  ContactValue,
+} from './components/ContactDetails';
+
+export { ReadOnlyBanner } from './components/ReadOnlyBanner';
+export type { ReadOnlyBannerProps } from './components/ReadOnlyBanner';
 
 export {
   MailDuckThemeProvider,

@@ -34,6 +34,8 @@ export {
   WarningIcon,
   ErrorIcon,
   SuccessIcon,
+  CalendarIcon,
+  ContactsIcon,
   iconRegistry,
 } from './Icons';
 export type { IconProps, IconName, IconSize } from './Icons';
@@ -85,6 +87,9 @@ export type { SrOnlyProps } from './SrOnly';
 
 export { NavRail } from './NavRail';
 export type { NavRailProps, NavRailItem } from './NavRail';
+
+export { ModuleBottomNav } from './ModuleBottomNav';
+export type { ModuleBottomNavProps, ModuleBottomNavItem } from './ModuleBottomNav';
 
 export { SideMenu } from './SideMenu';
 export type { SideMenuProps, SideMenuItem } from './SideMenu';
@@ -186,3 +191,76 @@ export {
   WebmailSettingsGrid,
 } from './WebmailSettingsShell';
 export type { WebmailSettingsShellProps } from './WebmailSettingsShell';
+
+export { CalendarToolbar } from './CalendarToolbar';
+export type { CalendarToolbarProps, CalendarViewId } from './CalendarToolbar';
+
+export { CalendarSidebar } from './CalendarSidebar';
+export type {
+  CalendarSidebarProps,
+  CalendarSidebarItem,
+  CalendarKind,
+} from './CalendarSidebar';
+
+export { WebmailCalendar } from './WebmailCalendar';
+export type { WebmailCalendarProps } from './WebmailCalendar';
+
+export { ContactListItem } from './ContactListItem';
+export type { ContactListItemProps } from './ContactListItem';
+
+export { AddressBookSidebar } from './AddressBookSidebar';
+export type {
+  AddressBookSidebarProps,
+  AddressBookSidebarItem,
+  AddressBookKind,
+} from './AddressBookSidebar';
+
+export { WebmailAddressBook } from './WebmailAddressBook';
+export type { WebmailAddressBookProps } from './WebmailAddressBook';
+
+export { CalendarAgendaList } from './CalendarAgendaList';
+export type { CalendarAgendaListProps, CalendarAgendaItem } from './CalendarAgendaList';
+
+export { EventDetails } from './EventDetails';
+export type {
+  EventDetailsProps,
+  EventRsvpResponse,
+  EventRsvpStatus,
+} from './EventDetails';
+
+export { FreeBusyStrip } from './FreeBusyStrip';
+export type { FreeBusyStripProps } from './FreeBusyStrip';
+
+export { EventForm, EventFormModal } from './EventForm';
+export type {
+  EventFormProps,
+  EventFormValue,
+  EventFormModalProps,
+  EventCalendarOption,
+  EventReminder,
+  EventRecurrence,
+} from './EventForm';
+
+export { ContactForm, ContactFormModal } from './ContactForm';
+export type {
+  ContactFormProps,
+  ContactFormValue,
+  ContactFormModalProps,
+} from './ContactForm';
+
+export type {
+  CalendarEventRef,
+  AttendeeRef,
+  FreeBusyStatus,
+  FreeBusySegment,
+} from './WebmailCalendar/calendarTypes';
+
+export { ContactDetails } from './ContactDetails';
+export type {
+  ContactDetailsProps,
+  ContactDetailsKind,
+  ContactValue,
+} from './ContactDetails';
+
+export { ReadOnlyBanner } from './ReadOnlyBanner';
+export type { ReadOnlyBannerProps } from './ReadOnlyBanner';

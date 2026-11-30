@@ -301,6 +301,26 @@ export const SuccessIcon = makeIcon(
   </>,
 );
 
+export const CalendarIcon = makeIcon(
+  'Calendar',
+  <>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+    <path d="M3.5 10h17" />
+    <path d="M8 3v4" />
+    <path d="M16 3v4" />
+  </>,
+);
+
+export const ContactsIcon = makeIcon(
+  'Contacts',
+  <>
+    <circle cx="9" cy="8" r="3.25" />
+    <path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+    <path d="M16 5.2a3.25 3.25 0 010 5.6" />
+    <path d="M18 14.4c1.8.7 3 2.4 3 5.1" />
+  </>,
+);
+
 export const iconRegistry = {
   Paperclip: PaperclipIcon,
   Star: StarIcon,
@@ -337,6 +357,8 @@ export const iconRegistry = {
   Warning: WarningIcon,
   Error: ErrorIcon,
   Success: SuccessIcon,
+  Calendar: CalendarIcon,
+  Contacts: ContactsIcon,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;
