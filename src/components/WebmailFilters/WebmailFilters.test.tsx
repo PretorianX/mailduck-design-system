@@ -138,4 +138,27 @@ describe('WebmailFilters', () => {
       }
     }
   });
+
+  it('supports controlled app-host props (brandTitle, headerTrailing, onFiltersChange)', () => {
+    const onFiltersChange = jest.fn();
+    renderWithTheme(
+      <WebmailFilters
+        brandTitle="PureEmail"
+        headerTrailing={<button type="button">Host Profile</button>}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+
+    expect(screen.getByText('PureEmail')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Host Profile', hidden: true }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('switch', {
+        name: /Enable filter Stripe & cloud provider invoices/i,
+      }),
+    );
+    expect(onFiltersChange).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { breakpoints, media } from '../../tokens/breakpoints';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -90,6 +90,18 @@ export interface WebmailFiltersProps {
   activeModuleId?: string;
   /** Callback when a NavRail module is clicked. */
   onModuleSelect?: (id: string) => void;
+  /** Optional white-label product title in desktop header (defaults to 'Duckmail'). */
+  brandTitle?: string;
+  /** Optional custom right-hand header control (e.g. host app ProfileMenu). */
+  headerTrailing?: ReactNode;
+  /** Fired whenever the ordered filter rules array changes (create/edit/toggle/reorder/delete). */
+  onFiltersChange?: (nextFilters: SieveFilterRule[]) => void;
+  /** Fired when out-of-office vacation settings are saved. */
+  onVacationSave?: (nextVacation: SieveVacationConfig) => void;
+  /** Fired when mail forwarding settings are saved. */
+  onForwardingSave?: (nextForwarding: SieveForwardConfig) => void;
+  /** Fired when Validate script is clicked in Compiled Sieve view. */
+  onValidateScript?: (script: string) => void;
 }
 
 const NAV_ITEMS: NavRailItem[] = [
@@ -442,6 +454,12 @@ export function WebmailFilters({
   showNavRail = true,
   activeModuleId = 'filters',
   onModuleSelect,
+  brandTitle = 'Duckmail',
+  headerTrailing,
+  onFiltersChange,
+  onVacationSave,
+  onForwardingSave,
+  onValidateScript,
 }: WebmailFiltersProps) {
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
   const seededFilters = empty ? [] : (initialFilters ?? FIXTURE_SIEVE_FILTERS);
@@ -451,6 +469,28 @@ export function WebmailFilters({
   const [vacation, setVacation] = useState<SieveVacationConfig>(initialVacation);
   const [forwarding, setForwarding] =
     useState<SieveForwardConfig>(initialForwarding);
+
+  useEffect(() => {
+    if (initialFilters && !empty) {
+      setFilters(initialFilters);
+    }
+  }, [empty, initialFilters]);
+
+  useEffect(() => {
+    setVacation(initialVacation);
+  }, [initialVacation]);
+
+  useEffect(() => {
+    setForwarding(initialForwarding);
+  }, [initialForwarding]);
+
+  const applyFilters = (updater: (prev: SieveFilterRule[]) => SieveFilterRule[]) => {
+    setFilters((prev) => {
+      const next = updater(prev);
+      onFiltersChange?.(next);
+      return next;
+    });
+  };
   const [search, setSearch] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [draggedRuleId, setDraggedRuleId] = useState<string | null>(null);
@@ -516,10 +556,10 @@ export function WebmailFilters({
 
   const handleSaveModal = () => {
     if (modalMode === 'create') {
-      setFilters((prev) => [...prev, modalDraft]);
+      applyFilters((prev) => [...prev, modalDraft]);
       setStatusNotice(`Created filter "${modalDraft.name}".`);
     } else {
-      setFilters((prev) =>
+      applyFilters((prev) =>
         prev.map((item) => (item.id === modalDraft.id ? modalDraft : item)),
       );
       setStatusNotice(`Saved filter "${modalDraft.name}".`);
@@ -530,7 +570,7 @@ export function WebmailFilters({
 
   const handleToggleRule = (ruleId: string, nextEnabled: boolean) => {
     const target = filters.find((f) => f.id === ruleId);
-    setFilters((prev) =>
+    applyFilters((prev) =>
       prev.map((item) =>
         item.id === ruleId ? { ...item, enabled: nextEnabled } : item,
       ),
@@ -543,7 +583,7 @@ export function WebmailFilters({
   };
 
   const moveRuleByOffset = (ruleId: string, delta: -1 | 1) => {
-    setFilters((prev) => {
+    applyFilters((prev) => {
       const idx = prev.findIndex((item) => item.id === ruleId);
       const nextIdx = idx + delta;
       if (idx < 0 || nextIdx < 0 || nextIdx >= prev.length) return prev;
@@ -557,7 +597,7 @@ export function WebmailFilters({
 
   const handleDropOnRule = (targetId: string) => {
     if (!draggedRuleId || draggedRuleId === targetId) return;
-    setFilters((prev) => {
+    applyFilters((prev) => {
       const fromIdx = prev.findIndex((item) => item.id === draggedRuleId);
       const toIdx = prev.findIndex((item) => item.id === targetId);
       if (fromIdx < 0 || toIdx < 0) return prev;
@@ -595,7 +635,7 @@ export function WebmailFilters({
   const confirmDeleteRule = () => {
     if (!deleteTargetId) return;
     const removed = filters.find((f) => f.id === deleteTargetId);
-    setFilters((prev) => prev.filter((item) => item.id !== deleteTargetId));
+    applyFilters((prev) => prev.filter((item) => item.id !== deleteTargetId));
     setDeleteTargetId(null);
     if (removed) {
       setStatusNotice(`Deleted filter "${removed.name}".`);
@@ -710,7 +750,7 @@ export function WebmailFilters({
         <WebmailLayout
           header={
             <HeaderRow>
-              <LogoRow>Duckmail</LogoRow>
+              <LogoRow>{brandTitle}</LogoRow>
               <HeaderSearchRegion>
                 <WebmailSearchBar
                   value={search}
@@ -724,11 +764,13 @@ export function WebmailFilters({
                   }}
                 />
               </HeaderSearchRegion>
-              <WebmailProfileMenu
-                activeProfileName="Personal"
-                activeProfileId="personal"
-                profiles={PROFILES}
-              />
+              {headerTrailing ?? (
+                <WebmailProfileMenu
+                  activeProfileName="Personal"
+                  activeProfileId="personal"
+                  profiles={PROFILES}
+                />
+              )}
             </HeaderRow>
           }
           sidebar={sidebar}
@@ -763,11 +805,13 @@ export function WebmailFilters({
                     }}
                   />
                 </MobileSearch>
-                <WebmailProfileMenu
-                  activeProfileName="Personal"
-                  activeProfileId="personal"
-                  profiles={PROFILES}
-                />
+                {headerTrailing ?? (
+                  <WebmailProfileMenu
+                    activeProfileName="Personal"
+                    activeProfileId="personal"
+                    profiles={PROFILES}
+                  />
+                )}
               </MobileTopRow>
             ) : undefined
           }
@@ -910,9 +954,10 @@ export function WebmailFilters({
                   <SieveVacationForm
                     value={vacation}
                     onChange={setVacation}
-                    onSave={() =>
-                      setStatusNotice('Saved out-of-office auto-reply settings.')
-                    }
+                    onSave={() => {
+                      onVacationSave?.(vacation);
+                      setStatusNotice('Saved out-of-office auto-reply settings.');
+                    }}
                   />
                 )}
 
@@ -920,7 +965,10 @@ export function WebmailFilters({
                   <SieveForwardForm
                     value={forwarding}
                     onChange={setForwarding}
-                    onSave={() => setStatusNotice('Saved mail forwarding rules.')}
+                    onSave={() => {
+                      onForwardingSave?.(forwarding);
+                      setStatusNotice('Saved mail forwarding rules.');
+                    }}
                   />
                 )}
 
@@ -929,11 +977,12 @@ export function WebmailFilters({
                     script={compiledSieve.script}
                     extensions={compiledSieve.extensions}
                     validationStatus="valid"
-                    onValidate={() =>
+                    onValidate={() => {
+                      onValidateScript?.(compiledSieve.script);
                       setStatusNotice(
                         'SieveScript/validate passed with zero syntax or capability errors.',
-                      )
-                    }
+                      );
+                    }}
                   />
                 )}
               </>
