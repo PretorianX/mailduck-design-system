@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { breakpoints, media } from '../../tokens/breakpoints';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ALL_CONTACTS_ID, AddressBookSidebar } from '../AddressBookSidebar';
+import type { AddressBookSidebarItem } from '../AddressBookSidebar';
 import { Button } from '../Button';
 import { ContactDetails } from '../ContactDetails';
 import { ContactListItem } from '../ContactListItem';
@@ -29,6 +30,22 @@ export interface WebmailAddressBookProps {
   empty?: boolean;
   /** Initially selected book id (`all` for All Contacts). Defaults to the personal book. */
   initialBookId?: string;
+  /** Controlled active book id. When omitted, component manages selection internally. */
+  activeBookId?: string;
+  /** Called when the user selects a book in the sidebar. */
+  onSelectBook?: (id: string) => void;
+  /** Address books to display (defaults to Storybook fixtures). */
+  books?: AddressBookSidebarItem[];
+  /** Contacts to display (defaults to Storybook fixtures). */
+  contacts?: ContactRef[];
+  /** Controlled selected contact id. When omitted, component manages selection internally. */
+  selectedContactId?: string | null;
+  /** Called when a contact row is selected or cleared (`null`). */
+  onSelectContact?: (id: string | null) => void;
+  /** Brand title rendered in the top bar. Defaults to "Duckmail". */
+  brandTitle?: string;
+  /** Optional trailing header slot (e.g. host ProfileMenu). Defaults to fixture profile menu. */
+  headerTrailing?: ReactNode;
   /** When false, omit the built-in NavRail (app shell provides module navigation). Default true. */
   showNavRail?: boolean;
   /** Active module id when `showNavRail` is true. Defaults to `contacts`. */
@@ -37,6 +54,14 @@ export interface WebmailAddressBookProps {
   onModuleSelect?: (id: string) => void;
   /** Opens create-contact UI (Storybook / app host). */
   onCreateContact?: () => void;
+  /** Opens create-address-book UI (Storybook / app host). */
+  onCreateBook?: () => void;
+  /** Opens edit-contact UI for the selected contact. */
+  onEditContact?: (contact: ContactRef) => void;
+  /** Triggers delete confirmation for the selected contact. */
+  onDeleteContact?: (contact: ContactRef) => void;
+  /** Triggers compose action from contact details. */
+  onComposeToContact?: (emails: string[], contact: ContactRef) => void;
 }
 
 const NAV_ITEMS: NavRailItem[] = [
@@ -54,7 +79,9 @@ const PROFILES = [
 const Frame = styled.div`
   display: flex;
   flex-direction: row;
-  height: 100dvh;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
   max-height: 100dvh;
   overflow: hidden;
   background: ${({ theme }) => theme.colors.background};
@@ -144,26 +171,22 @@ const DetailPane = styled.section<{ $hiddenOnMobile: boolean }>`
   }
 `;
 
-function bookNameOf(bookId: string): string {
-  return FIXTURE_BOOKS.find((book) => book.id === bookId)?.name ?? '';
-}
-
-function isWritable(bookId: string): boolean {
-  return FIXTURE_BOOKS.find((book) => book.id === bookId)?.writable !== false;
-}
-
 function primaryEmail(contact: ContactRef): string | undefined {
   const emails = contact.emails ?? [];
   return (emails.find((email) => email.preferred) ?? emails[0])?.value;
 }
 
-function secondaryLine(contact: ContactRef, showBook: boolean): string | undefined {
+function secondaryLine(
+  contact: ContactRef,
+  showBook: boolean,
+  getBookName: (id: string) => string,
+): string | undefined {
   const base =
     contact.kind === 'group'
       ? `${contact.memberCount ?? 0} members`
       : (primaryEmail(contact) ?? contact.organization);
   if (!showBook) return base;
-  const book = bookNameOf(contact.bookId);
+  const book = getBookName(contact.bookId);
   return base ? `${base} · ${book}` : book;
 }
 
@@ -172,7 +195,9 @@ function matchesQuery(contact: ContactRef, query: string): boolean {
   const haystack = [
     contact.displayName,
     contact.organization ?? '',
+    contact.notes ?? '',
     ...(contact.emails ?? []).map((email) => email.value),
+    ...(contact.phones ?? []).map((phone) => phone.value),
   ]
     .join(' ')
     .toLowerCase();
@@ -180,40 +205,84 @@ function matchesQuery(contact: ContactRef, query: string): boolean {
 }
 
 /**
- * Composed webmail address book shell for Storybook demos (P0/P1).
+ * Composed webmail address book shell for Storybook demos and host apps.
  * NavRail + WebmailLayout with AddressBookSidebar, a contact list and a detail pane.
  */
 export function WebmailAddressBook({
   empty = false,
   initialBookId = DEFAULT_BOOK_ID,
+  activeBookId,
+  onSelectBook,
+  books,
+  contacts,
+  selectedContactId,
+  onSelectContact,
+  brandTitle = 'Duckmail',
+  headerTrailing,
   showNavRail = true,
   activeModuleId = 'contacts',
   onModuleSelect,
   onCreateContact,
+  onCreateBook,
+  onEditContact,
+  onDeleteContact,
+  onComposeToContact,
 }: WebmailAddressBookProps) {
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
-  const [bookId, setBookId] = useState(initialBookId);
+  const resolvedBooks = books ?? FIXTURE_BOOKS;
+  const resolvedContacts = contacts ?? FIXTURE_CONTACTS;
+
+  const [internalBookId, setInternalBookId] = useState(initialBookId);
   const [search, setSearch] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const [booksOpen, setBooksOpen] = useState(false);
+
+  const bookId = activeBookId ?? internalBookId;
+  const currentSelectedId =
+    selectedContactId !== undefined ? selectedContactId : internalSelectedId;
+
+  const setSelectedContact = (nextId: string | null) => {
+    if (selectedContactId === undefined) {
+      setInternalSelectedId(nextId);
+    }
+    onSelectContact?.(nextId);
+  };
+
+  const bookNameOf = (id: string) =>
+    resolvedBooks.find((book) => book.id === id)?.name ?? '';
+
+  const isWritableBook = (id: string) =>
+    resolvedBooks.find((book) => book.id === id)?.writable !== false;
 
   const bookContacts = useMemo(() => {
     if (empty) return [];
-    return FIXTURE_CONTACTS.filter(
+    return resolvedContacts.filter(
       (contact) => bookId === ALL_CONTACTS_ID || contact.bookId === bookId,
     );
-  }, [bookId, empty]);
+  }, [bookId, empty, resolvedContacts]);
 
   const visibleContacts = useMemo(() => {
     const query = search.trim().toLowerCase();
     return bookContacts.filter((contact) => matchesQuery(contact, query));
   }, [bookContacts, search]);
 
-  const selectedContact = visibleContacts.find((contact) => contact.id === selectedId);
+  const selectedContact = visibleContacts.find(
+    (contact) => contact.id === currentSelectedId,
+  );
   const showBookLabel = bookId === ALL_CONTACTS_ID;
-  const activeBook = FIXTURE_BOOKS.find((book) => book.id === bookId);
-  const showReadOnlyBanner = Boolean(activeBook) && !isWritable(bookId);
-  const canModifySelected = selectedContact ? isWritable(selectedContact.bookId) : false;
+  const activeBook = resolvedBooks.find((book) => book.id === bookId);
+  const showReadOnlyBanner = Boolean(activeBook) && !isWritableBook(bookId);
+  const canModifySelected = selectedContact
+    ? isWritableBook(selectedContact.bookId)
+    : false;
+
+  const resolvedTrailing = headerTrailing ?? (
+    <WebmailProfileMenu
+      activeProfileName="Personal"
+      activeProfileId="personal"
+      profiles={PROFILES}
+    />
+  );
 
   let listBody;
   if (bookContacts.length === 0) {
@@ -240,11 +309,11 @@ export function WebmailAddressBook({
             key={contact.id}
             id={contact.id}
             displayName={contact.displayName}
-            secondary={secondaryLine(contact, showBookLabel)}
+            secondary={secondaryLine(contact, showBookLabel, bookNameOf)}
             photoUrl={contact.photoUrl}
             isGroup={contact.kind === 'group'}
             selected={contact.id === selectedContact?.id}
-            onSelect={setSelectedId}
+            onSelect={setSelectedContact}
           />
         ))}
       </div>
@@ -252,18 +321,21 @@ export function WebmailAddressBook({
   }
 
   const selectBook = (id: string) => {
-    setBookId(id);
-    setSelectedId(null);
+    if (activeBookId === undefined) {
+      setInternalBookId(id);
+    }
+    onSelectBook?.(id);
+    setSelectedContact(null);
     setBooksOpen(false);
   };
 
   const sidebar = (
     <AddressBookSidebar
-      books={FIXTURE_BOOKS}
+      books={resolvedBooks}
       activeBookId={bookId}
       onSelectBook={selectBook}
       onCreateContact={onCreateContact ?? (() => undefined)}
-      onCreateBook={() => undefined}
+      onCreateBook={onCreateBook ?? (() => undefined)}
     />
   );
 
@@ -283,7 +355,7 @@ export function WebmailAddressBook({
         <WebmailLayout
           header={
             <HeaderRow>
-              <LogoRow>Duckmail</LogoRow>
+              <LogoRow>{brandTitle}</LogoRow>
               <HeaderSearchRegion>
                 <WebmailSearchBar
                   value={search}
@@ -291,11 +363,7 @@ export function WebmailAddressBook({
                   inputProps={{ placeholder: 'Search contacts', 'aria-label': 'Search contacts' }}
                 />
               </HeaderSearchRegion>
-              <WebmailProfileMenu
-                activeProfileName="Personal"
-                activeProfileId="personal"
-                profiles={PROFILES}
-              />
+              {resolvedTrailing}
             </HeaderRow>
           }
           sidebar={sidebar}
@@ -319,11 +387,7 @@ export function WebmailAddressBook({
                     inputProps={{ placeholder: 'Search', 'aria-label': 'Search contacts' }}
                   />
                 </MobileSearch>
-                <WebmailProfileMenu
-                  activeProfileName="Personal"
-                  activeProfileId="personal"
-                  profiles={PROFILES}
-                />
+                {resolvedTrailing}
               </MobileTopRow>
             ) : undefined
           }
@@ -342,12 +406,25 @@ export function WebmailAddressBook({
                   emails={selectedContact.emails}
                   phones={selectedContact.phones}
                   photoUrl={selectedContact.photoUrl}
+                  notes={selectedContact.notes}
                   memberCount={selectedContact.memberCount}
                   bookName={bookNameOf(selectedContact.bookId)}
-                  onBack={() => setSelectedId(null)}
-                  onCompose={() => undefined}
-                  onEdit={canModifySelected ? () => undefined : undefined}
-                  onDelete={canModifySelected ? () => undefined : undefined}
+                  onBack={() => setSelectedContact(null)}
+                  onCompose={
+                    onComposeToContact
+                      ? (emails) => onComposeToContact(emails, selectedContact)
+                      : () => undefined
+                  }
+                  onEdit={
+                    canModifySelected
+                      ? () => onEditContact?.(selectedContact)
+                      : undefined
+                  }
+                  onDelete={
+                    canModifySelected
+                      ? () => onDeleteContact?.(selectedContact)
+                      : undefined
+                  }
                 />
               ) : (
                 <EmptyState

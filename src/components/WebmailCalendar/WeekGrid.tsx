@@ -10,6 +10,7 @@ export interface WeekGridEvent extends CalendarEventRef {
 export interface WeekGridProps {
   weekStart: Date;
   events: WeekGridEvent[];
+  onSelectEvent?: (id: string) => void;
 }
 
 const START_HOUR = 8;
@@ -108,6 +109,25 @@ const EventTitle = styled.span`
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
 `;
 
+const EventButton = styled.button`
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: -2px;
+  }
+`;
+
 const EventMeta = styled.span`
   display: block;
   color: ${({ theme }) => theme.colors.text.secondary};
@@ -128,7 +148,7 @@ function formatTime(iso: string): string {
   return `${display}:${minutes} ${suffix}`;
 }
 
-export function WeekGrid({ weekStart, events }: WeekGridProps) {
+export function WeekGrid({ weekStart, events, onSelectEvent }: WeekGridProps) {
   const days = Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(weekStart, index));
 
   return (
@@ -163,10 +183,21 @@ export function WeekGrid({ weekStart, events }: WeekGridProps) {
               );
               return (
                 <EventBlock key={event.id} $color={event.color} $top={top} $height={height}>
-                  <EventTitle>{event.title}</EventTitle>
-                  <EventMeta>
-                    {formatTime(event.start)} – {formatTime(event.end)}
-                  </EventMeta>
+                  {onSelectEvent ? (
+                    <EventButton type="button" onClick={() => onSelectEvent(event.id)}>
+                      <EventTitle>{event.title}</EventTitle>
+                      <EventMeta>
+                        {formatTime(event.start)} – {formatTime(event.end)}
+                      </EventMeta>
+                    </EventButton>
+                  ) : (
+                    <>
+                      <EventTitle>{event.title}</EventTitle>
+                      <EventMeta>
+                        {formatTime(event.start)} – {formatTime(event.end)}
+                      </EventMeta>
+                    </>
+                  )}
                 </EventBlock>
               );
             })}

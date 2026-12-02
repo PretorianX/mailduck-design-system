@@ -150,4 +150,55 @@ describe('WebmailAddressBook', () => {
     expect(within(details()).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
+
+  it('supports controlled books/contacts, notes rendering, and host action callbacks', () => {
+    const onEditContact = jest.fn();
+    const onDeleteContact = jest.fn();
+    const onComposeToContact = jest.fn();
+    const onCreateBook = jest.fn();
+    const customBooks = [
+      { id: 'b1', name: 'VIP', kind: 'personal' as const, isDefault: true, writable: true },
+    ];
+    const customContacts = [
+      {
+        id: 'x1',
+        bookId: 'b1',
+        kind: 'individual' as const,
+        displayName: 'Alex Rivera',
+        organization: 'Acme Co',
+        emails: [{ value: 'alex@acme.io', type: 'work', preferred: true }],
+        notes: 'Prefers async follow-ups',
+      },
+    ];
+
+    renderBook({
+      books: customBooks,
+      contacts: customContacts,
+      initialBookId: 'b1',
+      brandTitle: 'PureEmail',
+      headerTrailing: <span>HostMenu</span>,
+      onEditContact,
+      onDeleteContact,
+      onComposeToContact,
+      onCreateBook,
+    });
+
+    expect(screen.getByText('PureEmail')).toBeInTheDocument();
+    expect(screen.getAllByText('HostMenu').length).toBeGreaterThan(0);
+
+    fireEvent.click(within(list()).getByRole('option', { name: /Alex Rivera/ }));
+    expect(within(details()).getByText('Prefers async follow-ups')).toBeInTheDocument();
+
+    fireEvent.click(within(details()).getByRole('button', { name: 'Write message' }));
+    expect(onComposeToContact).toHaveBeenCalledWith(['alex@acme.io'], customContacts[0]);
+
+    fireEvent.click(within(details()).getByRole('button', { name: 'Edit' }));
+    expect(onEditContact).toHaveBeenCalledWith(customContacts[0]);
+
+    fireEvent.click(within(details()).getByRole('button', { name: 'Delete' }));
+    expect(onDeleteContact).toHaveBeenCalledWith(customContacts[0]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add address book', hidden: true }));
+    expect(onCreateBook).toHaveBeenCalled();
+  });
 });

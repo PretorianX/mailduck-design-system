@@ -15,6 +15,7 @@ export interface ContactDetailsProps {
   emails?: ContactValue[];
   phones?: ContactValue[];
   photoUrl?: string;
+  notes?: string;
   /** Distribution lists only. */
   memberCount?: number;
   /** Name of the book the contact belongs to. */
@@ -115,6 +116,13 @@ const ValueType = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
+const NotesText = styled.p`
+  margin: 0;
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  color: ${({ theme }) => theme.colors.text.primary};
+  white-space: pre-wrap;
+`;
+
 function ValueSection({ title, values }: { title: string; values?: ContactValue[] }) {
   if (!values || values.length === 0) return null;
   return (
@@ -144,6 +152,7 @@ export function ContactDetails({
   emails,
   phones,
   photoUrl,
+  notes,
   memberCount,
   bookName,
   onBack,
@@ -199,6 +208,12 @@ export function ContactDetails({
       ) : null}
       <ValueSection title="Email" values={emails} />
       <ValueSection title="Phone" values={phones} />
+      {notes ? (
+        <Section>
+          <SectionTitle>Notes</SectionTitle>
+          <NotesText>{notes}</NotesText>
+        </Section>
+      ) : null}
     </Panel>
   );
 }

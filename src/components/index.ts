@@ -217,7 +217,10 @@ export type { WebmailCalendarProps } from './WebmailCalendar';
 export { ContactListItem } from './ContactListItem';
 export type { ContactListItemProps } from './ContactListItem';
 
-export { AddressBookSidebar } from './AddressBookSidebar';
+export {
+  AddressBookSidebar,
+  ALL_CONTACTS_ID,
+} from './AddressBookSidebar';
 export type {
   AddressBookSidebarProps,
   AddressBookSidebarItem,
@@ -226,6 +229,7 @@ export type {
 
 export { WebmailAddressBook } from './WebmailAddressBook';
 export type { WebmailAddressBookProps } from './WebmailAddressBook';
+export type { ContactRef } from './WebmailAddressBook/contactTypes';
 
 export { CalendarAgendaList } from './CalendarAgendaList';
 export type { CalendarAgendaListProps, CalendarAgendaItem } from './CalendarAgendaList';

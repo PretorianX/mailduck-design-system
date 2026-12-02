@@ -39,6 +39,16 @@ export const DesktopWeek: Story = {
   render: () => <WebmailCalendar initialView="week" />,
 };
 
+export const Day: Story = {
+  name: 'Day',
+  render: () => <WebmailCalendar initialView="day" />,
+};
+
+export const Month: Story = {
+  name: 'Month',
+  render: () => <WebmailCalendar initialView="month" />,
+};
+
 export const Agenda: Story = {
   name: 'Agenda',
   render: () => <WebmailCalendar initialView="agenda" />,

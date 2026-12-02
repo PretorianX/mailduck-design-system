@@ -13,6 +13,7 @@ export interface ContactRef {
   emails?: ContactValue[];
   phones?: ContactValue[];
   photoUrl?: string;
+  notes?: string;
   /** Distribution lists only. */
   memberCount?: number;
 }

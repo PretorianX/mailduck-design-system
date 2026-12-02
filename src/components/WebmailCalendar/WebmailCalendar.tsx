@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { breakpoints, media } from '../../tokens/breakpoints';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -18,8 +18,20 @@ import type { NavRailItem } from '../NavRail';
 import { WebmailLayout } from '../WebmailLayout';
 import { WebmailProfileMenu } from '../WebmailProfileMenu';
 import { WebmailSearchBar } from '../WebmailSearchBar';
-import { addDays, formatWeekLabel } from './calendarWeek';
+import type { CalendarEventRef } from './calendarTypes';
+import {
+  addDays,
+  addMonths,
+  buildMonthGridDays,
+  formatDayLabel,
+  formatMonthLabel,
+  formatWeekLabel,
+  sameLocalDay,
+  startOfWeekMonday,
+} from './calendarWeek';
 import { FIXTURE_CALENDARS, FIXTURE_EVENTS, FIXTURE_WEEK_START } from './WebmailCalendar.fixtures';
+import { DayGrid } from './DayGrid';
+import { MonthGrid } from './MonthGrid';
 import { WeekGrid } from './WeekGrid';
 
 export interface WebmailCalendarProps {
@@ -31,22 +43,31 @@ export interface WebmailCalendarProps {
    * (and remaps week → agenda so the 7-column grid is never panned sideways).
    */
   initialView?: CalendarViewId;
+  /** Calendars to display in the sidebar (defaults to Storybook fixtures). */
+  calendars?: CalendarSidebarItem[];
+  /** Events to display in calendar views (defaults to Storybook fixtures). */
+  events?: CalendarEventRef[];
+  /** Initial anchor date for Today / navigation. Defaults to fixture week in demo mode, or today when `events` is passed. */
+  initialAnchorDate?: Date;
+  /** Brand title rendered in the top bar. Defaults to "Duckmail". */
+  brandTitle?: string;
+  /** Optional trailing header slot (e.g. host ProfileMenu). Defaults to fixture profile menu. */
+  headerTrailing?: ReactNode;
   /** When false, omit built-in module chrome (app shell provides it). Default true. */
   showNavRail?: boolean;
   /** Active module id. Defaults to `calendar`. */
   activeModuleId?: string;
   /** Called when a module nav item is selected. */
   onModuleSelect?: (id: string) => void;
+  /** Called when calendar visibility checkbox is toggled. */
+  onToggleCalendar?: (id: string) => void;
   /** Opens create-event UI (Storybook / app host). */
   onCreateEvent?: () => void;
+  /** Opens create-calendar UI (Storybook / app host). */
+  onCreateCalendar?: () => void;
+  /** Called when an event block or agenda row is clicked. */
+  onSelectEvent?: (event: CalendarEventRef) => void;
 }
-
-const VIEW_NAMES: Record<CalendarViewId, string> = {
-  day: 'Day',
-  week: 'Week',
-  month: 'Month',
-  agenda: 'Agenda',
-};
 
 const MOBILE_VIEWS: Array<{ id: CalendarViewId; label: string }> = [
   { id: 'agenda', label: 'Agenda' },
@@ -76,7 +97,9 @@ const PROFILES = [
 const Frame = styled.div`
   display: flex;
   flex-direction: row;
-  height: 100dvh;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
   max-height: 100dvh;
   overflow: hidden;
   background: ${({ theme }) => theme.colors.background};
@@ -144,29 +167,48 @@ const GridScroll = styled.div`
   overflow-x: auto;
 
   ${media.mobile} {
-    /* Week grid is not used on mobile; keep this inert if ever rendered. */
     overflow-x: hidden;
   }
 `;
 
 /**
  * Composed webmail calendar shell.
- * Desktop: NavRail + week grid. Compact: agenda-first, calendars drawer, bottom module nav, search in topbar.
+ * Desktop: NavRail + Day/Week/Month/Agenda views. Compact: agenda-first, calendars drawer, bottom module nav, search in topbar.
  */
 export function WebmailCalendar({
   empty = false,
   initialView = 'week',
+  calendars,
+  events,
+  initialAnchorDate,
+  brandTitle = 'Duckmail',
+  headerTrailing,
   showNavRail = true,
   activeModuleId = 'calendar',
   onModuleSelect,
+  onToggleCalendar,
   onCreateEvent,
+  onCreateCalendar,
+  onSelectEvent,
 }: WebmailCalendarProps) {
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
+  const resolvedAnchor = useMemo(
+    () => initialAnchorDate ?? (events === undefined ? FIXTURE_WEEK_START : new Date()),
+    [events, initialAnchorDate],
+  );
+
   const [view, setView] = useState<CalendarViewId>(initialView);
-  const [weekStart, setWeekStart] = useState(FIXTURE_WEEK_START);
-  const [calendars, setCalendars] = useState<CalendarSidebarItem[]>(FIXTURE_CALENDARS);
+  const [anchorDate, setAnchorDate] = useState<Date>(resolvedAnchor);
+  const [internalCalendars, setInternalCalendars] =
+    useState<CalendarSidebarItem[]>(FIXTURE_CALENDARS);
   const [search, setSearch] = useState('');
   const [calendarsOpen, setCalendarsOpen] = useState(false);
+
+  const resolvedCalendars = calendars ?? internalCalendars;
+  const resolvedEvents = useMemo(
+    () => (empty ? [] : (events ?? FIXTURE_EVENTS)),
+    [empty, events],
+  );
 
   useEffect(() => {
     if (isMobile && view === 'week') {
@@ -174,68 +216,146 @@ export function WebmailCalendar({
     }
   }, [isMobile, view]);
 
+  const effectiveView: CalendarViewId = isMobile && view === 'week' ? 'agenda' : view;
+  const weekStart = useMemo(() => startOfWeekMonday(anchorDate), [anchorDate]);
   const weekEnd = useMemo(() => addDays(weekStart, 7), [weekStart]);
+
+  const monthRange = useMemo(() => {
+    const grid = buildMonthGridDays(anchorDate);
+    const start = grid[0];
+    const end = addDays(grid[grid.length - 1], 1);
+    return { start, end };
+  }, [anchorDate]);
 
   const visibleEvents = useMemo(() => {
     if (empty) return [];
     const query = search.trim().toLowerCase();
-    return FIXTURE_EVENTS.flatMap((event) => {
-      const calendar = calendars.find((item) => item.id === event.calendarId);
+    return resolvedEvents.flatMap((event) => {
+      const calendar = resolvedCalendars.find((item) => item.id === event.calendarId);
       if (!calendar || calendar.hidden) return [];
-      const start = new Date(event.start);
-      if (start < weekStart || start >= weekEnd) return [];
-      if (query && !event.title.toLowerCase().includes(query)) return [];
+
+      if (effectiveView === 'day') {
+        if (!sameLocalDay(event.start, anchorDate)) return [];
+      } else if (effectiveView === 'month') {
+        const start = new Date(event.start);
+        if (start < monthRange.start || start >= monthRange.end) return [];
+      } else {
+        const start = new Date(event.start);
+        if (start < weekStart || start >= weekEnd) return [];
+      }
+
+      if (query) {
+        const haystack =
+          `${event.title} ${event.location ?? ''} ${event.description ?? ''}`.toLowerCase();
+        if (!haystack.includes(query)) return [];
+      }
       return [{ ...event, color: calendar.color }];
     });
-  }, [calendars, empty, search, weekEnd, weekStart]);
+  }, [
+    anchorDate,
+    effectiveView,
+    empty,
+    monthRange.end,
+    monthRange.start,
+    resolvedCalendars,
+    resolvedEvents,
+    search,
+    weekEnd,
+    weekStart,
+  ]);
 
-  const toggleCalendar = (id: string) =>
-    setCalendars((prev) =>
+  const toggleCalendar = (id: string) => {
+    if (calendars !== undefined) {
+      onToggleCalendar?.(id);
+      return;
+    }
+    setInternalCalendars((prev) =>
       prev.map((calendar) =>
         calendar.id === id ? { ...calendar, hidden: !calendar.hidden } : calendar,
       ),
     );
+    onToggleCalendar?.(id);
+  };
 
-  const effectiveView: CalendarViewId = isMobile && view === 'week' ? 'agenda' : view;
-  const useAgendaBody = effectiveView === 'agenda' || (isMobile && effectiveView === 'week');
+  const handleSelectEventId = (id: string) => {
+    const found = resolvedEvents.find((event) => event.id === id);
+    if (found) onSelectEvent?.(found);
+  };
+
+  const toolbarLabel = useMemo(() => {
+    if (effectiveView === 'day') return formatDayLabel(anchorDate);
+    if (effectiveView === 'month') return formatMonthLabel(anchorDate);
+    return formatWeekLabel(weekStart);
+  }, [anchorDate, effectiveView, weekStart]);
+
+  const stepPeriod = (dir: -1 | 1) => {
+    setAnchorDate((current) => {
+      if (effectiveView === 'day') return addDays(current, dir);
+      if (effectiveView === 'month') return addMonths(current, dir);
+      return addDays(current, dir * 7);
+    });
+  };
+
+  const resolvedTrailing = headerTrailing ?? (
+    <WebmailProfileMenu
+      activeProfileName="Personal"
+      activeProfileId="personal"
+      profiles={PROFILES}
+    />
+  );
 
   let body;
-  if (effectiveView === 'day' || effectiveView === 'month') {
+  if (effectiveView === 'month') {
     body = (
-      <EmptyState
-        icon={<CalendarIcon size={32} />}
-        title={`${VIEW_NAMES[effectiveView]} view is not part of the P0 shell`}
-        description={
-          isMobile
-            ? 'Switch back to Agenda for your schedule.'
-            : 'Switch back to Week to see the grid.'
-        }
-      />
+      <GridScroll>
+        <MonthGrid
+          anchorDate={anchorDate}
+          events={visibleEvents}
+          onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+        />
+      </GridScroll>
     );
   } else if (visibleEvents.length === 0) {
     body = (
       <EmptyState
         icon={<CalendarIcon size={32} />}
-        title="No events this week"
+        title={effectiveView === 'day' ? 'No events this day' : 'No events this week'}
         description="Events from visible calendars will show up here."
       />
     );
-  } else if (useAgendaBody) {
-    body = <CalendarAgendaList events={visibleEvents} />;
+  } else if (effectiveView === 'day') {
+    body = (
+      <DayGrid
+        date={anchorDate}
+        events={visibleEvents}
+        onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+      />
+    );
+  } else if (effectiveView === 'agenda' || isMobile) {
+    body = (
+      <CalendarAgendaList
+        events={visibleEvents}
+        onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+      />
+    );
   } else {
     body = (
       <GridScroll>
-        <WeekGrid weekStart={weekStart} events={visibleEvents} />
+        <WeekGrid
+          weekStart={weekStart}
+          events={visibleEvents}
+          onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+        />
       </GridScroll>
     );
   }
 
   const sidebar = (
     <CalendarSidebar
-      calendars={calendars}
+      calendars={resolvedCalendars}
       onToggleCalendar={toggleCalendar}
       onCreateEvent={onCreateEvent ?? (() => undefined)}
-      onCreateCalendar={() => undefined}
+      onCreateCalendar={onCreateCalendar ?? (() => undefined)}
     />
   );
 
@@ -256,7 +376,7 @@ export function WebmailCalendar({
           header={
             <HeaderRow>
               <LogoRow>
-                <span>Duckmail</span>
+                <span>{brandTitle}</span>
               </LogoRow>
               <HeaderSearchRegion>
                 <WebmailSearchBar
@@ -265,11 +385,7 @@ export function WebmailCalendar({
                   inputProps={{ placeholder: 'Search events', 'aria-label': 'Search calendar' }}
                 />
               </HeaderSearchRegion>
-              <WebmailProfileMenu
-                activeProfileName="Personal"
-                activeProfileId="personal"
-                profiles={PROFILES}
-              />
+              {resolvedTrailing}
             </HeaderRow>
           }
           sidebar={sidebar}
@@ -293,23 +409,19 @@ export function WebmailCalendar({
                     inputProps={{ placeholder: 'Search', 'aria-label': 'Search calendar' }}
                   />
                 </MobileSearch>
-                <WebmailProfileMenu
-                  activeProfileName="Personal"
-                  activeProfileId="personal"
-                  profiles={PROFILES}
-                />
+                {resolvedTrailing}
               </MobileTopRow>
             ) : undefined
           }
         >
           <CalendarToolbar
-            label={formatWeekLabel(weekStart)}
+            label={toolbarLabel}
             view={effectiveView}
             views={isMobile ? MOBILE_VIEWS : DESKTOP_VIEWS}
             onViewChange={setView}
-            onPrev={() => setWeekStart((current) => addDays(current, -7))}
-            onNext={() => setWeekStart((current) => addDays(current, 7))}
-            onToday={() => setWeekStart(FIXTURE_WEEK_START)}
+            onPrev={() => stepPeriod(-1)}
+            onNext={() => stepPeriod(1)}
+            onToday={() => setAnchorDate(resolvedAnchor)}
           />
           {body}
         </WebmailLayout>

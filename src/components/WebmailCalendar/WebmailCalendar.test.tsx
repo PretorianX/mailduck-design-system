@@ -73,13 +73,60 @@ describe('WebmailCalendar', () => {
     expect(screen.queryByText('Weekly planning')).not.toBeInTheDocument();
   });
 
-  it('reflects the selected view in the toolbar and explains views outside P0', () => {
+  it('renders Month and Day views and switches back to Week', () => {
     renderCalendar({ initialView: 'month' });
     expect(screen.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Month view is not part of the P0 shell')).toBeInTheDocument();
+    expect(screen.getByRole('grid', { name: 'Month view' })).toBeInTheDocument();
+    expect(screen.getByText('November 2026')).toBeInTheDocument();
+    expect(screen.getByText('Weekly planning')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Day' }));
+    expect(screen.getByRole('group', { name: 'Day view' })).toBeInTheDocument();
+    expect(screen.getByText('Weekly planning')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Week' }));
     expect(screen.getByText('Weekly planning')).toBeInTheDocument();
+  });
+
+  it('supports controlled calendars/events, clickable event selection, and host callbacks', () => {
+    const onSelectEvent = jest.fn();
+    const onToggleCalendar = jest.fn();
+    const onCreateCalendar = jest.fn();
+    const calendars = [
+      { id: 'cal1', name: 'Ops', color: '#e67e22', kind: 'personal' as const, writable: true },
+    ];
+    const events = [
+      {
+        id: 'ev1',
+        calendarId: 'cal1',
+        title: 'Release Sync',
+        start: '2026-12-01T10:00:00',
+        end: '2026-12-01T11:00:00',
+      },
+    ];
+
+    renderCalendar({
+      calendars,
+      events,
+      initialAnchorDate: new Date(2026, 11, 1),
+      brandTitle: 'PureCalendar',
+      headerTrailing: <span>HostMenu</span>,
+      onSelectEvent,
+      onToggleCalendar,
+      onCreateCalendar,
+    });
+
+    expect(screen.getByText('PureCalendar')).toBeInTheDocument();
+    expect(screen.getAllByText('HostMenu').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /Release Sync/ }));
+    expect(onSelectEvent).toHaveBeenCalledWith(events[0]);
+
+    fireEvent.click(screen.getByLabelText('Ops'));
+    expect(onToggleCalendar).toHaveBeenCalledWith('cal1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add calendar', hidden: true }));
+    expect(onCreateCalendar).toHaveBeenCalled();
   });
 
   it('renders the agenda list instead of the empty state for the agenda view', () => {

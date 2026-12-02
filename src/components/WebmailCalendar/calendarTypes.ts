@@ -1,3 +1,11 @@
+export interface AttendeeRef {
+  id: string;
+  email: string;
+  displayName?: string;
+  /** Snapshot status for the event window; used in attendee rows. */
+  freeBusy?: FreeBusyStatus;
+}
+
 export interface CalendarEventRef {
   id: string;
   calendarId: string;
@@ -9,6 +17,10 @@ export interface CalendarEventRef {
   location?: string;
   description?: string;
   recurring?: boolean;
+  attendees?: AttendeeRef[];
+  reminder?: 'none' | '15m' | '1h' | '1d';
+  recurrence?: 'none' | 'daily' | 'weekly' | 'monthly';
+  rsvpStatus?: 'accepted' | 'tentative' | 'declined' | 'needs-action';
 }
 
 export type FreeBusyStatus = 'free' | 'busy' | 'tentative' | 'unknown';
@@ -17,12 +29,4 @@ export interface FreeBusySegment {
   start: string;
   end: string;
   status: FreeBusyStatus;
-}
-
-export interface AttendeeRef {
-  id: string;
-  email: string;
-  displayName?: string;
-  /** Snapshot status for the event window; used in attendee rows. */
-  freeBusy?: FreeBusyStatus;
 }
