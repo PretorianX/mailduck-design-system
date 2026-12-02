@@ -212,11 +212,31 @@ export function SieveForwardForm({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    
+    let finalAddresses = value.addresses;
     if (draft.trim()) {
-      commitAddresses(draft);
-      return;
+      const tokens = draft
+        .split(/[,;\s]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (tokens.length > 0) {
+        const invalid = tokens.find((addr) => !isValidEmailAddress(addr));
+        if (invalid) {
+          setError(`"${invalid}" is not a valid email address.`);
+          return;
+        }
+        const merged = Array.from(new Set([...value.addresses, ...tokens]));
+        if (merged.length > MAX_FORWARD_ADDRESSES) {
+          setError(`You can forward to at most ${MAX_FORWARD_ADDRESSES} addresses.`);
+          return;
+        }
+        finalAddresses = merged;
+        onChange({ ...value, addresses: merged });
+        setDraft('');
+      }
     }
-    if (value.enabled && value.addresses.length === 0) {
+    
+    if (value.enabled && finalAddresses.length === 0) {
       setError('Add at least one recipient email address when forwarding is enabled.');
       return;
     }

@@ -96,7 +96,7 @@ export function escapeSieveString(raw: string): string {
   const sanitized = Array.from(raw)
     .filter((ch) => {
       const code = ch.charCodeAt(0);
-      return code === 9 || code === 10 || code === 13 || (code >= 32 && code !== 127);
+      return code === 9 || (code >= 32 && code !== 127);
     })
     .join('');
   return sanitized.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -413,7 +413,10 @@ function compileSingleCondition(
 }
 
 function compileRuleBlock(rule: SieveFilterRule, extensions: Set<string>): string {
-  if (rule.readOnly && rule.sieveSource) {
+  if (rule.readOnly) {
+    if (!rule.sieveSource) {
+      return `# [Read-only] ${escapeSieveString(rule.name)}\n# WARNING: Custom rule has no Sieve source and was skipped`;
+    }
     return `# [Read-only] ${escapeSieveString(rule.name)}\n${rule.sieveSource.trim()}`;
   }
 
@@ -527,7 +530,11 @@ function compileVacationBlock(
   const subjectPart = vacation.subject.trim()
     ? ` :subject "${escapeSieveString(vacation.subject.trim())}"`
     : '';
-  const vacationStmt = `vacation :days ${days}${subjectPart} "${escapeSieveString(vacation.body.trim())}";`;
+  const bodyText = vacation.body.trim();
+  const bodyPart = bodyText.includes('\n')
+    ? `text:\n${bodyText}\n.`
+    : `"${escapeSieveString(bodyText)}"`;
+  const vacationStmt = `vacation :days ${days}${subjectPart} ${bodyPart};`;
 
   const guards: string[] = [];
   if (vacation.scheduleEnabled && vacation.startDate && vacation.endDate) {
@@ -539,8 +546,13 @@ function compileVacationBlock(
   if (vacation.hoursEnabled && vacation.startTime && vacation.endTime) {
     extensions.add('date');
     extensions.add('relational');
-    guards.push(`currentdate :value "ge" "time" "${escapeSieveString(vacation.startTime)}:00"`);
-    guards.push(`currentdate :value "le" "time" "${escapeSieveString(vacation.endTime)}:00"`);
+    if (vacation.startTime <= vacation.endTime) {
+      guards.push(`currentdate :value "ge" "time" "${escapeSieveString(vacation.startTime)}:00"`);
+      guards.push(`currentdate :value "le" "time" "${escapeSieveString(vacation.endTime)}:00"`);
+    } else {
+      const overnightGuard = `anyof (\n  currentdate :value "ge" "time" "${escapeSieveString(vacation.startTime)}:00",\n  currentdate :value "le" "time" "${escapeSieveString(vacation.endTime)}:00"\n)`;
+      guards.push(overnightGuard);
+    }
   }
   if (vacation.weekdaysEnabled && vacation.weekdays && vacation.weekdays.length > 0) {
     extensions.add('date');

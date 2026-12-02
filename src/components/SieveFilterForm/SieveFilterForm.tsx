@@ -444,7 +444,35 @@ export function SieveFilterForm({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
-    const check = validateSieveFilterRule(value);
+    
+    let updatedValue = value;
+    const updatedActions = value.actions.map((action) => {
+      if (action.type === 'forward_to') {
+        const draft = (forwardDrafts[action.id] ?? '').trim();
+        if (draft) {
+          const parts = draft
+            .split(/[,;\s]+/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (parts.length > 0 && parts.every((p) => isValidEmailAddress(p))) {
+            const merged = Array.from(new Set([...(action.addresses ?? []), ...parts])).slice(
+              0,
+              MAX_FORWARD_ADDRESSES,
+            );
+            setForwardDrafts((prev) => ({ ...prev, [action.id]: '' }));
+            return { ...action, addresses: merged };
+          }
+        }
+      }
+      return action;
+    });
+    
+    updatedValue = { ...value, actions: updatedActions };
+    if (updatedValue !== value) {
+      onChange(updatedValue);
+    }
+    
+    const check = validateSieveFilterRule(updatedValue);
     if (!check.valid) return;
     onSubmit();
   };

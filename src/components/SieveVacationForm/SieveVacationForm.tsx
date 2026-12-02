@@ -259,10 +259,10 @@ export function SieveVacationForm({
         <TextInput
           type="text"
           value={value.subject}
-          placeholder="Out of office: ${subject}"
+          placeholder="Out of office"
           onChange={(event) => patch({ subject: event.target.value })}
         />
-        <Hint>Use {'${subject}'} to include the sender&apos;s original subject line.</Hint>
+        <Hint>Static reply subject line sent with all auto-replies (Sieve :subject).</Hint>
       </Field>
 
       <Field>
@@ -330,7 +330,13 @@ export function SieveVacationForm({
 
         <Switch
           checked={Boolean(value.hoursEnabled)}
-          onChange={(hoursEnabled) => patch({ hoursEnabled })}
+          onChange={(hoursEnabled) =>
+            patch({
+              hoursEnabled,
+              startTime: hoursEnabled && !value.startTime ? '18:00' : value.startTime,
+              endTime: hoursEnabled && !value.endTime ? '09:00' : value.endTime,
+            })
+          }
           label="Restrict to active hours"
           description="Useful for after-hours or evening auto-responses."
         />
