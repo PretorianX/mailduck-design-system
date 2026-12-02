@@ -2,17 +2,29 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import styled from 'styled-components';
+import { breakpoints, media } from '../../tokens/breakpoints';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { Button } from '../Button';
 import { WebmailLayout } from './WebmailLayout';
 import { BrandIcon } from '../Header';
 import { MailFolderTree } from '../MailFolderTree';
 import { MailMessageRow } from '../MailMessageRow';
+import { ModuleBottomNav } from '../ModuleBottomNav';
+import { NavRail } from '../NavRail';
+import type { NavRailItem } from '../NavRail';
+import { WebmailAddressBook } from '../WebmailAddressBook';
+import { WebmailCalendar } from '../WebmailCalendar';
+import { WebmailFilters } from '../WebmailFilters';
 import { WebmailSearchBar } from '../WebmailSearchBar';
 import { WebmailProfileMenu } from '../WebmailProfileMenu';
 import { MobileMenu } from '../MobileMenu';
 import {
   ArchiveIcon,
+  CalendarIcon,
   ChevronDownIcon,
+  ContactsIcon,
   DraftIcon,
+  FilterIcon,
   FolderIcon,
   InboxIcon,
   MailIcon,
@@ -91,23 +103,6 @@ const SidebarFooter = styled.div`
   flex-shrink: 0;
   padding: ${({ theme }) => theme.spacing.md};
   border-top: 1px solid ${({ theme }) => theme.colors.border};
-`;
-
-const SideComposeBtn = styled.button`
-  box-sizing: border-box;
-  width: 100%;
-  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
-  border-radius: ${({ theme }) => theme.borderRadius.lg};
-  background: ${({ theme }) => theme.colors.primary};
-  color: #fff;
-  border: 1px solid transparent;
-  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-  font-family: ${({ theme }) => theme.typography.fontFamily.sans};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${({ theme }) => theme.spacing.sm};
-  cursor: pointer;
 `;
 
 const MobileBar = styled.button`
@@ -263,7 +258,6 @@ function SampleHeader({
   return (
     <HeaderRow>
       <LogoRow>
-        <BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 24, height: 24 }} />
         <span>Duckmail</span>
       </LogoRow>
       <HeaderSearchRegion>
@@ -313,7 +307,10 @@ function SampleSidebar({
         />
       </FolderScroll>
       <SidebarFooter>
-        <SideComposeBtn type="button">Compose</SideComposeBtn>
+        <Button type="button" variant="primary" style={{ width: '100%' }}>
+          <PencilIcon size={16} />
+          Compose
+        </Button>
       </SidebarFooter>
     </FolderNav>
   );
@@ -583,6 +580,44 @@ const meta: Meta<typeof WebmailLayout> = {
 export default meta;
 type Story = StoryObj<typeof WebmailLayout>;
 
+const STORY_NAV_ITEMS: NavRailItem[] = [
+  { id: 'mail', label: 'Mail', icon: <MailIcon size={20} /> },
+  { id: 'calendar', label: 'Calendar', icon: <CalendarIcon size={20} /> },
+  { id: 'contacts', label: 'Contacts', icon: <ContactsIcon size={20} /> },
+  { id: 'filters', label: 'Filters', icon: <FilterIcon size={20} /> },
+];
+
+const StoryFrame = styled.div`
+  display: flex;
+  flex-direction: row;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: ${({ theme }) => theme.colors.background};
+
+  ${media.mobile} {
+    flex-direction: column;
+  }
+`;
+
+const StoryRailSlot = styled.div`
+  flex: 0 0 auto;
+  height: 100%;
+
+  ${media.mobile} {
+    display: none;
+  }
+`;
+
+const StoryMain = styled.div`
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+`;
+
 function WebmailStoryShell({
   header,
   sidebar,
@@ -598,16 +633,69 @@ function WebmailStoryShell({
   composeSlot?: ReactNode;
   children: ReactNode;
 }) {
+  const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
+  const [moduleId, setModuleId] = useState('mail');
+
+  if (moduleId === 'calendar') {
+    return (
+      <WebmailCalendar
+        activeModuleId="calendar"
+        onModuleSelect={setModuleId}
+      />
+    );
+  }
+  if (moduleId === 'contacts') {
+    return (
+      <WebmailAddressBook
+        activeModuleId="contacts"
+        onModuleSelect={setModuleId}
+      />
+    );
+  }
+  if (moduleId === 'filters') {
+    return (
+      <WebmailFilters
+        activeModuleId="filters"
+        onModuleSelect={setModuleId}
+      />
+    );
+  }
+
   return (
-    <WebmailLayout
-      header={header}
-      sidebar={sidebar}
-      footer={footer}
-      mobileTopbar={mobileTopbar}
-      composeSlot={composeSlot}
-    >
-      {children}
-    </WebmailLayout>
+    <StoryFrame>
+      <StoryRailSlot>
+        <NavRail
+          items={STORY_NAV_ITEMS}
+          activeId="mail"
+          onSelect={setModuleId}
+          logo={
+            <BrandIcon
+              src="/favicon-32x32.png"
+              alt=""
+              style={{ width: 32, height: 32 }}
+            />
+          }
+        />
+      </StoryRailSlot>
+      <StoryMain>
+        <WebmailLayout
+          header={header}
+          sidebar={sidebar}
+          footer={footer}
+          mobileTopbar={mobileTopbar}
+          composeSlot={composeSlot}
+        >
+          {children}
+        </WebmailLayout>
+      </StoryMain>
+      {isMobile ? (
+        <ModuleBottomNav
+          items={STORY_NAV_ITEMS}
+          activeId="mail"
+          onSelect={setModuleId}
+        />
+      ) : null}
+    </StoryFrame>
   );
 }
 
@@ -653,8 +741,18 @@ export const DesktopOnly: Story = {
 
 export const MobileView: Story = {
   parameters: {
-    viewport: { defaultViewport: 'mobile1' },
-    chromatic: { viewports: [375] },
+    layout: 'fullscreen',
+    viewport: {
+      defaultViewport: 'mobile390',
+      viewports: {
+        mobile390: {
+          name: 'Mobile 390×844',
+          styles: { width: '390px', height: '844px' },
+          type: 'mobile',
+        },
+      },
+    },
+    chromatic: { viewports: [390] },
   },
   render: function WebmailMobileStory() {
     const demo = useWebmailDemoState();

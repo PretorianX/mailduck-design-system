@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
 import styled from 'styled-components';
+import { breakpoints, media } from '../../tokens/breakpoints';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { Alert } from '../Alert';
 import { BrandIcon } from '../Header';
+import { ModuleBottomNav } from '../ModuleBottomNav';
+import { NavRail } from '../NavRail';
+import type { NavRailItem } from '../NavRail';
+import { SieveFilterFormModal } from '../SieveFilterForm';
 import { WebmailLayout } from '../WebmailLayout';
 import { MailFolderTree } from '../MailFolderTree';
 import type { MailFolderTreeItem } from '../MailFolderTree';
@@ -14,20 +21,48 @@ import { Button } from '../Button';
 import { MobileMenu } from '../MobileMenu';
 import {
   ArchiveIcon,
+  CalendarIcon,
   ChevronDownIcon,
+  ContactsIcon,
   DraftIcon,
+  FilterIcon,
   InboxIcon,
+  MailIcon,
   PencilIcon,
   SendIcon,
   TrashIcon,
 } from '../Icons';
+import type { SieveFilterRule } from '../WebmailFilters/sieveTypes';
+import {
+  createEmptyFilterRule,
+  createFilterSeedFromMessage,
+} from '../WebmailFilters/sieveUtils';
+import {
+  FIXTURE_SIEVE_FOLDERS,
+  FIXTURE_SIEVE_LABELS,
+} from '../WebmailFilters/WebmailFilters.fixtures';
 
 export interface WebmailInboxProps {
   /** When true, the message list renders empty regardless of folder. */
   empty?: boolean;
   /** Initially selected folder id. */
   initialFolderId?: string;
+  /** When false, omit the built-in module NavRail / ModuleBottomNav (app shell provides it). Default true. */
+  showNavRail?: boolean;
+  /** Active module id when `showNavRail` is true. Defaults to `mail`. */
+  activeModuleId?: string;
+  /** Called when a module nav item (`mail | calendar | contacts | filters`) is selected. */
+  onModuleSelect?: (id: string) => void;
+  /** Optional callback fired when the user creates a Sieve rule via "Filter messages like this…". */
+  onCreateFilterRule?: (rule: SieveFilterRule) => void;
 }
+
+const NAV_ITEMS: NavRailItem[] = [
+  { id: 'mail', label: 'Mail', icon: <MailIcon size={20} /> },
+  { id: 'calendar', label: 'Calendar', icon: <CalendarIcon size={20} /> },
+  { id: 'contacts', label: 'Contacts', icon: <ContactsIcon size={20} /> },
+  { id: 'filters', label: 'Filters', icon: <FilterIcon size={20} /> },
+];
 
 type MockMessage = MailMessageListItem & {
   folderId: string;
@@ -250,6 +285,49 @@ const MOCK_MESSAGES: MockMessage[] = [
   },
 ];
 
+const Frame = styled.div`
+  display: flex;
+  flex-direction: row;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: ${({ theme }) => theme.colors.background};
+
+  ${media.mobile} {
+    flex-direction: column;
+  }
+`;
+
+const RailSlot = styled.div`
+  flex: 0 0 auto;
+  height: 100%;
+
+  ${media.mobile} {
+    display: none;
+  }
+`;
+
+const Main = styled.div`
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+`;
+
+const NoticeBannerWrap = styled.div`
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md} 0`};
+`;
+
+const NoticeRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.spacing.sm};
+  flex-wrap: wrap;
+`;
+
 const LogoRow = styled.div`
   display: flex;
   align-items: center;
@@ -409,8 +487,14 @@ const MobileDock = styled(Button)`
 export function WebmailInbox({
   empty = false,
   initialFolderId = 'inbox',
+  showNavRail = true,
+  activeModuleId = 'mail',
+  onModuleSelect,
+  onCreateFilterRule,
 }: WebmailInboxProps) {
+  const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
   const [folderId, setFolderId] = useState(initialFolderId);
+  const [folderFilter, setFolderFilter] = useState('');
   const [search, setSearch] = useState('');
   const [searchBody, setSearchBody] = useState(false);
   const [starredOnly, setStarredOnly] = useState(false);
@@ -418,6 +502,11 @@ export function WebmailInbox({
   const [actionsMessageId, setActionsMessageId] = useState<string | null>(null);
   const [composeOpen, setComposeOpen] = useState(false);
   const [mobileFoldersOpen, setMobileFoldersOpen] = useState(false);
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [filterDraft, setFilterDraft] = useState<SieveFilterRule>(() =>
+    createEmptyFilterRule('inbox-rule'),
+  );
+  const [createdRuleName, setCreatedRuleName] = useState('');
   const [composeDraft, setComposeDraft] = useState({
     to: '',
     cc: '',
@@ -507,52 +596,77 @@ export function WebmailInbox({
   };
 
   return (
-    <>
-      <WebmailLayout
-        header={
-          <HeaderRow>
-            <LogoRow>
+    <Frame>
+      {showNavRail ? (
+        <RailSlot>
+          <NavRail
+            items={NAV_ITEMS}
+            activeId={activeModuleId}
+            onSelect={(id) => onModuleSelect?.(id)}
+            logo={
               <BrandIcon
                 src="/favicon-32x32.png"
                 alt=""
-                style={{ width: 24, height: 24 }}
+                style={{ width: 32, height: 32 }}
               />
-              <span>Duckmail</span>
-            </LogoRow>
-            <HeaderSearchRegion>
-              <WebmailSearchBar
-                value={search}
-                onChange={setSearch}
-                searchIncludeBody={searchBody}
-                onSearchIncludeBodyChange={setSearchBody}
-                showStarredOnly={starredOnly}
-                onShowStarredOnlyChange={setStarredOnly}
-                inputProps={{ placeholder: 'Search mail' }}
-              />
-            </HeaderSearchRegion>
-            <HeaderRight>
-              <EmailChip>you@mailduck.io</EmailChip>
-              <WebmailProfileMenu
-                activeProfileName="Personal"
-                activeProfileId="personal"
-                profiles={PROFILES}
-              />
-            </HeaderRight>
-          </HeaderRow>
-        }
-        sidebar={
-          <FolderNav aria-label="Folders">
-            <FolderScroll>
-              <MailFolderTree items={folderItems} onSelect={handleSelectFolder} />
-            </FolderScroll>
-            <SidebarFooter>
-              <ComposeButton type="button" variant="primary" onClick={openCompose}>
-                <PencilIcon size={16} />
-                Compose
-              </ComposeButton>
-            </SidebarFooter>
-          </FolderNav>
-        }
+            }
+          />
+        </RailSlot>
+      ) : null}
+
+      <Main>
+        <WebmailLayout
+          header={
+            <HeaderRow>
+              <LogoRow>
+                {!showNavRail ? (
+                  <BrandIcon
+                    src="/favicon-32x32.png"
+                    alt=""
+                    style={{ width: 24, height: 24 }}
+                  />
+                ) : null}
+                <span>Duckmail</span>
+              </LogoRow>
+              <HeaderSearchRegion>
+                <WebmailSearchBar
+                  value={search}
+                  onChange={setSearch}
+                  searchIncludeBody={searchBody}
+                  onSearchIncludeBodyChange={setSearchBody}
+                  showStarredOnly={starredOnly}
+                  onShowStarredOnlyChange={setStarredOnly}
+                  inputProps={{ placeholder: 'Search mail' }}
+                />
+              </HeaderSearchRegion>
+              <HeaderRight>
+                <EmailChip>you@mailduck.io</EmailChip>
+                <WebmailProfileMenu
+                  activeProfileName="Personal"
+                  activeProfileId="personal"
+                  profiles={PROFILES}
+                />
+              </HeaderRight>
+            </HeaderRow>
+          }
+          sidebar={
+            <FolderNav aria-label="Folders">
+              <FolderScroll>
+                <MailFolderTree
+                  items={folderItems}
+                  folderFilterValue={folderFilter}
+                  onFolderFilterChange={setFolderFilter}
+                  onSelect={handleSelectFolder}
+                />
+              </FolderScroll>
+              <SidebarFooter>
+                <ComposeButton type="button" variant="primary" onClick={openCompose}>
+                  <PencilIcon size={16} />
+                  Compose
+                </ComposeButton>
+              </SidebarFooter>
+            </FolderNav>
+          }
         mobileTopbar={
           <>
             <MobileBar
@@ -638,6 +752,25 @@ export function WebmailInbox({
           </>
         }
       >
+        {createdRuleName ? (
+          <NoticeBannerWrap>
+            <Alert variant="success">
+              <NoticeRow>
+                <span>Created Sieve filter &ldquo;{createdRuleName}&rdquo;.</span>
+                {onModuleSelect ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onModuleSelect('filters')}
+                  >
+                    Open Filters
+                  </Button>
+                ) : null}
+              </NoticeRow>
+            </Alert>
+          </NoticeBannerWrap>
+        ) : null}
         <MailMessageList
           messages={listItems}
           expandedMessageId={expandedMessageId}
@@ -658,6 +791,15 @@ export function WebmailInbox({
           }
         />
       </WebmailLayout>
+      </Main>
+
+      {showNavRail && isMobile ? (
+        <ModuleBottomNav
+          items={NAV_ITEMS}
+          activeId={activeModuleId}
+          onSelect={(id) => onModuleSelect?.(id)}
+        />
+      ) : null}
 
       <MessageActionsSheet
         open={Boolean(actionsMessage)}
@@ -684,6 +826,19 @@ export function WebmailInbox({
           if (expandedMessageId === actionsMessageId) setExpandedMessageId(null);
         }}
         onMove={() => undefined}
+        onCreateFilter={() => {
+          if (!actionsMessage) return;
+          const fromHeader = actionsMessage.senderEmail
+            ? `${actionsMessage.sender} <${actionsMessage.senderEmail}>`
+            : actionsMessage.sender;
+          setFilterDraft(
+            createFilterSeedFromMessage({
+              from: fromHeader,
+              subject: actionsMessage.subject,
+            }),
+          );
+          setFilterModalOpen(true);
+        }}
         onDelete={() => {
           if (!actionsMessageId) return;
           setMessages((prev) => prev.filter((m) => m.id !== actionsMessageId));
@@ -692,6 +847,22 @@ export function WebmailInbox({
         onReply={() => undefined}
         onForward={() => undefined}
         onDownloadSource={() => undefined}
+      />
+
+      <SieveFilterFormModal
+        open={filterModalOpen}
+        title="Create filter from message"
+        submitLabel="Create filter"
+        value={filterDraft}
+        folders={FIXTURE_SIEVE_FOLDERS}
+        labels={FIXTURE_SIEVE_LABELS}
+        onChange={setFilterDraft}
+        onSubmit={() => {
+          setFilterModalOpen(false);
+          setCreatedRuleName(filterDraft.name);
+          onCreateFilterRule?.(filterDraft);
+        }}
+        onCancel={() => setFilterModalOpen(false)}
       />
 
       <ComposeEmailModal
@@ -725,6 +896,6 @@ export function WebmailInbox({
         onSend={() => setComposeOpen(false)}
         onCancel={() => setComposeOpen(false)}
       />
-    </>
+    </Frame>
   );
 }

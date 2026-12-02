@@ -4,7 +4,7 @@ import { breakpoints, media } from '../../tokens/breakpoints';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { BrandIcon } from '../Header';
 import { Button } from '../Button';
-import { CalendarIcon, ContactsIcon, MailIcon } from '../Icons';
+import { CalendarIcon, ContactsIcon, FilterIcon, MailIcon } from '../Icons';
 import { CalendarAgendaList } from '../CalendarAgendaList';
 import { CalendarSidebar } from '../CalendarSidebar';
 import type { CalendarSidebarItem } from '../CalendarSidebar';
@@ -65,6 +65,7 @@ const NAV_ITEMS: NavRailItem[] = [
   { id: 'mail', label: 'Mail', icon: <MailIcon size={20} /> },
   { id: 'calendar', label: 'Calendar', icon: <CalendarIcon size={20} /> },
   { id: 'contacts', label: 'Contacts', icon: <ContactsIcon size={20} /> },
+  { id: 'filters', label: 'Filters', icon: <FilterIcon size={20} /> },
 ];
 
 const PROFILES = [
@@ -76,6 +77,8 @@ const Frame = styled.div`
   display: flex;
   flex-direction: row;
   height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   background: ${({ theme }) => theme.colors.background};
 
   ${media.mobile} {
@@ -93,9 +96,10 @@ const RailSlot = styled.div`
 `;
 
 const Main = styled.div`
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 `;

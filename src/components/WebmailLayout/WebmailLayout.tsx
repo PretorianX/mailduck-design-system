@@ -25,9 +25,10 @@ export interface WebmailLayoutProps {
 const SIDEBAR_WIDTH = '260px';
 
 const Shell = styled.div`
-  min-height: 100vh;
-  min-height: 100dvh;
-  height: 100dvh;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
   max-height: 100dvh;
   overflow: hidden;
   background: ${({ theme }) => theme.colors.background};
@@ -44,8 +45,7 @@ const Shell = styled.div`
       'sidebar content';
     grid-template-columns: ${SIDEBAR_WIDTH} 1fr;
     grid-template-rows: auto minmax(0, 1fr);
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
     max-height: 100dvh;
   }
 `;

@@ -36,6 +36,9 @@ export {
   SuccessIcon,
   CalendarIcon,
   ContactsIcon,
+  GripVerticalIcon,
+  CopyIcon,
+  CodeIcon,
   iconRegistry,
 } from './components/Icons';
 export type { IconProps, IconName, IconSize } from './components/Icons';
@@ -63,6 +66,9 @@ export type { SpinnerProps, SpinnerSize } from './components/Spinner';
 
 export { Toggle } from './components/Toggle';
 export type { ToggleProps, ToggleSize } from './components/Toggle';
+
+export { Switch } from './components/Switch';
+export type { SwitchProps, SwitchSize } from './components/Switch';
 
 export { Alert } from './components/Alert';
 export type { AlertProps, AlertVariant } from './components/Alert';
@@ -141,6 +147,9 @@ export type { UserSpaceLayoutProps } from './components/UserSpaceLayout';
 
 export { WebmailLayout } from './components/WebmailLayout';
 export type { WebmailLayoutProps } from './components/WebmailLayout';
+
+export { WebmailInbox } from './components/WebmailInbox';
+export type { WebmailInboxProps } from './components/WebmailInbox';
 
 export { MailFolderTree } from './components/MailFolderTree';
 export type { MailFolderTreeProps, MailFolderTreeItem } from './components/MailFolderTree';
@@ -270,6 +279,73 @@ export type {
 
 export { ReadOnlyBanner } from './components/ReadOnlyBanner';
 export type { ReadOnlyBannerProps } from './components/ReadOnlyBanner';
+
+export { SievePipelineBar } from './components/SievePipelineBar';
+export type { SievePipelineBarProps } from './components/SievePipelineBar';
+
+export { SieveScriptViewer } from './components/SieveScriptViewer';
+export type {
+  SieveScriptViewerProps,
+  SieveValidationState,
+} from './components/SieveScriptViewer';
+
+export { SieveFilterRow, SIEVE_RULE_DRAG_TYPE } from './components/SieveFilterRow';
+export type { SieveFilterRowProps } from './components/SieveFilterRow';
+
+export { SieveFilterForm, SieveFilterFormModal } from './components/SieveFilterForm';
+export type {
+  SieveFilterFormProps,
+  SieveFilterFormModalProps,
+} from './components/SieveFilterForm';
+
+export { SieveVacationForm } from './components/SieveVacationForm';
+export type { SieveVacationFormProps } from './components/SieveVacationForm';
+
+export { SieveForwardForm } from './components/SieveForwardForm';
+export type { SieveForwardFormProps } from './components/SieveForwardForm';
+
+export {
+  WebmailFilters,
+  MAX_FORWARD_ADDRESSES,
+  MAX_REGEX_PATTERN_LENGTH,
+  SIEVE_FIELD_LABELS,
+  SIEVE_OPERATOR_LABELS,
+  SIEVE_ACTION_LABELS,
+  escapeSieveString,
+  isValidHeaderToken,
+  isValidEmailAddress,
+  getAllowedOperatorsForField,
+  operatorRequiresValue,
+  normalizeConditionField,
+  summarizeCondition,
+  summarizeFilterConditions,
+  summarizeAction,
+  detectActionConflicts,
+  validateSieveFilterRule,
+  compileSievePreview,
+  createEmptyFilterRule,
+  createFilterSeedFromMessage,
+} from './components/WebmailFilters';
+export type {
+  WebmailFiltersProps,
+  SieveMatchMode,
+  SieveConditionField,
+  SieveConditionOperator,
+  SieveSizeUnit,
+  SieveCondition,
+  SieveActionType,
+  SieveAction,
+  SieveFilterRule,
+  SieveWeekday,
+  SieveVacationConfig,
+  SieveForwardConfig,
+  SieveFolderOption,
+  SieveLabelOption,
+  SieveSectionId,
+  SieveMessageSeed,
+  SieveValidationResult,
+  SieveCompiledOutput,
+} from './components/WebmailFilters';
 
 export {
   MailDuckThemeProvider,

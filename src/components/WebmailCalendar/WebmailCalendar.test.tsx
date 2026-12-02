@@ -44,10 +44,11 @@ describe('WebmailCalendar', () => {
     expect(screen.getByText('No events this week')).toBeInTheDocument();
   });
 
-  it('marks the calendar module as active in the nav rail', () => {
+  it('marks the calendar module as active in the nav rail and includes Filters', () => {
     renderCalendar();
     expect(screen.getByLabelText('Calendar')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByLabelText('Mail')).not.toHaveAttribute('aria-current');
+    expect(screen.getByLabelText('Filters')).toBeInTheDocument();
   });
 
   it('navigates to the next week and back with Today', () => {

@@ -321,6 +321,35 @@ export const ContactsIcon = makeIcon(
   </>,
 );
 
+export const GripVerticalIcon = makeIcon(
+  'GripVertical',
+  <>
+    <circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none" />
+  </>,
+);
+
+export const CopyIcon = makeIcon(
+  'Copy',
+  <>
+    <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+    <path d="M5.5 15.5h-1a1.5 1.5 0 0 1-1.5-1.5V5a2 2 0 0 1 2-2h9a1.5 1.5 0 0 1 1.5 1.5v1" />
+  </>,
+);
+
+export const CodeIcon = makeIcon(
+  'Code',
+  <>
+    <path d="M8.5 7L3.5 12l5 5" />
+    <path d="M15.5 7l5 5-5 5" />
+    <path d="M13.5 4.5l-3 15" />
+  </>,
+);
+
 export const iconRegistry = {
   Paperclip: PaperclipIcon,
   Star: StarIcon,
@@ -359,6 +388,9 @@ export const iconRegistry = {
   Success: SuccessIcon,
   Calendar: CalendarIcon,
   Contacts: ContactsIcon,
+  GripVertical: GripVerticalIcon,
+  Copy: CopyIcon,
+  Code: CodeIcon,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;
