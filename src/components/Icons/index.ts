@@ -36,6 +36,9 @@ export {
   SuccessIcon,
   CalendarIcon,
   ContactsIcon,
+  GripVerticalIcon,
+  CopyIcon,
+  CodeIcon,
   iconRegistry,
 } from './Icons';
 export type { IconProps, IconName, IconSize } from './Icons';

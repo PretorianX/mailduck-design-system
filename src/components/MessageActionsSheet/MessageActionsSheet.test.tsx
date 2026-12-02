@@ -30,6 +30,25 @@ describe('MessageActionsSheet', () => {
     renderWithTheme(<MessageActionsSheet open subject="Welcome" onClose={jest.fn()} />);
     expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Move to…' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Filter messages like this…' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders filter-from-message action when onCreateFilter is provided', () => {
+    const onCreateFilter = jest.fn();
+    const onClose = jest.fn();
+    renderWithTheme(
+      <MessageActionsSheet
+        open
+        subject="Stripe invoice"
+        onCreateFilter={onCreateFilter}
+        onClose={onClose}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Filter messages like this…' }));
+    expect(onCreateFilter).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('renders archive and move when callbacks are provided', () => {

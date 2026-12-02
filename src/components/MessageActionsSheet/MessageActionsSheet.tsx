@@ -16,6 +16,8 @@ export interface MessageActionsSheetProps {
   onDownloadSource?: () => void;
   onArchive?: () => void;
   onMove?: () => void;
+  /** Opens pre-populated Sieve filter builder from this message. */
+  onCreateFilter?: () => void;
   onDelete?: () => void;
 }
 
@@ -31,6 +33,7 @@ const COPY = {
   downloadSourceEml: 'Download source (.eml)',
   archive: 'Archive',
   move: 'Move to…',
+  createFilter: 'Filter messages like this…',
   delete: 'Delete',
 } as const;
 
@@ -141,6 +144,7 @@ export function MessageActionsSheet({
   onDownloadSource,
   onArchive,
   onMove,
+  onCreateFilter,
   onDelete,
 }: MessageActionsSheetProps) {
   if (!open) return null;
@@ -183,6 +187,11 @@ export function MessageActionsSheet({
           {onMove ? (
             <Action type="button" onClick={() => runAction(onMove, onClose)}>
               {COPY.move}
+            </Action>
+          ) : null}
+          {onCreateFilter ? (
+            <Action type="button" onClick={() => runAction(onCreateFilter, onClose)}>
+              {COPY.createFilter}
             </Action>
           ) : null}
           <Action type="button" $danger onClick={() => runAction(onDelete, onClose)}>

@@ -36,6 +36,9 @@ export {
   SuccessIcon,
   CalendarIcon,
   ContactsIcon,
+  GripVerticalIcon,
+  CopyIcon,
+  CodeIcon,
   iconRegistry,
 } from './Icons';
 export type { IconProps, IconName, IconSize } from './Icons';
@@ -63,6 +66,9 @@ export type { SpinnerProps, SpinnerSize } from './Spinner';
 
 export { Toggle } from './Toggle';
 export type { ToggleProps, ToggleSize } from './Toggle';
+
+export { Switch } from './Switch';
+export type { SwitchProps, SwitchSize } from './Switch';
 
 export { Alert } from './Alert';
 export type { AlertProps, AlertVariant } from './Alert';
@@ -138,6 +144,9 @@ export type { AdminLayoutProps } from './AdminLayout';
 
 export { WebmailLayout } from './WebmailLayout';
 export type { WebmailLayoutProps } from './WebmailLayout';
+
+export { WebmailInbox } from './WebmailInbox';
+export type { WebmailInboxProps } from './WebmailInbox';
 
 export { MailFolderTree } from './MailFolderTree';
 export type { MailFolderTreeProps, MailFolderTreeItem } from './MailFolderTree';
@@ -264,3 +273,70 @@ export type {
 
 export { ReadOnlyBanner } from './ReadOnlyBanner';
 export type { ReadOnlyBannerProps } from './ReadOnlyBanner';
+
+export { SievePipelineBar } from './SievePipelineBar';
+export type { SievePipelineBarProps } from './SievePipelineBar';
+
+export { SieveScriptViewer } from './SieveScriptViewer';
+export type {
+  SieveScriptViewerProps,
+  SieveValidationState,
+} from './SieveScriptViewer';
+
+export { SieveFilterRow, SIEVE_RULE_DRAG_TYPE } from './SieveFilterRow';
+export type { SieveFilterRowProps } from './SieveFilterRow';
+
+export { SieveFilterForm, SieveFilterFormModal } from './SieveFilterForm';
+export type {
+  SieveFilterFormProps,
+  SieveFilterFormModalProps,
+} from './SieveFilterForm';
+
+export { SieveVacationForm } from './SieveVacationForm';
+export type { SieveVacationFormProps } from './SieveVacationForm';
+
+export { SieveForwardForm } from './SieveForwardForm';
+export type { SieveForwardFormProps } from './SieveForwardForm';
+
+export {
+  WebmailFilters,
+  MAX_FORWARD_ADDRESSES,
+  MAX_REGEX_PATTERN_LENGTH,
+  SIEVE_FIELD_LABELS,
+  SIEVE_OPERATOR_LABELS,
+  SIEVE_ACTION_LABELS,
+  escapeSieveString,
+  isValidHeaderToken,
+  isValidEmailAddress,
+  getAllowedOperatorsForField,
+  operatorRequiresValue,
+  normalizeConditionField,
+  summarizeCondition,
+  summarizeFilterConditions,
+  summarizeAction,
+  detectActionConflicts,
+  validateSieveFilterRule,
+  compileSievePreview,
+  createEmptyFilterRule,
+  createFilterSeedFromMessage,
+} from './WebmailFilters';
+export type {
+  WebmailFiltersProps,
+  SieveMatchMode,
+  SieveConditionField,
+  SieveConditionOperator,
+  SieveSizeUnit,
+  SieveCondition,
+  SieveActionType,
+  SieveAction,
+  SieveFilterRule,
+  SieveWeekday,
+  SieveVacationConfig,
+  SieveForwardConfig,
+  SieveFolderOption,
+  SieveLabelOption,
+  SieveSectionId,
+  SieveMessageSeed,
+  SieveValidationResult,
+  SieveCompiledOutput,
+} from './WebmailFilters';

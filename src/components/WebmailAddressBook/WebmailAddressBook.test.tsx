@@ -95,13 +95,14 @@ describe('WebmailAddressBook', () => {
     expect(screen.getByText('No matching contacts')).toBeInTheDocument();
   });
 
-  it('marks the contacts module as active in the nav rail', () => {
+  it('marks the contacts module as active in the nav rail and includes Filters', () => {
     renderBook();
     expect(screen.getByLabelText('Contacts', { selector: 'button' })).toHaveAttribute(
       'aria-current',
       'page',
     );
     expect(screen.getByLabelText('Mail')).not.toHaveAttribute('aria-current');
+    expect(screen.getByLabelText('Filters', { selector: 'button' })).toBeInTheDocument();
   });
 
   it('returns from the detail pane with the back control', () => {
