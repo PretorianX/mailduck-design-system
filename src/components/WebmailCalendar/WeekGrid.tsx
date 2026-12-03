@@ -1,4 +1,14 @@
 import styled from 'styled-components';
+import {
+  CurrentHourBand,
+  CurrentNowLine,
+  GRID_END_HOUR,
+  GRID_START_HOUR,
+  HOUR_ROW_HEIGHT,
+  isSameLocalDate,
+  nowLineTop,
+  visibleHour,
+} from './calendarNow';
 import { DAYS_IN_WEEK, addDays, dayIndexInWeek, hourOffset } from './calendarWeek';
 import type { CalendarEventRef } from './calendarTypes';
 
@@ -13,11 +23,11 @@ export interface WeekGridProps {
   onSelectEvent?: (id: string) => void;
 }
 
-const START_HOUR = 8;
-const END_HOUR = 19;
-const ROW_HEIGHT = 48;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const HOURS = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
+const HOURS = Array.from(
+  { length: GRID_END_HOUR - GRID_START_HOUR },
+  (_, i) => GRID_START_HOUR + i,
+);
 
 const Grid = styled.div`
   display: grid;
@@ -37,7 +47,7 @@ const CornerCell = styled.div`
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
-const DayHeading = styled.div`
+const DayHeading = styled.div<{ $today: boolean }>`
   position: sticky;
   top: 0;
   z-index: 2;
@@ -45,22 +55,33 @@ const DayHeading = styled.div`
   flex-direction: column;
   align-items: center;
   padding: ${({ theme }) => `${theme.spacing.sm} 0`};
-  background: ${({ theme }) => theme.colors.surface};
+  background: ${({ theme, $today }) =>
+    $today ? theme.colors.primaryLight : theme.colors.surface};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   border-left: 1px solid ${({ theme }) => theme.colors.border};
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
-const DayNumber = styled.span`
+const DayNumber = styled.span<{ $today: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: ${({ $today }) => ($today ? '28px' : 'auto')};
+  height: ${({ $today }) => ($today ? '28px' : 'auto')};
+  padding: ${({ $today }) => ($today ? '0 6px' : '0')};
+  border-radius: ${({ theme, $today }) => ($today ? theme.borderRadius.full : '0')};
   font-size: ${({ theme }) => theme.typography.fontSize.lg};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-  color: ${({ theme }) => theme.colors.text.primary};
+  line-height: 1;
+  color: ${({ theme, $today }) => ($today ? theme.colors.surface : theme.colors.text.primary)};
+  background: ${({ theme, $today }) => ($today ? theme.colors.primary : 'transparent')};
 `;
 
 const TimeGutter = styled.div`
   position: relative;
-  height: ${HOURS.length * ROW_HEIGHT}px;
+  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
 `;
 
 const HourLabel = styled.span`
@@ -71,19 +92,21 @@ const HourLabel = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
-const DayColumn = styled.ul`
+const DayColumn = styled.ul<{ $today: boolean }>`
   position: relative;
-  height: ${HOURS.length * ROW_HEIGHT}px;
+  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
   margin: 0;
   padding: 0;
   list-style: none;
   border-left: 1px solid ${({ theme }) => theme.colors.border};
+  background-color: ${({ theme, $today }) =>
+    $today ? theme.colors.primaryLight : 'transparent'};
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent ${ROW_HEIGHT - 1}px,
-    ${({ theme }) => theme.colors.border} ${ROW_HEIGHT - 1}px,
-    ${({ theme }) => theme.colors.border} ${ROW_HEIGHT}px
+    transparent ${HOUR_ROW_HEIGHT - 1}px,
+    ${({ theme }) => theme.colors.border} ${HOUR_ROW_HEIGHT - 1}px,
+    ${({ theme }) => theme.colors.border} ${HOUR_ROW_HEIGHT}px
   );
 `;
 
@@ -97,6 +120,7 @@ const EventBlock = styled.li<{ $color: string; $top: number; $height: number }>`
   overflow: hidden;
   padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
   border-left: 3px solid ${({ $color }) => $color};
+  z-index: 1;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
   background: ${({ $color }) => `color-mix(in srgb, ${$color} 16%, transparent)`};
   color: ${({ theme }) => theme.colors.text.primary};
@@ -149,60 +173,77 @@ function formatTime(iso: string): string {
 }
 
 export function WeekGrid({ weekStart, events, onSelectEvent }: WeekGridProps) {
+  const now = new Date();
+  const currentHour = visibleHour(now);
+  const lineTop = nowLineTop(now);
   const days = Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(weekStart, index));
 
   return (
     <Grid role="group" aria-label="Week view">
       <CornerCell />
-      {days.map((day, index) => (
-        <DayHeading key={day.toISOString()}>
-          <span>{WEEKDAYS[index]}</span>
-          <DayNumber>{day.getDate()}</DayNumber>
-        </DayHeading>
-      ))}
+      {days.map((day, index) => {
+        const isToday = isSameLocalDate(day, now);
+        return (
+          <DayHeading
+            key={day.toISOString()}
+            $today={isToday}
+            aria-current={isToday ? 'date' : undefined}
+          >
+            <span>{WEEKDAYS[index]}</span>
+            <DayNumber $today={isToday}>{day.getDate()}</DayNumber>
+          </DayHeading>
+        );
+      })}
 
       <TimeGutter aria-hidden="true">
         {HOURS.map((hour) => (
-          <HourLabel key={hour} style={{ top: (hour - START_HOUR) * ROW_HEIGHT }}>
-            {hour === START_HOUR ? '' : formatHour(hour)}
+          <HourLabel key={hour} style={{ top: (hour - GRID_START_HOUR) * HOUR_ROW_HEIGHT }}>
+            {hour === GRID_START_HOUR ? '' : formatHour(hour)}
           </HourLabel>
         ))}
       </TimeGutter>
-      {days.map((day, index) => (
-        <DayColumn
-          key={day.toISOString()}
-          aria-label={`Events on ${WEEKDAYS[index]} ${day.getDate()}`}
-        >
-          {events
-            .filter((event) => dayIndexInWeek(event.start, weekStart) === index)
-            .map((event) => {
-              const top = (hourOffset(event.start) - START_HOUR) * ROW_HEIGHT;
-              const height = Math.max(
-                (hourOffset(event.end) - hourOffset(event.start)) * ROW_HEIGHT - 2,
-                ROW_HEIGHT / 2,
-              );
-              return (
-                <EventBlock key={event.id} $color={event.color} $top={top} $height={height}>
-                  {onSelectEvent ? (
-                    <EventButton type="button" onClick={() => onSelectEvent(event.id)}>
-                      <EventTitle>{event.title}</EventTitle>
-                      <EventMeta>
-                        {formatTime(event.start)} – {formatTime(event.end)}
-                      </EventMeta>
-                    </EventButton>
-                  ) : (
-                    <>
-                      <EventTitle>{event.title}</EventTitle>
-                      <EventMeta>
-                        {formatTime(event.start)} – {formatTime(event.end)}
-                      </EventMeta>
-                    </>
-                  )}
-                </EventBlock>
-              );
-            })}
-        </DayColumn>
-      ))}
+      {days.map((day, index) => {
+        const isToday = isSameLocalDate(day, now);
+        return (
+          <DayColumn
+            key={day.toISOString()}
+            $today={isToday}
+            aria-current={isToday ? 'date' : undefined}
+            aria-label={`Events on ${WEEKDAYS[index]} ${day.getDate()}`}
+          >
+            {currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
+            {events
+              .filter((event) => dayIndexInWeek(event.start, weekStart) === index)
+              .map((event) => {
+                const top = (hourOffset(event.start) - GRID_START_HOUR) * HOUR_ROW_HEIGHT;
+                const height = Math.max(
+                  (hourOffset(event.end) - hourOffset(event.start)) * HOUR_ROW_HEIGHT - 2,
+                  HOUR_ROW_HEIGHT / 2,
+                );
+                return (
+                  <EventBlock key={event.id} $color={event.color} $top={top} $height={height}>
+                    {onSelectEvent ? (
+                      <EventButton type="button" onClick={() => onSelectEvent(event.id)}>
+                        <EventTitle>{event.title}</EventTitle>
+                        <EventMeta>
+                          {formatTime(event.start)} – {formatTime(event.end)}
+                        </EventMeta>
+                      </EventButton>
+                    ) : (
+                      <>
+                        <EventTitle>{event.title}</EventTitle>
+                        <EventMeta>
+                          {formatTime(event.start)} – {formatTime(event.end)}
+                        </EventMeta>
+                      </>
+                    )}
+                  </EventBlock>
+                );
+              })}
+            {isToday && lineTop !== null ? <CurrentNowLine top={lineTop} /> : null}
+          </DayColumn>
+        );
+      })}
     </Grid>
   );
 }

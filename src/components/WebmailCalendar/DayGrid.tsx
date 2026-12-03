@@ -1,4 +1,14 @@
 import styled from 'styled-components';
+import {
+  CurrentHourBand,
+  CurrentNowLine,
+  GRID_END_HOUR,
+  GRID_START_HOUR,
+  HOUR_ROW_HEIGHT,
+  isSameLocalDate,
+  nowLineTop,
+  visibleHour,
+} from './calendarNow';
 import { formatDayHeading } from './calendarFormat';
 import { hourOffset, sameLocalDay } from './calendarWeek';
 import type { WeekGridEvent } from './WeekGrid';
@@ -9,10 +19,10 @@ export interface DayGridProps {
   onSelectEvent?: (id: string) => void;
 }
 
-const START_HOUR = 8;
-const END_HOUR = 19;
-const ROW_HEIGHT = 48;
-const HOURS = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
+const HOURS = Array.from(
+  { length: GRID_END_HOUR - GRID_START_HOUR },
+  (_, i) => GRID_START_HOUR + i,
+);
 
 const Root = styled.div`
   display: flex;
@@ -33,11 +43,28 @@ const GutterCorner = styled.div`
   border-right: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
-const DayTitleCell = styled.div`
+const DayTitleCell = styled.div<{ $today: boolean }>`
   padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
+  background: ${({ theme, $today }) => ($today ? theme.colors.primaryLight : 'transparent')};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   color: ${({ theme }) => theme.colors.text.primary};
+`;
+
+const DayNumber = styled.span<{ $today: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: ${({ $today }) => ($today ? '28px' : 'auto')};
+  height: ${({ $today }) => ($today ? '28px' : 'auto')};
+  padding: ${({ $today }) => ($today ? '0 6px' : '0')};
+  border-radius: ${({ theme, $today }) => ($today ? theme.borderRadius.full : '0')};
+  font-size: ${({ theme }) => theme.typography.fontSize.lg};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  line-height: 1;
+  color: ${({ theme, $today }) => ($today ? theme.colors.surface : theme.colors.text.primary)};
+  background: ${({ theme, $today }) => ($today ? theme.colors.primary : 'transparent')};
 `;
 
 const AllDayStrip = styled.div`
@@ -88,7 +115,7 @@ const Body = styled.div`
 
 const TimeGutter = styled.div`
   position: relative;
-  height: ${HOURS.length * ROW_HEIGHT}px;
+  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
 `;
 
 const HourLabel = styled.span`
@@ -99,19 +126,21 @@ const HourLabel = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
-const DayColumn = styled.ul`
+const DayColumn = styled.ul<{ $today: boolean }>`
   position: relative;
-  height: ${HOURS.length * ROW_HEIGHT}px;
+  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
   margin: 0;
   padding: 0;
   list-style: none;
   border-left: 1px solid ${({ theme }) => theme.colors.border};
+  background-color: ${({ theme, $today }) =>
+    $today ? theme.colors.primaryLight : 'transparent'};
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent ${ROW_HEIGHT - 1}px,
-    ${({ theme }) => theme.colors.border} ${ROW_HEIGHT - 1}px,
-    ${({ theme }) => theme.colors.border} ${ROW_HEIGHT}px
+    transparent ${HOUR_ROW_HEIGHT - 1}px,
+    ${({ theme }) => theme.colors.border} ${HOUR_ROW_HEIGHT - 1}px,
+    ${({ theme }) => theme.colors.border} ${HOUR_ROW_HEIGHT}px
   );
 `;
 
@@ -125,6 +154,7 @@ const EventBlock = styled.li<{ $color: string; $top: number; $height: number }>`
   overflow: hidden;
   padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
   border-left: 3px solid ${({ $color }) => $color};
+  z-index: 1;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
   background: ${({ $color }) => `color-mix(in srgb, ${$color} 16%, transparent)`};
   color: ${({ theme }) => theme.colors.text.primary};
@@ -177,15 +207,25 @@ function formatTime(iso: string): string {
 }
 
 export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
+  const now = new Date();
+  const isToday = isSameLocalDate(date, now);
+  const currentHour = visibleHour(now);
+  const lineTop = nowLineTop(now);
   const dayEvents = events.filter((event) => sameLocalDay(event.start, date));
   const allDayEvents = dayEvents.filter((event) => event.allDay);
   const timedEvents = dayEvents.filter((event) => !event.allDay);
+  const heading = formatDayHeading(date.toISOString());
+  const dayNumber = String(date.getDate());
+  const headingPrefix = heading.slice(0, -dayNumber.length);
 
   return (
     <Root role="group" aria-label="Day view">
       <Header>
         <GutterCorner />
-        <DayTitleCell>{formatDayHeading(date.toISOString())}</DayTitleCell>
+        <DayTitleCell $today={isToday} aria-current={isToday ? 'date' : undefined}>
+          {headingPrefix}
+          <DayNumber $today={isToday}>{dayNumber}</DayNumber>
+        </DayTitleCell>
       </Header>
 
       {allDayEvents.length > 0 ? (
@@ -209,17 +249,22 @@ export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
       <Body>
         <TimeGutter aria-hidden="true">
           {HOURS.map((hour) => (
-            <HourLabel key={hour} style={{ top: (hour - START_HOUR) * ROW_HEIGHT }}>
-              {hour === START_HOUR ? '' : formatHour(hour)}
+            <HourLabel key={hour} style={{ top: (hour - GRID_START_HOUR) * HOUR_ROW_HEIGHT }}>
+              {hour === GRID_START_HOUR ? '' : formatHour(hour)}
             </HourLabel>
           ))}
         </TimeGutter>
-        <DayColumn aria-label={`Events on ${formatDayHeading(date.toISOString())}`}>
+        <DayColumn
+          $today={isToday}
+          aria-current={isToday ? 'date' : undefined}
+          aria-label={`Events on ${heading}`}
+        >
+          {currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
           {timedEvents.map((event) => {
-            const top = Math.max(0, (hourOffset(event.start) - START_HOUR) * ROW_HEIGHT);
+            const top = Math.max(0, (hourOffset(event.start) - GRID_START_HOUR) * HOUR_ROW_HEIGHT);
             const height = Math.max(
-              (hourOffset(event.end) - hourOffset(event.start)) * ROW_HEIGHT - 2,
-              ROW_HEIGHT / 2,
+              (hourOffset(event.end) - hourOffset(event.start)) * HOUR_ROW_HEIGHT - 2,
+              HOUR_ROW_HEIGHT / 2,
             );
             return (
               <EventBlock key={event.id} $color={event.color} $top={top} $height={height}>
@@ -241,6 +286,7 @@ export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
               </EventBlock>
             );
           })}
+          {isToday && lineTop !== null ? <CurrentNowLine top={lineTop} /> : null}
         </DayColumn>
       </Body>
     </Root>

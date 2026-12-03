@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { isSameLocalDate } from './calendarNow';
 import { buildMonthGridDays, sameLocalDay } from './calendarWeek';
 import type { WeekGridEvent } from './WeekGrid';
 
@@ -35,11 +36,13 @@ const WeekdayHeader = styled.div`
   }
 `;
 
-const DayCell = styled.div<{ $muted: boolean }>`
+const DayCell = styled.div<{ $muted: boolean; $today: boolean }>`
   min-height: 92px;
   padding: ${({ theme }) => theme.spacing.xs};
-  background: ${({ theme, $muted }) =>
-    $muted ? theme.colors.background : theme.colors.surface};
+  background: ${({ theme, $muted, $today }) => {
+    if ($today) return theme.colors.primaryLight;
+    return $muted ? theme.colors.background : theme.colors.surface;
+  }};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   border-right: 1px solid ${({ theme }) => theme.colors.border};
   display: flex;
@@ -52,11 +55,24 @@ const DayCell = styled.div<{ $muted: boolean }>`
   }
 `;
 
-const DayNumber = styled.span<{ $muted: boolean }>`
+const DayNumber = styled.span<{ $muted: boolean; $today: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  box-sizing: border-box;
+  min-width: ${({ $today }) => ($today ? '22px' : 'auto')};
+  height: ${({ $today }) => ($today ? '22px' : 'auto')};
+  padding: ${({ $today }) => ($today ? '0 4px' : '0')};
+  border-radius: ${({ theme, $today }) => ($today ? theme.borderRadius.full : '0')};
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-  color: ${({ theme, $muted }) =>
-    $muted ? theme.colors.text.secondary : theme.colors.text.primary};
+  line-height: 1;
+  color: ${({ theme, $muted, $today }) => {
+    if ($today) return theme.colors.surface;
+    return $muted ? theme.colors.text.secondary : theme.colors.text.primary;
+  }};
+  background: ${({ theme, $today }) => ($today ? theme.colors.primary : 'transparent')};
   margin-bottom: 2px;
 `;
 
@@ -95,6 +111,7 @@ const MoreLabel = styled.span`
 `;
 
 export function MonthGrid({ anchorDate, events, onSelectEvent }: MonthGridProps) {
+  const now = new Date();
   const days = buildMonthGridDays(anchorDate);
   const currentMonth = anchorDate.getMonth();
 
@@ -107,13 +124,22 @@ export function MonthGrid({ anchorDate, events, onSelectEvent }: MonthGridProps)
       ))}
       {days.map((day) => {
         const isOutside = day.getMonth() !== currentMonth;
+        const isToday = isSameLocalDate(day, now);
         const dayEvents = events.filter((event) => sameLocalDay(event.start, day));
         const visible = dayEvents.slice(0, MAX_EVENTS_PER_CELL);
         const overflow = dayEvents.length - visible.length;
 
         return (
-          <DayCell key={day.toISOString()} role="gridcell" $muted={isOutside}>
-            <DayNumber $muted={isOutside}>{day.getDate()}</DayNumber>
+          <DayCell
+            key={day.toISOString()}
+            role="gridcell"
+            $muted={isOutside}
+            $today={isToday}
+            aria-current={isToday ? 'date' : undefined}
+          >
+            <DayNumber $muted={isOutside} $today={isToday}>
+              {day.getDate()}
+            </DayNumber>
             {visible.map((event) => (
               <EventPill
                 key={event.id}
