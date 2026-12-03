@@ -259,7 +259,7 @@ export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
           aria-current={isToday ? 'date' : undefined}
           aria-label={`Events on ${heading}`}
         >
-          {currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
+          {isToday && currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
           {timedEvents.map((event) => {
             const top = Math.max(0, (hourOffset(event.start) - GRID_START_HOUR) * HOUR_ROW_HEIGHT);
             const height = Math.max(

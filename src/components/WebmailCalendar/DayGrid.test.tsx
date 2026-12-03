@@ -52,16 +52,16 @@ describe('DayGrid current day and hour', () => {
     const line = screen.getByTestId('now-line');
     expect(column).toContainElement(line);
     expect(line).toHaveStyleRule('top', '120px');
-    expect(line).toHaveStyleRule('height', '2px');
-    expect(line).toHaveStyleRule('background', lightTheme.colors.primary);
+    expect(line).toHaveStyleRule('height', '1px');
+    expect(line).toHaveStyleRule('background', lightTheme.colors.text.secondary);
   });
 
-  it('keeps the hour row on another day and omits the today marks', () => {
+  it('omits the hour row and the now line on another day', () => {
     renderDay(OTHER_DAY);
 
     expect(screen.queryByRole('list', { current: 'date' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('now-line')).not.toBeInTheDocument();
-    expect(screen.getByTestId('current-hour')).toHaveStyleRule('top', '96px');
+    expect(screen.queryByTestId('current-hour')).not.toBeInTheDocument();
     expect(screen.getByRole('list')).not.toHaveStyleRule(
       'background-color',
       lightTheme.colors.primaryLight,

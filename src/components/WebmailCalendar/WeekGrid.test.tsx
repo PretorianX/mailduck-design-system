@@ -51,22 +51,20 @@ describe('WeekGrid current day and hour', () => {
     renderWeek();
 
     const todayColumn = screen.getByRole('list', { current: 'date' });
-    const bands = screen.getAllByTestId('current-hour');
-    expect(bands).toHaveLength(7);
-    bands.forEach((band) => {
-      expect(band).toHaveStyleRule('background', lightTheme.colors.accentLight);
-      expect(band).toHaveStyleRule('top', '96px');
-      expect(band).toHaveStyleRule('height', '48px');
-    });
-    expect(within(todayColumn).getByTestId('current-hour')).toBeInTheDocument();
+    const band = screen.getByTestId('current-hour');
+    expect(band).toHaveStyleRule('background', lightTheme.colors.accentLight);
+    expect(band).toHaveStyleRule('top', '96px');
+    expect(band).toHaveStyleRule('height', '48px');
+    expect(within(todayColumn).getByTestId('current-hour')).toBe(band);
+    expect(screen.getByRole('list', { name: 'Events on Mon 30' })).not.toContainElement(band);
 
     const line = screen.getByTestId('now-line');
     expect(screen.getAllByTestId('now-line')).toHaveLength(1);
     expect(todayColumn).toContainElement(line);
     expect(screen.getByRole('list', { name: 'Events on Mon 30' })).not.toContainElement(line);
     expect(line).toHaveStyleRule('top', '120px');
-    expect(line).toHaveStyleRule('height', '2px');
-    expect(line).toHaveStyleRule('background', lightTheme.colors.primary);
+    expect(line).toHaveStyleRule('height', '1px');
+    expect(line).toHaveStyleRule('background', lightTheme.colors.text.secondary);
   });
 
   it('draws the now line at the top of the grid at 8:00', () => {
@@ -74,7 +72,7 @@ describe('WeekGrid current day and hour', () => {
     renderWeek();
 
     expect(screen.getByTestId('now-line')).toHaveStyleRule('top', '0px');
-    expect(screen.getAllByTestId('current-hour')[0]).toHaveStyleRule('top', '0px');
+    expect(screen.getByTestId('current-hour')).toHaveStyleRule('top', '0px');
   });
 
   it('hides the hour row and the now line outside 8:00–19:00', () => {
@@ -99,11 +97,11 @@ describe('WeekGrid current day and hour', () => {
     expect(screen.queryByTestId('current-hour')).not.toBeInTheDocument();
   });
 
-  it('keeps the hour row when today is outside the shown week', () => {
+  it('hides the hour row when today is outside the shown week', () => {
     renderWeek(OTHER_WEEK);
 
     expect(screen.queryByRole('list', { current: 'date' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('now-line')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('current-hour')).toHaveLength(7);
+    expect(screen.queryByTestId('current-hour')).not.toBeInTheDocument();
   });
 });

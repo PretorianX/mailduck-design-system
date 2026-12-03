@@ -54,11 +54,11 @@ const NowLine = styled.li<{ $top: number }>`
   left: 0;
   right: 0;
   top: ${({ $top }) => $top}px;
-  height: 2px;
+  height: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
-  background: ${({ theme }) => theme.colors.primary};
+  background: ${({ theme }) => theme.colors.text.secondary};
   pointer-events: none;
   z-index: 2;
 `;
