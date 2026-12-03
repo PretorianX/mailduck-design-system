@@ -34,6 +34,32 @@ describe('EventDetails', () => {
     expect(screen.getByText('Repeats')).toBeInTheDocument();
   });
 
+  it('shows the organizer, the reminder and each guest reply', () => {
+    renderDetails({
+      event: {
+        ...EVENT,
+        reminder: '15m',
+        organizerEmail: 'ada@example.com',
+        attendees: [
+          {
+            id: 'g1',
+            email: 'grace@example.com',
+            displayName: 'Grace',
+            reply: 'needs-action',
+          },
+          { id: 'g2', email: 'lin@example.com', reply: 'accepted' },
+        ],
+      },
+    });
+    expect(screen.getByText('ada@example.com')).toBeInTheDocument();
+    expect(screen.getByText('15 minutes before')).toBeInTheDocument();
+    expect(screen.getByText('Grace')).toBeInTheDocument();
+    expect(screen.getByText('grace@example.com')).toBeInTheDocument();
+    expect(screen.getByText('No reply')).toBeInTheDocument();
+    expect(screen.getByText('lin@example.com')).toBeInTheDocument();
+    expect(screen.getByText('Accepted')).toBeInTheDocument();
+  });
+
   it('omits optional sections when absent', () => {
     renderDetails({
       event: { id: 'x', calendarId: 'c', title: 'Bare', start: '2026-11-23T10:00:00', end: '2026-11-23T11:00:00' },
@@ -41,6 +67,9 @@ describe('EventDetails', () => {
     expect(screen.queryByText('Location')).not.toBeInTheDocument();
     expect(screen.queryByText('Description')).not.toBeInTheDocument();
     expect(screen.queryByText('Repeats')).not.toBeInTheDocument();
+    expect(screen.queryByText('Guests')).not.toBeInTheDocument();
+    expect(screen.queryByText('Organizer')).not.toBeInTheDocument();
+    expect(screen.queryByText('Reminder')).not.toBeInTheDocument();
   });
 
   it('renders no action buttons without callbacks', () => {

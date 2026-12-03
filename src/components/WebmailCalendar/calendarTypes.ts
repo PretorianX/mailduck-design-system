@@ -4,6 +4,8 @@ export interface AttendeeRef {
   displayName?: string;
   /** Snapshot status for the event window; used in attendee rows. */
   freeBusy?: FreeBusyStatus;
+  /** Reply to the invitation. */
+  reply?: 'accepted' | 'tentative' | 'declined' | 'needs-action';
 }
 
 export interface CalendarEventRef {
@@ -18,6 +20,10 @@ export interface CalendarEventRef {
   description?: string;
   recurring?: boolean;
   attendees?: AttendeeRef[];
+  /** Address of the person who owns the meeting. */
+  organizerEmail?: string;
+  /** Stable iCalendar uid. The host sends this back on later saves. */
+  uid?: string;
   reminder?: 'none' | '15m' | '1h' | '1d';
   recurrence?: 'none' | 'daily' | 'weekly' | 'monthly';
   rsvpStatus?: 'accepted' | 'tentative' | 'declined' | 'needs-action';
