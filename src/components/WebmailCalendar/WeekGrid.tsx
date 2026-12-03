@@ -211,7 +211,7 @@ export function WeekGrid({ weekStart, events, onSelectEvent }: WeekGridProps) {
             aria-current={isToday ? 'date' : undefined}
             aria-label={`Events on ${WEEKDAYS[index]} ${day.getDate()}`}
           >
-            {currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
+            {isToday && currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
             {events
               .filter((event) => dayIndexInWeek(event.start, weekStart) === index)
               .map((event) => {

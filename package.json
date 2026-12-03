@@ -1,6 +1,6 @@
 {
   "name": "@pretorianx/mailduck-design-system",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "type": "module",
   "description": "MailDuck Portal shared React component library with Storybook",
   "main": "dist/index.js",
