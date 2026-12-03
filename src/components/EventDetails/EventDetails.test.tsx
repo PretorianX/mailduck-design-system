@@ -95,4 +95,19 @@ describe('EventDetails', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
     expect(onRsvp).toHaveBeenCalledWith('declined');
   });
+
+  it('does not infer reply from freeBusy when reply is absent', () => {
+    renderDetails({
+      event: {
+        ...EVENT,
+        attendees: [
+          { id: 'g1', email: 'busy@example.com', freeBusy: 'busy' },
+          { id: 'g2', email: 'tentative@example.com', freeBusy: 'tentative' },
+          { id: 'g3', email: 'free@example.com', freeBusy: 'free' },
+        ],
+      },
+    });
+    const replies = screen.getAllByText('No reply');
+    expect(replies).toHaveLength(3);
+  });
 });

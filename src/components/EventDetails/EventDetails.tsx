@@ -103,11 +103,8 @@ function replyLabel(attendee: AttendeeRef): string {
     case 'needs-action':
       return 'No reply';
     default:
-      break;
+      return 'No reply';
   }
-  if (attendee.freeBusy === 'busy') return 'Accepted';
-  if (attendee.freeBusy === 'tentative') return 'Maybe';
-  return 'No reply';
 }
 
 const Actions = styled.div`
