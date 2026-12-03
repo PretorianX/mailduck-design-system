@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { Button } from '../Button';
 import { formatEventWhen } from '../WebmailCalendar/calendarFormat';
-import type { CalendarEventRef } from '../WebmailCalendar/calendarTypes';
+import type { AttendeeRef, CalendarEventRef } from '../WebmailCalendar/calendarTypes';
 
 export type EventRsvpResponse = 'accepted' | 'tentative' | 'declined';
 export type EventRsvpStatus = EventRsvpResponse | 'needs-action';
@@ -80,6 +80,36 @@ const Value = styled.p`
   white-space: pre-wrap;
 `;
 
+const Guest = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing['2xs']};
+`;
+
+const REMINDER_LABEL: Record<'15m' | '1h' | '1d', string> = {
+  '15m': '15 minutes before',
+  '1h': '1 hour before',
+  '1d': '1 day before',
+};
+
+function replyLabel(attendee: AttendeeRef): string {
+  switch (attendee.reply) {
+    case 'accepted':
+      return 'Accepted';
+    case 'tentative':
+      return 'Maybe';
+    case 'declined':
+      return 'Declined';
+    case 'needs-action':
+      return 'No reply';
+    default:
+      break;
+  }
+  if (attendee.freeBusy === 'busy') return 'Accepted';
+  if (attendee.freeBusy === 'tentative') return 'Maybe';
+  return 'No reply';
+}
+
 const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -117,8 +147,27 @@ export function EventDetails({
       </Header>
       <DetailSection title="Location" value={event.location} />
       <DetailSection title="Calendar" value={calendarName} />
+      <DetailSection title="Organizer" value={event.organizerEmail} />
+      <DetailSection
+        title="Reminder"
+        value={
+          event.reminder && event.reminder !== 'none' ? REMINDER_LABEL[event.reminder] : undefined
+        }
+      />
       <DetailSection title="Repeats" value={event.recurring ? 'Recurring event' : undefined} />
       <DetailSection title="Description" value={event.description} />
+      {event.attendees && event.attendees.length > 0 ? (
+        <Section>
+          <SectionTitle>Guests</SectionTitle>
+          {event.attendees.map((attendee) => (
+            <Guest key={attendee.id}>
+              <Value>{attendee.displayName ?? attendee.email}</Value>
+              {attendee.displayName ? <When>{attendee.email}</When> : null}
+              <When>{replyLabel(attendee)}</When>
+            </Guest>
+          ))}
+        </Section>
+      ) : null}
       {onRsvp ? (
         <Actions role="group" aria-label="Your response">
           {RSVP_OPTIONS.map(({ response, label }) => {
