@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import styled from 'styled-components';
+import styled, { css, useTheme } from 'styled-components';
 import { media } from '../../tokens/breakpoints';
 import { adaptiveColor } from '../../theme/helpers';
 
@@ -20,11 +20,23 @@ export interface WebmailLayoutProps {
    * On desktop, place compose in the sidebar (folder column) instead.
    */
   composeSlot?: ReactNode;
+  /**
+   * `flush`: content fills the area. `card`: content sits in a rounded bordered panel on the
+   * page background, with a taller header and a narrower sidebar.
+   * Defaults to the active scheme's choice (`theme.layout.workspace`), which is `flush`
+   * unless a scheme says otherwise.
+   */
+  workspace?: WebmailWorkspace;
 }
 
-const SIDEBAR_WIDTH = '260px';
+export type WebmailWorkspace = 'flush' | 'card';
 
-const Shell = styled.div`
+const SIDEBAR_WIDTH = '260px';
+const CARD_SIDEBAR_WIDTH = '220px';
+const CARD_SIDEBAR_WIDTH_WIDE = '240px';
+const CARD_HEADER_HEIGHT = '74px';
+
+const Shell = styled.div<{ $workspace: WebmailWorkspace }>`
   flex: 1 1 0;
   width: 100%;
   min-height: 0;
@@ -48,9 +60,21 @@ const Shell = styled.div`
     height: 100%;
     max-height: 100dvh;
   }
+
+  ${({ $workspace }) =>
+    $workspace === 'card' &&
+    css`
+      ${media.desktop} {
+        grid-template-columns: ${CARD_SIDEBAR_WIDTH} minmax(0, 1fr);
+      }
+
+      @media (min-width: 1600px) {
+        grid-template-columns: ${CARD_SIDEBAR_WIDTH_WIDE} minmax(0, 1fr);
+      }
+    `}
 `;
 
-const HeaderSlot = styled.header`
+const HeaderSlot = styled.header<{ $workspace: WebmailWorkspace }>`
   grid-area: header;
   display: none;
   align-items: center;
@@ -66,13 +90,24 @@ const HeaderSlot = styled.header`
   ${media.desktop} {
     display: flex;
   }
+
+  ${({ $workspace }) =>
+    $workspace === 'card' &&
+    css`
+      min-height: ${CARD_HEADER_HEIGHT};
+      padding: 0 ${({ theme }) => theme.spacing.xl};
+      gap: ${({ theme }) => theme.spacing.xl};
+      background: ${({ theme }) => theme.colors.background};
+    `}
 `;
 
-const Sidebar = styled.aside`
+const Sidebar = styled.aside<{ $workspace: WebmailWorkspace }>`
   grid-area: sidebar;
   display: none;
-  background: ${({ theme }) =>
-    adaptiveColor(theme, theme.colors.gray[200], theme.colors.surface)};
+  background: ${({ theme, $workspace }) =>
+    $workspace === 'card'
+      ? theme.colors.background
+      : adaptiveColor(theme, theme.colors.gray[200], theme.colors.surface)};
   border-right: 1px solid ${({ theme }) => theme.colors.border};
   overflow: hidden;
   min-height: 0;
@@ -92,7 +127,7 @@ const Content = styled.main`
   overflow: hidden;
 `;
 
-const MobileTopbar = styled.div`
+const MobileTopbar = styled.div<{ $workspace: WebmailWorkspace }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,20 +138,39 @@ const MobileTopbar = styled.div`
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   flex-shrink: 0;
 
+  ${({ $workspace }) =>
+    $workspace === 'card' &&
+    css`
+      background: ${({ theme }) => theme.colors.background};
+    `}
+
   ${media.desktop} {
     display: none;
   }
 `;
 
-const ContentBody = styled.div`
+const ContentBody = styled.div<{ $workspace: WebmailWorkspace }>`
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+
+  ${({ $workspace }) =>
+    $workspace === 'card' &&
+    css`
+      background: ${({ theme }) => theme.colors.surface};
+
+      ${media.desktop} {
+        margin: ${({ theme }) =>
+          `${theme.spacing.lg} 20px ${theme.spacing.lg} ${theme.spacing.lg}`};
+        border: 1px solid ${({ theme }) => theme.colors.border};
+        border-radius: ${({ theme }) => theme.borderRadius['2xl']};
+      }
+    `}
 `;
 
-const FooterSlot = styled.footer`
+const FooterSlot = styled.footer<{ $workspace: WebmailWorkspace }>`
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -129,6 +183,16 @@ const FooterSlot = styled.footer`
   background: ${({ theme }) => theme.colors.surface};
   border-top: 1px solid ${({ theme }) => theme.colors.border};
   z-index: ${({ theme }) => theme.zIndex.sticky};
+
+  ${({ $workspace }) =>
+    $workspace === 'card' &&
+    css`
+      ${media.desktop} {
+        padding: ${({ theme }) => `0 ${theme.spacing.xl} ${theme.spacing.sm}`};
+        background: transparent;
+        border-top: none;
+      }
+    `}
 `;
 
 const MobileComposeRow = styled.div`
@@ -150,21 +214,27 @@ export function WebmailLayout({
   mobileTopbar,
   footer,
   composeSlot,
+  workspace: workspaceProp,
 }: WebmailLayoutProps) {
-  return (
-    <Shell>
-      {header && <HeaderSlot>{header}</HeaderSlot>}
+  const theme = useTheme();
+  const workspace: WebmailWorkspace = workspaceProp ?? theme?.layout?.workspace ?? 'flush';
 
-      <Sidebar data-area="sidebar">{sidebar}</Sidebar>
+  return (
+    <Shell $workspace={workspace} data-workspace={workspace}>
+      {header && <HeaderSlot $workspace={workspace}>{header}</HeaderSlot>}
+
+      <Sidebar data-area="sidebar" $workspace={workspace}>
+        {sidebar}
+      </Sidebar>
 
       <Content data-area="content">
-        {mobileTopbar ? <MobileTopbar>{mobileTopbar}</MobileTopbar> : null}
+        {mobileTopbar ? <MobileTopbar $workspace={workspace}>{mobileTopbar}</MobileTopbar> : null}
 
-        <ContentBody>{children}</ContentBody>
+        <ContentBody $workspace={workspace}>{children}</ContentBody>
 
         {composeSlot && <MobileComposeRow>{composeSlot}</MobileComposeRow>}
 
-        {footer && <FooterSlot>{footer}</FooterSlot>}
+        {footer && <FooterSlot $workspace={workspace}>{footer}</FooterSlot>}
       </Content>
     </Shell>
   );
