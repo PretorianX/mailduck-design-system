@@ -127,3 +127,34 @@ export const NoActiveItem: Story = {
   },
   render: (args) => <EmptyNavRailStory {...args} />,
 };
+
+/** Wider rail with a label under each icon and a toggle pinned to the bottom. */
+export const Labeled: Story = {
+  args: {
+    items: defaultItems,
+    activeId: 'inbox',
+    variant: 'labeled',
+    logo: <LogoIcon />,
+    onSelect: () => {},
+  },
+  render: function LabeledNavRailStory(args) {
+    const [activeId, setActiveId] = useState(args.activeId);
+    const [dark, setDark] = useState(false);
+    return (
+      <NavRail
+        {...args}
+        activeId={activeId}
+        onSelect={(id) => setActiveId(id)}
+        actions={[
+          {
+            id: 'theme',
+            icon: <StarIcon />,
+            label: 'Theme',
+            pressed: dark,
+            onSelect: () => setDark((value) => !value),
+          },
+        ]}
+      />
+    );
+  },
+};
