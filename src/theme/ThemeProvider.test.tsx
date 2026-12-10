@@ -47,7 +47,7 @@ describe('MailDuckThemeProvider schemes', () => {
     );
     const style = document.getElementById('mailduck-scheme-css');
     expect(style?.textContent).toContain("[data-scheme='pure-email']");
-    expect(style?.textContent).toContain('--accent-color: #25694e');
+    expect(style?.textContent).toContain('--accent-color: #145b47');
   });
 
   it('supports controlled mode and scheme props', () => {

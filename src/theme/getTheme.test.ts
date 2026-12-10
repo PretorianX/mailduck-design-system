@@ -12,14 +12,14 @@ describe('getTheme', () => {
   it('applies pure-email light palette', () => {
     const theme = getTheme('pure-email', 'light');
     expect(theme.scheme).toBe('pure-email');
-    expect(theme.colors.primary).toBe('#24664d');
+    expect(theme.colors.primary).toBe('#145b47');
     expect(theme.colors.onPrimary).toBe('#ffffff');
     expect(theme.colors.primaryLight).toBe('#e7f0e2');
     expect(theme.colors.background).toBe('#fbfcf9');
     expect(theme.colors.surface).toBe('#ffffff');
-    expect(theme.colors.text.primary).toBe('#20352c');
+    expect(theme.colors.text.primary).toBe('#172e29');
     expect(theme.colors.gray[200]).toBe('#f4f6f3');
-    expect(theme.colors.brand.duckOrange).toBe('#24664d');
+    expect(theme.colors.brand.duckOrange).toBe('#145b47');
   });
 
   it('applies pure-email dark palette with dark text on the light button', () => {
