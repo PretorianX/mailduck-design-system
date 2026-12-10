@@ -456,7 +456,7 @@ const SendGroup = styled.div`
 const SendButton = styled.button<{ $hasMenu: boolean }>`
   border: none;
   background: ${({ theme }) => theme.colors.primary};
-  color: #fff;
+  color: ${({ theme }) => theme.colors.onPrimary};
   padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.lg}`};
   font-family: inherit;
   font-size: ${({ theme }) => theme.typography.fontSize.md};
@@ -487,7 +487,7 @@ const SendMenuButton = styled.button`
   border: none;
   border-left: 1px solid rgba(255, 255, 255, 0.2);
   background: ${({ theme }) => theme.colors.primary};
-  color: #fff;
+  color: ${({ theme }) => theme.colors.onPrimary};
   padding: 0 ${({ theme }) => theme.spacing.sm};
   display: inline-flex;
   align-items: center;

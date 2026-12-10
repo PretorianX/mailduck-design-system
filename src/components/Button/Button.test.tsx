@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
+import { getTheme } from '../../theme/getTheme';
 import { Button } from './Button';
 
 function renderWithTheme(ui: React.ReactElement) {
@@ -72,5 +73,23 @@ describe('Button', () => {
       'background',
       'linear-gradient(180deg, #FFFFFF 0%, #FBF8F3 100%)',
     );
+  });
+
+  it('draws white text on the primary button by default', () => {
+    renderWithTheme(<Button>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).toHaveStyleRule('color', '#FFFFFF');
+    expect(button).toHaveStyleRule('text-shadow', '0 1px 1px rgba(0, 0, 0, 0.2)');
+  });
+
+  it('uses the scheme on-primary colour, without the text shadow, for dark text', () => {
+    render(
+      <ThemeProvider theme={getTheme('pure-email', 'dark')}>
+        <Button>Save</Button>
+      </ThemeProvider>,
+    );
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).toHaveStyleRule('color', '#142b1a');
+    expect(button).toHaveStyleRule('text-shadow', 'none');
   });
 });

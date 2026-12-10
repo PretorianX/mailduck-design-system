@@ -130,7 +130,7 @@ const Button = styled.button<{ $danger?: boolean; $primary?: boolean }>`
   background: ${({ theme, $primary, $danger }) =>
     $primary ? theme.colors.primary : $danger ? theme.colors.errorLight : theme.colors.surface};
   color: ${({ theme, $primary, $danger }) =>
-    $primary ? '#fff' : $danger ? theme.colors.error : theme.colors.text.primary};
+    $primary ? theme.colors.onPrimary : $danger ? theme.colors.error : theme.colors.text.primary};
   padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};

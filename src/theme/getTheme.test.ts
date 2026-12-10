@@ -12,20 +12,44 @@ describe('getTheme', () => {
   it('applies pure-email light palette', () => {
     const theme = getTheme('pure-email', 'light');
     expect(theme.scheme).toBe('pure-email');
-    expect(theme.colors.primary).toBe('#0d9488');
-    expect(theme.colors.background).toBe('#ffffff');
+    expect(theme.colors.primary).toBe('#24664d');
+    expect(theme.colors.onPrimary).toBe('#ffffff');
+    expect(theme.colors.primaryLight).toBe('#e7f0e2');
+    expect(theme.colors.background).toBe('#f4f6f3');
     expect(theme.colors.surface).toBe('#ffffff');
-    expect(theme.colors.text.primary).toBe('#111827');
-    expect(theme.colors.brand.duckOrange).toBe('#0d9488');
+    expect(theme.colors.text.primary).toBe('#20352c');
+    expect(theme.colors.gray[200]).toBe('#f4f6f3');
+    expect(theme.colors.brand.duckOrange).toBe('#24664d');
   });
 
-  it('applies pure-email dark palette', () => {
+  it('applies pure-email dark palette with dark text on the light button', () => {
     const theme = getTheme('pure-email', 'dark');
     expect(theme.mode).toBe('dark');
-    expect(theme.colors.primary).toBe('#14b8a6');
-    expect(theme.colors.background).toBe('#0b1220');
-    expect(theme.colors.surface).toBe('#0f172a');
-    expect(theme.colors.text.primary).toBe('#e5e7eb');
+    expect(theme.colors.primary).toBe('#b7df9c');
+    expect(theme.colors.onPrimary).toBe('#142b1a');
+    expect(theme.colors.primaryDark).toBe('#a9d690');
+    expect(theme.colors.background).toBe('#101712');
+    expect(theme.colors.surface).toBe('#18201b');
+    expect(theme.colors.text.primary).toBe('#e5ede6');
+  });
+
+  it('gives pure-email the labeled rail, the card workspace and the system font', () => {
+    const theme = getTheme('pure-email', 'light');
+    expect(theme.layout).toEqual({ navRail: 'labeled', workspace: 'card' });
+    expect(theme.typography.fontFamily.sans).toContain('-apple-system');
+    expect(theme.typography.fontFamily.sans).not.toContain('Google Sans');
+  });
+
+  it('keeps white text on primary, the compact rail and the flush workspace elsewhere', () => {
+    for (const id of ['duck', 'duck2', 'paper', 'mono'] as const) {
+      for (const mode of ['light', 'dark'] as const) {
+        const theme = getTheme(id, mode);
+        expect(theme.colors.onPrimary).toBe('#FFFFFF');
+        expect(theme.colors.primaryGlow).toBe('rgba(220, 122, 42, 0.25)');
+        expect(theme.layout).toEqual({ navRail: 'compact', workspace: 'flush' });
+        expect(theme.typography.fontFamily.sans).toContain('Google Sans');
+      }
+    }
   });
 
   it('falls back unknown schemes to duck', () => {

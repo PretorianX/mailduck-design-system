@@ -11,6 +11,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
+/** The dark text shadow only suits white text. */
+function isWhite(color: string): boolean {
+  const value = color.trim().toLowerCase();
+  return value === '#fff' || value === '#ffffff';
+}
+
 const sizeStyles = {
   sm: css`
     height: 36px;
@@ -32,14 +38,15 @@ const sizeStyles = {
 const variantStyles = {
   primary: css`
     background: linear-gradient(180deg, ${({ theme }) => theme.colors.brand.duckOrangeLight} 0%, ${({ theme }) => theme.colors.primary} 100%);
-    color: #fff;
+    color: ${({ theme }) => theme.colors.onPrimary};
     border: 1px solid transparent;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    text-shadow: ${({ theme }) =>
+      isWhite(theme.colors.onPrimary) ? '0 1px 1px rgba(0, 0, 0, 0.2)' : 'none'};
 
     &:hover:not(:disabled) {
       background: linear-gradient(180deg, ${({ theme }) => theme.colors.brand.duckOrangeLight} 0%, ${({ theme }) => theme.colors.primaryDark} 100%);
-      box-shadow: 0 4px 12px rgba(220, 122, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 12px ${({ theme }) => theme.colors.primaryGlow}, inset 0 1px 0 rgba(255, 255, 255, 0.3);
       transform: translateY(-1px);
     }
 
