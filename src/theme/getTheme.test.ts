@@ -15,7 +15,7 @@ describe('getTheme', () => {
     expect(theme.colors.primary).toBe('#24664d');
     expect(theme.colors.onPrimary).toBe('#ffffff');
     expect(theme.colors.primaryLight).toBe('#e7f0e2');
-    expect(theme.colors.background).toBe('#f4f6f3');
+    expect(theme.colors.background).toBe('#fbfcf9');
     expect(theme.colors.surface).toBe('#ffffff');
     expect(theme.colors.text.primary).toBe('#20352c');
     expect(theme.colors.gray[200]).toBe('#f4f6f3');

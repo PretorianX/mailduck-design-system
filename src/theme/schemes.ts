@@ -157,8 +157,8 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
     label: 'Pure Email',
     // Calm green palette. Roles: bg, panel, soft, ink, muted, line, accent, active, button, on.
     vars: {
-      '--bg-color': '#f4f6f3',
-      '--background-color': '#f4f6f3',
+      '--bg-color': '#fbfcf9',
+      '--background-color': '#fbfcf9',
       '--surface-color': '#ffffff',
       '--card-background': '#ffffff',
       '--secondary-color': '#f7f9f6',
@@ -249,7 +249,7 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
       accent: '#25694e',
       accentLight: '#e7f0e2',
       accentDark: '#1f5a43',
-      background: '#f4f6f3',
+      background: '#fbfcf9',
       surface: '#ffffff',
       border: '#e1e7df',
       text: { primary: '#20352c', secondary: '#6b786f', disabled: '#9aa59d' },
