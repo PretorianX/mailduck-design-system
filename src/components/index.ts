@@ -92,10 +92,14 @@ export { SrOnly } from './SrOnly';
 export type { SrOnlyProps } from './SrOnly';
 
 export { NavRail } from './NavRail';
-export type { NavRailProps, NavRailItem } from './NavRail';
+export type { NavRailProps, NavRailItem, NavRailAction, NavRailVariant } from './NavRail';
 
 export { ModuleBottomNav } from './ModuleBottomNav';
-export type { ModuleBottomNavProps, ModuleBottomNavItem } from './ModuleBottomNav';
+export type {
+  ModuleBottomNavProps,
+  ModuleBottomNavItem,
+  ModuleBottomNavAction,
+} from './ModuleBottomNav';
 
 export { SideMenu } from './SideMenu';
 export type { SideMenuProps, SideMenuItem } from './SideMenu';
@@ -143,7 +147,7 @@ export { AdminLayout } from './AdminLayout';
 export type { AdminLayoutProps } from './AdminLayout';
 
 export { WebmailLayout } from './WebmailLayout';
-export type { WebmailLayoutProps } from './WebmailLayout';
+export type { WebmailLayoutProps, WebmailWorkspace } from './WebmailLayout';
 
 export { WebmailInbox } from './WebmailInbox';
 export type { WebmailInboxProps } from './WebmailInbox';

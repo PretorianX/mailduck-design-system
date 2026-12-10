@@ -1,6 +1,6 @@
 export { MailDuckThemeProvider, useThemeMode } from './ThemeProvider';
-export { lightTheme, darkTheme } from './theme';
-export type { Theme } from './theme';
+export { lightTheme, darkTheme, defaultLayout } from './theme';
+export type { Theme, ThemeLayout } from './theme';
 export {
   getTheme,
   THEME_SCHEME_IDS,

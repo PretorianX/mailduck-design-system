@@ -9,10 +9,25 @@ export interface ModuleBottomNavItem {
   icon: ReactNode;
 }
 
+/** A control that is not a module, such as a theme switch. Shown after the modules. */
+export interface ModuleBottomNavAction {
+  id: string;
+  icon: ReactNode;
+  /** Visible label and accessible name. Pass translated text. */
+  label: string;
+  onSelect: () => void;
+  /** Set for a toggle; rendered as `aria-pressed`. */
+  pressed?: boolean;
+}
+
 export interface ModuleBottomNavProps {
   items: ModuleBottomNavItem[];
   activeId?: string;
   onSelect: (id: string) => void;
+  /** Extra controls after the modules. */
+  actions?: ModuleBottomNavAction[];
+  /** Accessible name of the bar. Defaults to "Modules"; pass translated text. */
+  ariaLabel?: string;
 }
 
 const Nav = styled.nav`
@@ -71,9 +86,15 @@ const IconSlot = styled.span`
   }
 `;
 
-export function ModuleBottomNav({ items, activeId, onSelect }: ModuleBottomNavProps) {
+export function ModuleBottomNav({
+  items,
+  activeId,
+  onSelect,
+  actions,
+  ariaLabel = 'Modules',
+}: ModuleBottomNavProps) {
   return (
-    <Nav aria-label="Modules">
+    <Nav aria-label={ariaLabel}>
       {items.map((item) => {
         const active = item.id === activeId;
         return (
@@ -90,6 +111,19 @@ export function ModuleBottomNav({ items, activeId, onSelect }: ModuleBottomNavPr
           </ItemButton>
         );
       })}
+      {actions?.map((action) => (
+        <ItemButton
+          key={action.id}
+          type="button"
+          $active={false}
+          aria-pressed={action.pressed}
+          aria-label={action.label}
+          onClick={action.onSelect}
+        >
+          <IconSlot aria-hidden>{action.icon}</IconSlot>
+          <span>{action.label}</span>
+        </ItemButton>
+      ))}
     </Nav>
   );
 }

@@ -26,6 +26,8 @@ function applyOverlay(base: Theme, overlay?: SchemeColorOverlay): Theme {
       ...(overlay.primary !== undefined ? { primary: overlay.primary } : {}),
       ...(overlay.primaryLight !== undefined ? { primaryLight: overlay.primaryLight } : {}),
       ...(overlay.primaryDark !== undefined ? { primaryDark: overlay.primaryDark } : {}),
+      ...(overlay.onPrimary !== undefined ? { onPrimary: overlay.onPrimary } : {}),
+      ...(overlay.primaryGlow !== undefined ? { primaryGlow: overlay.primaryGlow } : {}),
       ...(overlay.secondary !== undefined ? { secondary: overlay.secondary } : {}),
       ...(overlay.accent !== undefined ? { accent: overlay.accent } : {}),
       ...(overlay.accentLight !== undefined ? { accentLight: overlay.accentLight } : {}),
@@ -36,6 +38,10 @@ function applyOverlay(base: Theme, overlay?: SchemeColorOverlay): Theme {
       text: {
         ...base.colors.text,
         ...(overlay.text ?? {}),
+      },
+      gray: {
+        ...base.colors.gray,
+        ...(overlay.gray ?? {}),
       },
       brand: {
         ...base.colors.brand,
@@ -57,6 +63,13 @@ export function getTheme(scheme: ThemeSchemeId | string, mode: ThemeMode): Schem
   const themed = applyOverlay(base, overlay);
   return {
     ...themed,
+    typography: def.fontFamily
+      ? {
+          ...themed.typography,
+          fontFamily: { ...themed.typography.fontFamily, sans: def.fontFamily },
+        }
+      : themed.typography,
+    layout: def.layout ? { ...themed.layout, ...def.layout } : themed.layout,
     mode,
     scheme: resolved,
   };

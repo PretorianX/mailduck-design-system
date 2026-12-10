@@ -92,12 +92,18 @@ export { SrOnly } from './components/SrOnly';
 export type { SrOnlyProps } from './components/SrOnly';
 
 export { NavRail } from './components/NavRail';
-export type { NavRailProps, NavRailItem } from './components/NavRail';
+export type {
+  NavRailProps,
+  NavRailItem,
+  NavRailAction,
+  NavRailVariant,
+} from './components/NavRail';
 
 export { ModuleBottomNav } from './components/ModuleBottomNav';
 export type {
   ModuleBottomNavProps,
   ModuleBottomNavItem,
+  ModuleBottomNavAction,
 } from './components/ModuleBottomNav';
 
 export { SideMenu } from './components/SideMenu';
@@ -146,7 +152,7 @@ export { UserSpaceLayout } from './components/UserSpaceLayout';
 export type { UserSpaceLayoutProps } from './components/UserSpaceLayout';
 
 export { WebmailLayout } from './components/WebmailLayout';
-export type { WebmailLayoutProps } from './components/WebmailLayout';
+export type { WebmailLayoutProps, WebmailWorkspace } from './components/WebmailLayout';
 
 export { WebmailInbox } from './components/WebmailInbox';
 export type { WebmailInboxProps } from './components/WebmailInbox';
@@ -356,6 +362,7 @@ export {
   useThemeMode,
   lightTheme,
   darkTheme,
+  defaultLayout,
   getTheme,
   THEME_SCHEME_IDS,
   isThemeSchemeId,
@@ -364,7 +371,7 @@ export {
   buildSchemeCss,
   schemeCssFor,
 } from './theme';
-export type { Theme, ThemeSchemeId, ThemeMode, SchemedTheme } from './theme';
+export type { Theme, ThemeLayout, ThemeSchemeId, ThemeMode, SchemedTheme } from './theme';
 
 export { colors } from './tokens/colors';
 export { typography, fontFamily, fontSize, fontWeight, lineHeight } from './tokens/typography';

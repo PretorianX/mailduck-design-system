@@ -34,4 +34,20 @@ describe('ModuleBottomNav', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mail' }));
     expect(onSelect).toHaveBeenCalledWith('mail');
   });
+
+  it('renders extra actions with their label and toggle state', () => {
+    const onToggle = jest.fn();
+    renderNav({
+      ariaLabel: 'Sections',
+      actions: [
+        { id: 'theme', label: 'Dark theme', icon: <span>☾</span>, onSelect: onToggle, pressed: true },
+      ],
+    });
+
+    expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Dark theme' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggle);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
 });

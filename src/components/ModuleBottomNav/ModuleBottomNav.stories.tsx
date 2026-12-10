@@ -29,3 +29,30 @@ export const Default: Story = {
     );
   },
 };
+
+/** Modules followed by an extra toggle, as a host app would add a theme switch. */
+export const WithAction: Story = {
+  render: function Render() {
+    const [activeId, setActiveId] = useState('calendar');
+    const [dark, setDark] = useState(false);
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1 }} />
+        <ModuleBottomNav
+          items={items}
+          activeId={activeId}
+          onSelect={setActiveId}
+          actions={[
+            {
+              id: 'theme',
+              label: 'Theme',
+              icon: <MailIcon size={20} />,
+              pressed: dark,
+              onSelect: () => setDark((value) => !value),
+            },
+          ]}
+        />
+      </div>
+    );
+  },
+};

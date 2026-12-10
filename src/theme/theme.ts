@@ -6,8 +6,25 @@ import { transitions } from '../tokens/transitions';
 import { zIndex } from '../tokens/zIndex';
 import { breakpoints } from '../tokens/breakpoints';
 
+/** How wide layout pieces are drawn. A scheme may change these; components also accept a prop. */
+export interface ThemeLayout {
+  /** `compact`: icon-only rail. `labeled`: wider rail with a text label under each icon. */
+  navRail: 'compact' | 'labeled';
+  /** `flush`: module content fills the area. `card`: content sits in a rounded bordered panel. */
+  workspace: 'flush' | 'card';
+}
+
+export const defaultLayout: ThemeLayout = {
+  navRail: 'compact',
+  workspace: 'flush',
+};
+
+/** Glow under a hovered primary button. */
+const PRIMARY_GLOW = 'rgba(220, 122, 42, 0.25)';
+
 const baseTheme = {
   typography,
+  layout: defaultLayout,
   spacing,
   borderRadius,
   transitions,
@@ -23,6 +40,8 @@ export const lightTheme = {
     primary: colors.primary,
     primaryLight: colors.primaryLight,
     primaryDark: colors.primaryDark,
+    onPrimary: colors.white,
+    primaryGlow: PRIMARY_GLOW,
     secondary: colors.secondary,
     secondaryLight: colors.secondaryLight,
     secondaryDark: colors.secondaryDark,
@@ -64,6 +83,8 @@ export const darkTheme = {
     primary: colors.primary,
     primaryLight: colors.primaryLight,
     primaryDark: colors.primaryDark,
+    onPrimary: colors.white,
+    primaryGlow: PRIMARY_GLOW,
     secondary: colors.secondary,
     secondaryLight: colors.secondaryLight,
     secondaryDark: colors.secondaryDark,
@@ -105,6 +126,10 @@ interface ThemeColors {
   primary: string;
   primaryLight: string;
   primaryDark: string;
+  /** Text and icons drawn on top of `primary`. */
+  onPrimary: string;
+  /** Glow under a hovered primary button. */
+  primaryGlow: string;
   secondary: string;
   secondaryLight: string;
   secondaryDark: string;
@@ -129,7 +154,7 @@ interface ThemeColors {
   overlay: string;
   text: { primary: string; secondary: string; disabled: string };
   border: string;
-  gray: LightTheme['colors']['gray'];
+  gray: Record<keyof LightTheme['colors']['gray'], string>;
   brand: {
     duckOrange: string;
     duckOrangeLight: string;
@@ -144,7 +169,10 @@ export interface Theme {
   mode: string;
   /** Present when created via getTheme / MailDuckThemeProvider. */
   scheme?: string;
-  typography: LightTheme['typography'];
+  typography: Omit<LightTheme['typography'], 'fontFamily'> & {
+    fontFamily: Record<keyof LightTheme['typography']['fontFamily'], string>;
+  };
+  layout: ThemeLayout;
   spacing: LightTheme['spacing'];
   borderRadius: LightTheme['borderRadius'];
   transitions: LightTheme['transitions'];

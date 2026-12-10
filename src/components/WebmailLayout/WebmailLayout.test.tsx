@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
+import { getTheme } from '../../theme/getTheme';
 import { WebmailLayout } from './WebmailLayout';
 
 function renderWithTheme(ui: React.ReactElement) {
@@ -91,5 +92,52 @@ describe('WebmailLayout', () => {
       </WebmailLayout>,
     );
     expect(screen.getByRole('main')).toBeInTheDocument();
+  });
+
+  it('is flush by default', () => {
+    const { container } = renderWithTheme(
+      <WebmailLayout sidebar={<div>Side</div>}>
+        <div>List</div>
+      </WebmailLayout>,
+    );
+    expect(container.firstChild).toHaveAttribute('data-workspace', 'flush');
+    expect(screen.getByText('List').parentElement).not.toHaveStyleRule('border-radius', expect.anything(), {
+      media: '(min-width: 880px)',
+    });
+  });
+
+  it('draws the content as a bordered card when asked', () => {
+    const { container } = renderWithTheme(
+      <WebmailLayout sidebar={<div>Side</div>} workspace="card">
+        <div>List</div>
+      </WebmailLayout>,
+    );
+    expect(container.firstChild).toHaveAttribute('data-workspace', 'card');
+    const body = screen.getByText('List').parentElement;
+    expect(body).toHaveStyleRule('border-radius', lightTheme.borderRadius['2xl'], {
+      media: '(min-width: 880px)',
+    });
+    expect(body).toHaveStyleRule('background', lightTheme.colors.surface);
+  });
+
+  it('takes the workspace from the scheme and lets the prop override it', () => {
+    const { container, unmount } = render(
+      <ThemeProvider theme={getTheme('pure-email', 'light')}>
+        <WebmailLayout sidebar={<div>Side</div>}>
+          <div>List</div>
+        </WebmailLayout>
+      </ThemeProvider>,
+    );
+    expect(container.firstChild).toHaveAttribute('data-workspace', 'card');
+    unmount();
+
+    const second = render(
+      <ThemeProvider theme={getTheme('pure-email', 'light')}>
+        <WebmailLayout sidebar={<div>Side</div>} workspace="flush">
+          <div>List</div>
+        </WebmailLayout>
+      </ThemeProvider>,
+    );
+    expect(second.container.firstChild).toHaveAttribute('data-workspace', 'flush');
   });
 });

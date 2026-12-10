@@ -114,7 +114,7 @@ const swipeToneStyles: Record<MailSwipeActionTone, ReturnType<typeof css>> = {
   `,
   primary: css`
     background: ${({ theme }) => theme.colors.primary};
-    color: #fff;
+    color: ${({ theme }) => theme.colors.onPrimary};
   `,
   warning: css`
     background: ${({ theme }) => theme.colors.warning};

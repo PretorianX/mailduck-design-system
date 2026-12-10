@@ -94,7 +94,7 @@ const ConfirmButton = styled.button<{ $variant: 'default' | 'danger' }>`
         `
       : css`
           background: ${({ theme }) => theme.colors.primary};
-          color: ${({ theme }) => theme.colors.gray[50]};
+          color: ${({ theme }) => theme.colors.onPrimary};
 
           &:hover {
             background: ${({ theme }) => theme.colors.primaryDark};

@@ -42,7 +42,7 @@ const StyledToggle = styled.button<{
     $pressed
       ? css`
           background: ${theme.colors.primary};
-          color: #fff;
+          color: ${theme.colors.onPrimary};
           box-shadow: ${theme.shadows.sm};
         `
       : css`
