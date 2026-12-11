@@ -195,6 +195,7 @@ export { ComposeEmailModal } from './components/ComposeEmailModal';
 export type {
   ComposeEmailModalProps,
   ComposeAttachment,
+  ComposeContact,
 } from './components/ComposeEmailModal';
 
 export { WebmailSearchBar } from './components/WebmailSearchBar';

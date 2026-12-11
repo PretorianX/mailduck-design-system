@@ -1,4 +1,4 @@
-import { ChangeEvent, KeyboardEvent, MouseEvent, useEffect, useRef } from 'react';
+import { ChangeEvent, KeyboardEvent, MouseEvent, useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { adaptiveColor } from '../../theme/helpers';
 import { media } from '../../tokens/breakpoints';
@@ -9,6 +9,9 @@ import {
   PaperclipIcon,
   RefreshIcon,
 } from '../Icons';
+import { ComposeRecipientField } from './ComposeRecipientField';
+import type { ComposeContact } from './recipientSuggest';
+import { useComposeDrag } from './useComposeDrag';
 
 export interface ComposeAttachment {
   id: string;
@@ -19,10 +22,16 @@ export interface ComposeAttachment {
 
 export interface ComposeEmailModalProps {
   open: boolean;
-  /** Sender address shown in the read-only From field. */
+  /** Sender address shown in the From field. */
   fromEmail: string;
+  /** Display name shown above the From address. Blank hides it. */
+  fromName?: string;
+  /** When set, the From address can be edited. */
+  onChangeFrom?: (value: string) => void;
   /** Right-aligned account label, e.g. "Personal". */
   fromAccountLabel?: string;
+  /** Address book used by To, Cc, and Bcc. The first typed letter opens suggestions. */
+  contacts?: ComposeContact[];
   to?: string;
   cc?: string;
   bcc?: string;
@@ -33,6 +42,10 @@ export interface ComposeEmailModalProps {
   /** Display label of the current font selection. Click `onSelectFont` opens consumer's menu. */
   fontFamilyLabel?: string;
   fontSizeLabel?: string;
+  /** Label of the signature control in the format toolbar, next to font size. */
+  signatureLabel?: string;
+  /** Large screens set this so the title bar can drag the dialog. */
+  draggable?: boolean;
   attachments?: ComposeAttachment[];
   /** When true the form is non-interactive while a send is in flight. */
   busy?: boolean;
@@ -49,11 +62,14 @@ export interface ComposeEmailModalProps {
   onToggleBcc?: () => void;
   onSelectFont?: () => void;
   onSelectFontSize?: () => void;
+  onSelectSignature?: () => void;
   onUndo?: () => void;
   onMore?: () => void;
   onAttach?: () => void;
   onSend?: () => void;
   onOpenSendMenu?: () => void;
+  onSaveDraft?: () => void;
+  onSchedule?: () => void;
   onCancel: () => void;
 }
 
@@ -95,10 +111,12 @@ const Container = styled.div`
   }
 `;
 
-const Header = styled.div`
+const Header = styled.div<{ $draggable?: boolean; $dragging?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  cursor: ${({ $draggable, $dragging }) => ($dragging ? 'grabbing' : $draggable ? 'grab' : 'default')};
+  touch-action: ${({ $draggable }) => ($draggable ? 'none' : 'auto')};
   padding: ${({ theme }) => `${theme.spacing.md} ${theme.spacing.lg}`};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
@@ -161,6 +179,12 @@ const Label = styled.label`
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   color: ${({ theme }) => theme.colors.text.secondary};
+`;
+
+const FromName = styled.div`
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+  color: ${({ theme }) => theme.colors.text.primary};
 `;
 
 const AccountTag = styled.span`
@@ -233,12 +257,6 @@ const TextInput = styled.input`
     border-color: ${({ theme }) => theme.colors.primary};
     box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primaryLight};
   }
-`;
-
-const HelperText = styled.span`
-  font-size: ${({ theme }) => theme.typography.fontSize.xs};
-  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-  color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
 const ErrorText = styled.div`
@@ -445,11 +463,43 @@ const FooterIconButton = styled(SecondaryButton)`
   justify-content: center;
 `;
 
+const SendMenu = styled.div`
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: ${({ theme }) => theme.spacing.xs};
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  box-shadow: ${({ theme }) => theme.shadows.md};
+`;
+
+const SendMenuItem = styled.button`
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  color: ${({ theme }) => theme.colors.text.primary};
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.sm}`};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: ${({ theme }) =>
+      adaptiveColor(theme, theme.colors.gray[100], 'rgba(255,255,255,0.06)')};
+  }
+`;
+
 const SendGroup = styled.div`
   display: inline-flex;
   align-items: stretch;
   border-radius: ${({ theme }) => theme.borderRadius.md};
-  overflow: hidden;
+  position: relative;
+  overflow: visible;
   box-shadow: ${({ theme }) => theme.shadows.sm};
 `;
 
@@ -518,7 +568,10 @@ function noop() {
 export function ComposeEmailModal({
   open,
   fromEmail,
+  fromName,
+  onChangeFrom,
   fromAccountLabel,
+  contacts,
   to = '',
   cc = '',
   bcc = '',
@@ -528,6 +581,8 @@ export function ComposeEmailModal({
   showBcc = false,
   fontFamilyLabel = 'Font',
   fontSizeLabel = 'Size',
+  signatureLabel,
+  draggable = false,
   attachments,
   busy = false,
   error = null,
@@ -541,19 +596,25 @@ export function ComposeEmailModal({
   onToggleBcc,
   onSelectFont,
   onSelectFontSize,
+  onSelectSignature,
   onUndo,
   onMore,
   onAttach,
   onSend,
   onOpenSendMenu,
+  onSaveDraft,
+  onSchedule,
   onCancel,
 }: ComposeEmailModalProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const drag = useComposeDrag(draggable && open);
+  const [sendMenuOpen, setSendMenuOpen] = useState(false);
+  const ownsSendMenu = Boolean(onSaveDraft || onSchedule);
+  const showSendMenu = hasSendMenu || ownsSendMenu;
 
   useEffect(() => {
     if (!open) return;
     const handleKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy) onCancel();
+      if (event.key === 'Escape' && !busy && !event.defaultPrevented) onCancel();
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
@@ -583,12 +644,13 @@ export function ComposeEmailModal({
   return (
     <Overlay onMouseDown={handleOverlayMouseDown} role="presentation">
       <Container
-        ref={containerRef}
+        ref={drag.panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Compose email"
+        style={drag.panelStyle}
       >
-        <Header>
+        <Header $draggable={draggable} $dragging={drag.dragging} {...drag.headerProps}>
           <Title>New email</Title>
           <CloseButton type="button" aria-label="Close" onClick={() => onCancel()} disabled={busy}>
             <CloseIcon size={18} />
@@ -603,18 +665,27 @@ export function ComposeEmailModal({
               <Label htmlFor="compose-from">From</Label>
               {fromAccountLabel ? <AccountTag>{fromAccountLabel}</AccountTag> : null}
             </FieldHeader>
+            {fromName?.trim() ? <FromName>{fromName.trim()}</FromName> : null}
             <TextInput
               id="compose-from"
               type="email"
               value={fromEmail}
-              readOnly
-              aria-readonly
+              readOnly={!onChangeFrom}
+              aria-readonly={onChangeFrom ? undefined : true}
+              onChange={(event) => onChangeFrom?.(event.target.value)}
+              disabled={busy}
             />
           </Field>
 
-          <Field>
-            <FieldHeader>
-              <Label htmlFor="compose-to">To</Label>
+          <ComposeRecipientField
+            id="compose-to"
+            label="To"
+            value={to}
+            placeholder="recipient@example.com"
+            disabled={busy}
+            contacts={contacts}
+            onChange={onChangeTo}
+            headerExtra={
               <RecipientToggleGroup>
                 <RecipientPill
                   type="button"
@@ -635,44 +706,31 @@ export function ComposeEmailModal({
                   BCC
                 </RecipientPill>
               </RecipientToggleGroup>
-            </FieldHeader>
-            <TextInput
-              id="compose-to"
-              type="text"
-              value={to}
-              placeholder="recipient@example.com"
-              onChange={(event) => onChangeTo?.(event.target.value)}
-              disabled={busy}
-            />
-            <HelperText>Use comma or semicolon to add multiple recipients</HelperText>
-          </Field>
+            }
+          />
 
           {showCc ? (
-            <Field>
-              <Label htmlFor="compose-cc">CC</Label>
-              <TextInput
-                id="compose-cc"
-                type="text"
-                value={cc}
-                placeholder="cc@example.com"
-                onChange={(event) => onChangeCc?.(event.target.value)}
-                disabled={busy}
-              />
-            </Field>
+            <ComposeRecipientField
+              id="compose-cc"
+              label="CC"
+              value={cc}
+              placeholder="cc@example.com"
+              disabled={busy}
+              contacts={contacts}
+              onChange={onChangeCc}
+            />
           ) : null}
 
           {showBcc ? (
-            <Field>
-              <Label htmlFor="compose-bcc">BCC</Label>
-              <TextInput
-                id="compose-bcc"
-                type="text"
-                value={bcc}
-                placeholder="bcc@example.com"
-                onChange={(event) => onChangeBcc?.(event.target.value)}
-                disabled={busy}
-              />
-            </Field>
+            <ComposeRecipientField
+              id="compose-bcc"
+              label="BCC"
+              value={bcc}
+              placeholder="bcc@example.com"
+              disabled={busy}
+              contacts={contacts}
+              onChange={onChangeBcc}
+            />
           ) : null}
 
           <Field>
@@ -709,6 +767,17 @@ export function ComposeEmailModal({
                   {fontSizeLabel}
                   <ChevronDownIcon size={14} />
                 </ToolbarSelect>
+                {signatureLabel ? (
+                  <ToolbarSelect
+                    type="button"
+                    onClick={stop(onSelectSignature)}
+                    disabled={busy || !onSelectSignature}
+                    aria-label={`Signature. Current: ${signatureLabel}`}
+                  >
+                    {signatureLabel}
+                    <ChevronDownIcon size={14} />
+                  </ToolbarSelect>
+                ) : null}
                 <ToolbarSpacer />
                 <ToolbarIconButton
                   type="button"
@@ -782,21 +851,40 @@ export function ComposeEmailModal({
           <SendGroup>
             <SendButton
               type="button"
-              $hasMenu={hasSendMenu}
+              $hasMenu={showSendMenu}
               onClick={() => (busy ? noop() : onSend?.())}
               disabled={busy}
             >
               {busy ? 'Sending…' : 'Send'}
             </SendButton>
-            {hasSendMenu ? (
+            {showSendMenu ? (
               <SendMenuButton
                 type="button"
                 aria-label="Show more send options"
-                onClick={() => (busy ? noop() : onOpenSendMenu?.())}
-                disabled={busy || !onOpenSendMenu}
+                aria-expanded={ownsSendMenu ? sendMenuOpen : undefined}
+                onClick={() => {
+                  if (busy) return;
+                  if (ownsSendMenu) setSendMenuOpen((open) => !open);
+                  else onOpenSendMenu?.();
+                }}
+                disabled={busy || (!ownsSendMenu && !onOpenSendMenu)}
               >
                 <ChevronDownIcon size={16} />
               </SendMenuButton>
+            ) : null}
+            {ownsSendMenu && sendMenuOpen ? (
+              <SendMenu role="menu" aria-label="Send options">
+                {onSaveDraft ? (
+                  <SendMenuItem type="button" role="menuitem" onClick={() => onSaveDraft()} disabled={busy}>
+                    Save as draft
+                  </SendMenuItem>
+                ) : null}
+                {onSchedule ? (
+                  <SendMenuItem type="button" role="menuitem" onClick={() => onSchedule()} disabled={busy}>
+                    Schedule delivery
+                  </SendMenuItem>
+                ) : null}
+              </SendMenu>
             ) : null}
           </SendGroup>
         </Footer>
