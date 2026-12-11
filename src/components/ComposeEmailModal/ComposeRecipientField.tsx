@@ -135,7 +135,7 @@ export function ComposeRecipientField({
   const query = activeRecipientQuery(value);
   const matches = useMemo(() => suggestRecipients(contacts, value), [contacts, value]);
   const choices = useMemo(() => addressBookChoices(contacts, value), [contacts, value]);
-  const listOpen = !disabled && matches.length > 0 && closedQuery !== query;
+  const listOpen = !disabled && !pickerOpen && matches.length > 0 && closedQuery !== query;
   const selectedIndex = matches.length === 0 ? 0 : Math.min(activeIndex, matches.length - 1);
   const showBook = contacts.length > 0;
 
@@ -201,6 +201,7 @@ export function ComposeRecipientField({
         onChange={(event) => {
           setClosedQuery(null);
           setActiveIndex(0);
+          setPickerOpen(false);
           onChange?.(event.target.value);
         }}
         onKeyDown={onKeyDown}

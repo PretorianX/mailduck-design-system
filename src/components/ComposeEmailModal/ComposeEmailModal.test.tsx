@@ -166,6 +166,42 @@ describe('ComposeEmailModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show more send options' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Save as draft' }));
     expect(onSaveDraft).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('menuitem', { name: 'Save as draft' })).not.toBeInTheDocument();
+  });
+
+  it('closes the send menu on Escape and keeps the dialog open', () => {
+    const onCancel = jest.fn();
+    renderWithTheme(<ComposeEmailModal {...baseProps} onCancel={onCancel} onSaveDraft={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show more send options' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menu', { name: 'Send options' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Compose email' })).toBeInTheDocument();
+  });
+
+  it('closes the send menu on a click outside it', () => {
+    const onCancel = jest.fn();
+    renderWithTheme(<ComposeEmailModal {...baseProps} onCancel={onCancel} onSaveDraft={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show more send options' }));
+    fireEvent.pointerDown(screen.getByLabelText('Subject'));
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menu', { name: 'Send options' })).not.toBeInTheDocument();
+  });
+
+  it('hides the address book when the user types a suggestion', () => {
+    renderWithTheme(
+      <ComposeEmailModal
+        {...baseProps}
+        to="a"
+        contacts={[{ id: 'ada', displayName: 'Ada Lovelace', emails: ['ada@mail.test'] }]}
+        onChangeTo={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Address book for To' }));
+    expect(screen.getByRole('listbox', { name: 'Address book for To' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: 'ad' } });
+    expect(screen.queryByRole('listbox', { name: 'Address book for To' })).not.toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'To suggestions' })).toBeInTheDocument();
   });
 
   it('reflects message changes via callback', () => {

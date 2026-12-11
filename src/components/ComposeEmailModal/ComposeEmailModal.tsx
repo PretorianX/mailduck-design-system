@@ -1,4 +1,4 @@
-import { ChangeEvent, KeyboardEvent, MouseEvent, useEffect, useState } from 'react';
+import { ChangeEvent, KeyboardEvent, MouseEvent, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { adaptiveColor } from '../../theme/helpers';
 import { media } from '../../tokens/breakpoints';
@@ -607,6 +607,7 @@ export function ComposeEmailModal({
   onCancel,
 }: ComposeEmailModalProps) {
   const drag = useComposeDrag(draggable && open);
+  const sendMenuRef = useRef<HTMLDivElement>(null);
   const [sendMenuOpen, setSendMenuOpen] = useState(false);
   const ownsSendMenu = Boolean(onSaveDraft || onSchedule);
   const showSendMenu = hasSendMenu || ownsSendMenu;
@@ -614,11 +615,28 @@ export function ComposeEmailModal({
   useEffect(() => {
     if (!open) return;
     const handleKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy && !event.defaultPrevented) onCancel();
+      if (event.key !== 'Escape' || busy || event.defaultPrevented) return;
+      if (sendMenuOpen) {
+        event.preventDefault();
+        setSendMenuOpen(false);
+        return;
+      }
+      onCancel();
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [open, busy, onCancel]);
+  }, [open, busy, onCancel, sendMenuOpen]);
+
+  useEffect(() => {
+    if (!sendMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const root = sendMenuRef.current;
+      if (!root || root.contains(event.target as Node)) return;
+      setSendMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [sendMenuOpen]);
 
   if (!open) return null;
 
@@ -848,7 +866,7 @@ export function ComposeEmailModal({
             </FooterIconButton>
           ) : null}
           <FooterSpacer />
-          <SendGroup>
+          <SendGroup ref={sendMenuRef}>
             <SendButton
               type="button"
               $hasMenu={showSendMenu}
@@ -875,12 +893,28 @@ export function ComposeEmailModal({
             {ownsSendMenu && sendMenuOpen ? (
               <SendMenu role="menu" aria-label="Send options">
                 {onSaveDraft ? (
-                  <SendMenuItem type="button" role="menuitem" onClick={() => onSaveDraft()} disabled={busy}>
+                  <SendMenuItem
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSendMenuOpen(false);
+                      onSaveDraft();
+                    }}
+                    disabled={busy}
+                  >
                     Save as draft
                   </SendMenuItem>
                 ) : null}
                 {onSchedule ? (
-                  <SendMenuItem type="button" role="menuitem" onClick={() => onSchedule()} disabled={busy}>
+                  <SendMenuItem
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSendMenuOpen(false);
+                      onSchedule();
+                    }}
+                    disabled={busy}
+                  >
                     Schedule delivery
                   </SendMenuItem>
                 ) : null}

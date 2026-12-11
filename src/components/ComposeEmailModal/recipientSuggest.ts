@@ -10,37 +10,23 @@ export interface RecipientMatch {
   email: string;
 }
 
-function lastSeparatorIndex(value: string): number {
-  let splitAt = -1;
-  let inAngles = false;
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
-    if (char === '<') inAngles = true;
-    else if (char === '>') inAngles = false;
-    else if ((char === ',' || char === ';') && !inAngles) splitAt = index;
-  }
-  return splitAt;
-}
-
-export function activeRecipientQuery(value: string): string {
-  const splitAt = lastSeparatorIndex(value);
-  const active = splitAt === -1 ? value : value.slice(splitAt + 1);
-  return active.trim();
-}
-
-export function recipientTokens(value: string): string[] {
+function splitRecipients(value: string): string[] {
   const tokens: string[] = [];
   let current = '';
   let inAngles = false;
+  let inQuotes = false;
   for (let index = 0; index < value.length; index += 1) {
     const char = value[index];
-    if (char === '<') {
+    if (char === '"' && !inAngles) {
+      inQuotes = !inQuotes;
+      current += char;
+    } else if (char === '<' && !inQuotes) {
       inAngles = true;
       current += char;
-    } else if (char === '>') {
+    } else if (char === '>' && inAngles) {
       inAngles = false;
       current += char;
-    } else if ((char === ',' || char === ';') && !inAngles) {
+    } else if ((char === ',' || char === ';') && !inAngles && !inQuotes) {
       if (current.trim()) tokens.push(current.trim());
       current = '';
     } else {
@@ -48,10 +34,26 @@ export function recipientTokens(value: string): string[] {
     }
   }
   if (current.trim()) tokens.push(current.trim());
-  return tokens.map((token) => {
-    const angled = token.match(/<([^>]+)>/);
-    return (angled?.[1] ?? token).trim();
-  });
+  return tokens;
+}
+
+function emailOf(token: string): string {
+  const angled = token.match(/<([^>]+)>/);
+  return (angled?.[1] ?? token).trim();
+}
+
+function endsWithSeparator(value: string): boolean {
+  return /[,;]\s*$/.test(value);
+}
+
+export function activeRecipientQuery(value: string): string {
+  if (endsWithSeparator(value)) return '';
+  const tokens = splitRecipients(value);
+  return tokens.length === 0 ? '' : tokens[tokens.length - 1];
+}
+
+export function recipientTokens(value: string): string[] {
+  return splitRecipients(value).map(emailOf);
 }
 
 function matchesFor(contacts: ComposeContact[], value: string, requireQuery: boolean): RecipientMatch[] {
@@ -83,18 +85,23 @@ export function addressBookChoices(contacts: ComposeContact[], fieldValue: strin
 }
 
 export function replaceActiveRecipient(value: string, email: string): string {
-  const splitAt = lastSeparatorIndex(value);
-  const committed = splitAt === -1 ? '' : value.slice(0, splitAt);
-  const kept = recipientTokens(committed).filter((token) => token.includes('@'));
-  if (kept.some((token) => token.toLowerCase() === email.toLowerCase())) {
-    return kept.join(', ');
+  const tokens = splitRecipients(value);
+  const committed = endsWithSeparator(value) ? tokens : tokens.slice(0, -1);
+  if (committed.some((token) => emailOf(token).toLowerCase() === email.toLowerCase())) {
+    return committed.join(', ');
   }
-  return [...kept, email].join(', ');
+  return [...committed, email].join(', ');
 }
 
 export function appendRecipient(value: string, email: string): string {
-  const kept = recipientTokens(value).filter((token) => token.includes('@'));
-  if (kept.some((token) => token.toLowerCase() === email.toLowerCase())) {
+  const active = activeRecipientQuery(value).toLowerCase();
+  const tokens = splitRecipients(value);
+  const kept = tokens.filter((token, index) => {
+    const lower = token.toLowerCase();
+    const isTrailingPartial = index === tokens.length - 1 && lower === active && !lower.includes('@');
+    return !isTrailingPartial;
+  });
+  if (kept.some((token) => emailOf(token).toLowerCase() === email.toLowerCase())) {
     return kept.join(', ');
   }
   return [...kept, email].join(', ');
