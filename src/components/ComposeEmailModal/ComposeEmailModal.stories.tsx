@@ -13,12 +13,20 @@ const meta: Meta<typeof ComposeEmailModal> = {
 export default meta;
 type Story = StoryObj<typeof ComposeEmailModal>;
 
-const defaultArgs: Partial<React.ComponentProps<typeof ComposeEmailModal>> = {
+const contacts = [
+  { id: 'ada', displayName: 'Ada Lovelace', emails: ['ada@mail.test'] },
+  { id: 'bea', displayName: 'Bea Stone', emails: ['bea@mail.test'] },
+];
+
+const defaultArgs = {
   open: true,
   fromEmail: 'dre@gmailtest.com',
+  fromName: 'Ada Lovelace',
   fromAccountLabel: 'Personal',
+  contacts,
   fontFamilyLabel: 'Font',
   fontSizeLabel: 'Size',
+  signatureLabel: 'Work',
 };
 
 function useComposeState(initial: Partial<{
@@ -67,11 +75,15 @@ export const Default: Story = {
         onChangeMessage={set('message')}
         onToggleCc={() => set('showCc')(!state.showCc)}
         onToggleBcc={() => set('showBcc')(!state.showBcc)}
+        draggable
         onAttach={() => undefined}
         onSelectFont={() => undefined}
         onSelectFontSize={() => undefined}
+        onSelectSignature={() => undefined}
         onUndo={() => undefined}
         onMore={() => undefined}
+        onSaveDraft={() => undefined}
+        onSchedule={() => undefined}
         onSend={() => undefined}
         onCancel={() => undefined}
       />
@@ -104,7 +116,7 @@ export const WithCcAndBcc: Story = {
           { id: 'q4', name: 'Q4-deck.pdf', size: '1.4 MB' },
           { id: 'csv', name: 'metrics.csv', size: '12 KB' },
         ]}
-        hasSendMenu
+        draggable
         onChangeTo={set('to')}
         onChangeCc={set('cc')}
         onChangeBcc={set('bcc')}
@@ -115,10 +127,12 @@ export const WithCcAndBcc: Story = {
         onAttach={() => undefined}
         onSelectFont={() => undefined}
         onSelectFontSize={() => undefined}
+        onSelectSignature={() => undefined}
         onUndo={() => undefined}
         onMore={() => undefined}
+        onSaveDraft={() => undefined}
+        onSchedule={() => undefined}
         onSend={() => undefined}
-        onOpenSendMenu={() => undefined}
         onCancel={() => undefined}
       />
     );
@@ -173,8 +187,11 @@ export const MobileView: Story = {
         onAttach={() => undefined}
         onSelectFont={() => undefined}
         onSelectFontSize={() => undefined}
+        onSelectSignature={() => undefined}
         onUndo={() => undefined}
         onMore={() => undefined}
+        onSaveDraft={() => undefined}
+        onSchedule={() => undefined}
         onSend={() => undefined}
         onCancel={() => undefined}
       />

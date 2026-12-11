@@ -195,6 +195,7 @@ export { ComposeEmailModal } from './components/ComposeEmailModal';
 export type {
   ComposeEmailModalProps,
   ComposeAttachment,
+  ComposeContact,
 } from './components/ComposeEmailModal';
 
 export { WebmailSearchBar } from './components/WebmailSearchBar';
@@ -202,6 +203,20 @@ export type { WebmailSearchBarProps } from './components/WebmailSearchBar';
 
 export { WebmailProfileMenu } from './components/WebmailProfileMenu';
 export type { WebmailProfileMenuProps, WebmailProfile } from './components/WebmailProfileMenu';
+
+export {
+  WebmailAccountChip,
+  WebmailHeaderEnd,
+  WebmailModuleHeader,
+} from './components/WebmailModuleHeader';
+export type {
+  WebmailAccountChipProps,
+  WebmailHeaderEndProps,
+  WebmailModuleHeaderProps,
+} from './components/WebmailModuleHeader';
+
+export { WebmailSidebarStack } from './components/WebmailSidebarStack';
+export type { WebmailSidebarStackProps } from './components/WebmailSidebarStack';
 
 export {
   WebmailSettingsShell,

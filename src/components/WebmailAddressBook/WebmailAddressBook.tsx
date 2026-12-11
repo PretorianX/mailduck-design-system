@@ -18,6 +18,8 @@ import type { NavRailItem } from '../NavRail';
 import { WebmailLayout } from '../WebmailLayout';
 import { WebmailProfileMenu } from '../WebmailProfileMenu';
 import { WebmailSearchBar } from '../WebmailSearchBar';
+import { WebmailHeaderEnd, WebmailModuleHeader } from '../WebmailModuleHeader';
+import { WebmailSidebarStack } from '../WebmailSidebarStack';
 import {
   DEFAULT_BOOK_ID,
   FIXTURE_BOOKS,
@@ -46,6 +48,12 @@ export interface WebmailAddressBookProps {
   brandTitle?: string;
   /** Optional trailing header slot (e.g. host ProfileMenu). Defaults to fixture profile menu. */
   headerTrailing?: ReactNode;
+  /** Signed-in address shown before the profile control. Omit to hide the chip. */
+  accountEmail?: string;
+  /** Called when the account chip is activated. */
+  onAccountEmail?: () => void;
+  /** Host block pinned under the sidebar, such as an ad slot. */
+  sidebarExtra?: ReactNode;
   /** When false, omit the built-in NavRail (app shell provides module navigation). Default true. */
   showNavRail?: boolean;
   /** Active module id when `showNavRail` is true. Defaults to `contacts`. */
@@ -120,26 +128,6 @@ const MobileTopRow = styled.div`
 const MobileSearch = styled.div`
   flex: 1 1 auto;
   min-width: 0;
-`;
-
-const HeaderRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.md};
-  width: 100%;
-  min-width: 0;
-`;
-
-const LogoRow = styled.div`
-  flex-shrink: 0;
-  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-`;
-
-const HeaderSearchRegion = styled.div`
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
 `;
 
 const Split = styled.div`
@@ -219,6 +207,9 @@ export function WebmailAddressBook({
   onSelectContact,
   brandTitle = 'Duckmail',
   headerTrailing,
+  accountEmail,
+  onAccountEmail,
+  sidebarExtra,
   showNavRail = true,
   activeModuleId = 'contacts',
   onModuleSelect,
@@ -354,19 +345,21 @@ export function WebmailAddressBook({
       <Main>
         <WebmailLayout
           header={
-            <HeaderRow>
-              <LogoRow>{brandTitle}</LogoRow>
-              <HeaderSearchRegion>
+            <WebmailModuleHeader
+              brand={<span>{brandTitle}</span>}
+              search={
                 <WebmailSearchBar
                   value={search}
                   onChange={setSearch}
                   inputProps={{ placeholder: 'Search contacts', 'aria-label': 'Search contacts' }}
                 />
-              </HeaderSearchRegion>
-              {resolvedTrailing}
-            </HeaderRow>
+              }
+              accountEmail={accountEmail}
+              onAccountEmail={onAccountEmail}
+              trailing={resolvedTrailing}
+            />
           }
-          sidebar={sidebar}
+          sidebar={<WebmailSidebarStack extra={sidebarExtra}>{sidebar}</WebmailSidebarStack>}
           mobileTopbar={
             isMobile ? (
               <MobileTopRow>
@@ -387,7 +380,11 @@ export function WebmailAddressBook({
                     inputProps={{ placeholder: 'Search', 'aria-label': 'Search contacts' }}
                   />
                 </MobileSearch>
-                {resolvedTrailing}
+                <WebmailHeaderEnd
+                  accountEmail={accountEmail}
+                  onAccountEmail={onAccountEmail}
+                  trailing={resolvedTrailing}
+                />
               </MobileTopRow>
             ) : undefined
           }

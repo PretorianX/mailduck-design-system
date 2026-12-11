@@ -18,6 +18,8 @@ import type { NavRailItem } from '../NavRail';
 import { WebmailLayout } from '../WebmailLayout';
 import { WebmailProfileMenu } from '../WebmailProfileMenu';
 import { WebmailSearchBar } from '../WebmailSearchBar';
+import { WebmailHeaderEnd, WebmailModuleHeader } from '../WebmailModuleHeader';
+import { WebmailSidebarStack } from '../WebmailSidebarStack';
 import type { CalendarEventRef } from './calendarTypes';
 import {
   addDays,
@@ -53,6 +55,12 @@ export interface WebmailCalendarProps {
   brandTitle?: string;
   /** Optional trailing header slot (e.g. host ProfileMenu). Defaults to fixture profile menu. */
   headerTrailing?: ReactNode;
+  /** Signed-in address shown before the profile control. Omit to hide the chip. */
+  accountEmail?: string;
+  /** Called when the account chip is activated. */
+  onAccountEmail?: () => void;
+  /** Host block pinned under the sidebar, such as an ad slot. */
+  sidebarExtra?: ReactNode;
   /** When false, omit built-in module chrome (app shell provides it). Default true. */
   showNavRail?: boolean;
   /** Active module id. Defaults to `calendar`. */
@@ -127,29 +135,6 @@ const Main = styled.div`
   flex-direction: column;
 `;
 
-const HeaderRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.md};
-  width: 100%;
-  min-width: 0;
-`;
-
-const LogoRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.sm};
-  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-  flex-shrink: 0;
-`;
-
-const HeaderSearchRegion = styled.div`
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-`;
-
 const MobileTopRow = styled.div`
   display: flex;
   align-items: center;
@@ -183,6 +168,9 @@ export function WebmailCalendar({
   initialAnchorDate,
   brandTitle = 'Duckmail',
   headerTrailing,
+  accountEmail,
+  onAccountEmail,
+  sidebarExtra,
   showNavRail = true,
   activeModuleId = 'calendar',
   onModuleSelect,
@@ -374,21 +362,21 @@ export function WebmailCalendar({
       <Main>
         <WebmailLayout
           header={
-            <HeaderRow>
-              <LogoRow>
-                <span>{brandTitle}</span>
-              </LogoRow>
-              <HeaderSearchRegion>
+            <WebmailModuleHeader
+              brand={<span>{brandTitle}</span>}
+              search={
                 <WebmailSearchBar
                   value={search}
                   onChange={setSearch}
                   inputProps={{ placeholder: 'Search events', 'aria-label': 'Search calendar' }}
                 />
-              </HeaderSearchRegion>
-              {resolvedTrailing}
-            </HeaderRow>
+              }
+              accountEmail={accountEmail}
+              onAccountEmail={onAccountEmail}
+              trailing={resolvedTrailing}
+            />
           }
-          sidebar={sidebar}
+          sidebar={<WebmailSidebarStack extra={sidebarExtra}>{sidebar}</WebmailSidebarStack>}
           mobileTopbar={
             isMobile ? (
               <MobileTopRow>
@@ -409,7 +397,11 @@ export function WebmailCalendar({
                     inputProps={{ placeholder: 'Search', 'aria-label': 'Search calendar' }}
                   />
                 </MobileSearch>
-                {resolvedTrailing}
+                <WebmailHeaderEnd
+                  accountEmail={accountEmail}
+                  onAccountEmail={onAccountEmail}
+                  trailing={resolvedTrailing}
+                />
               </MobileTopRow>
             ) : undefined
           }

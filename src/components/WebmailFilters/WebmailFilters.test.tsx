@@ -8,6 +8,17 @@ function renderWithTheme(ui: React.ReactElement) {
 }
 
 describe('WebmailFilters', () => {
+  it('shows the signed-in address and a sidebar extra when the host passes them', () => {
+    renderWithTheme(
+      <WebmailFilters
+        accountEmail="prettox@aelo.email"
+        sidebarExtra={<aside>Plus ad</aside>}
+      />,
+    );
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('prettox@aelo.email');
+    expect(screen.getByTestId('webmail-sidebar-extra')).toHaveTextContent('Plus ad');
+  });
+
   it('renders filter rules list, pipeline bar, and filters by search query', () => {
     renderWithTheme(<WebmailFilters />);
 

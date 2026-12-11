@@ -12,6 +12,18 @@ function renderInbox(props: React.ComponentProps<typeof WebmailInbox> = {}) {
 }
 
 describe('WebmailInbox', () => {
+  it('shows the account chip and a sidebar extra', () => {
+    renderInbox({
+      accountEmail: 'prettox@aelo.email',
+      sidebarExtra: <aside>Plus ad</aside>,
+    });
+    const chips = screen.getAllByTestId('webmail-account-email');
+    expect(chips).toHaveLength(2);
+    expect(chips[0]).toHaveTextContent('prettox@aelo.email');
+    expect(chips[1]).toHaveTextContent('prettox@aelo.email');
+    expect(screen.getByTestId('webmail-sidebar-extra')).toHaveTextContent('Plus ad');
+  });
+
   it('renders the thin module NavRail with Mail active and Filters reachable', () => {
     const onModuleSelect = jest.fn();
     renderInbox({ onModuleSelect });
