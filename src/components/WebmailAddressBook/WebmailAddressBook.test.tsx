@@ -16,6 +16,15 @@ const list = () => screen.getByRole('listbox', { name: 'Contacts' });
 const details = () => screen.getByRole('region', { name: 'Contact details' });
 
 describe('WebmailAddressBook', () => {
+  it('shows the signed-in address and a sidebar extra when the host passes them', () => {
+    renderBook({
+      accountEmail: 'prettox@aelo.email',
+      sidebarExtra: <aside>Plus ad</aside>,
+    });
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('prettox@aelo.email');
+    expect(screen.getByTestId('webmail-sidebar-extra')).toHaveTextContent('Plus ad');
+  });
+
   it('renders fixture contacts of the default book', () => {
     renderBook();
     expect(within(list()).getByText('Maya Chen')).toBeInTheDocument();

@@ -204,6 +204,20 @@ export { WebmailProfileMenu } from './components/WebmailProfileMenu';
 export type { WebmailProfileMenuProps, WebmailProfile } from './components/WebmailProfileMenu';
 
 export {
+  WebmailAccountChip,
+  WebmailHeaderEnd,
+  WebmailModuleHeader,
+} from './components/WebmailModuleHeader';
+export type {
+  WebmailAccountChipProps,
+  WebmailHeaderEndProps,
+  WebmailModuleHeaderProps,
+} from './components/WebmailModuleHeader';
+
+export { WebmailSidebarStack } from './components/WebmailSidebarStack';
+export type { WebmailSidebarStackProps } from './components/WebmailSidebarStack';
+
+export {
   WebmailSettingsShell,
   WebmailSettingsField,
   WebmailSettingsLabel,
