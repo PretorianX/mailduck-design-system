@@ -32,6 +32,8 @@ import { SieveScriptViewer } from '../SieveScriptViewer';
 import { SieveVacationForm } from '../SieveVacationForm';
 import { WebmailLayout } from '../WebmailLayout';
 import { WebmailProfileMenu } from '../WebmailProfileMenu';
+import { WebmailHeaderEnd, WebmailModuleHeader } from '../WebmailModuleHeader';
+import { WebmailSidebarStack } from '../WebmailSidebarStack';
 import { WebmailSearchBar } from '../WebmailSearchBar';
 import type {
   SieveFilterRule,
@@ -94,6 +96,12 @@ export interface WebmailFiltersProps {
   brandTitle?: string;
   /** Optional custom right-hand header control (e.g. host app ProfileMenu). */
   headerTrailing?: ReactNode;
+  /** Signed-in address shown before the profile control. Omit to hide the chip. */
+  accountEmail?: string;
+  /** Called when the account chip is activated. */
+  onAccountEmail?: () => void;
+  /** Host block pinned under the sidebar, such as an ad slot. */
+  sidebarExtra?: ReactNode;
   /** Fired whenever the ordered filter rules array changes (create/edit/toggle/reorder/delete). */
   onFiltersChange?: (nextFilters: SieveFilterRule[]) => void;
   /** Fired when out-of-office vacation settings are saved. */
@@ -152,26 +160,6 @@ const Main = styled.div`
   overflow: hidden;
   display: flex;
   flex-direction: column;
-`;
-
-const HeaderRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.md};
-  width: 100%;
-  min-width: 0;
-`;
-
-const LogoRow = styled.div`
-  flex-shrink: 0;
-  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-`;
-
-const HeaderSearchRegion = styled.div`
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
 `;
 
 const MobileTopRow = styled.div`
@@ -456,6 +444,9 @@ export function WebmailFilters({
   onModuleSelect,
   brandTitle = 'Duckmail',
   headerTrailing,
+  accountEmail,
+  onAccountEmail,
+  sidebarExtra,
   onFiltersChange,
   onVacationSave,
   onForwardingSave,
@@ -749,9 +740,9 @@ export function WebmailFilters({
       <Main>
         <WebmailLayout
           header={
-            <HeaderRow>
-              <LogoRow>{brandTitle}</LogoRow>
-              <HeaderSearchRegion>
+            <WebmailModuleHeader
+              brand={<span>{brandTitle}</span>}
+              search={
                 <WebmailSearchBar
                   value={search}
                   onChange={(val) => {
@@ -763,17 +754,21 @@ export function WebmailFilters({
                     'aria-label': 'Search filter rules',
                   }}
                 />
-              </HeaderSearchRegion>
-              {headerTrailing ?? (
-                <WebmailProfileMenu
-                  activeProfileName="Personal"
-                  activeProfileId="personal"
-                  profiles={PROFILES}
-                />
-              )}
-            </HeaderRow>
+              }
+              accountEmail={accountEmail}
+              onAccountEmail={onAccountEmail}
+              trailing={
+                headerTrailing ?? (
+                  <WebmailProfileMenu
+                    activeProfileName="Personal"
+                    activeProfileId="personal"
+                    profiles={PROFILES}
+                  />
+                )
+              }
+            />
           }
-          sidebar={sidebar}
+          sidebar={<WebmailSidebarStack extra={sidebarExtra}>{sidebar}</WebmailSidebarStack>}
           mobileTopbar={
             isMobile ? (
               <MobileTopRow>
@@ -805,13 +800,19 @@ export function WebmailFilters({
                     }}
                   />
                 </MobileSearch>
-                {headerTrailing ?? (
-                  <WebmailProfileMenu
-                    activeProfileName="Personal"
-                    activeProfileId="personal"
-                    profiles={PROFILES}
-                  />
-                )}
+                <WebmailHeaderEnd
+                  accountEmail={accountEmail}
+                  onAccountEmail={onAccountEmail}
+                  trailing={
+                    headerTrailing ?? (
+                      <WebmailProfileMenu
+                        activeProfileName="Personal"
+                        activeProfileId="personal"
+                        profiles={PROFILES}
+                      />
+                    )
+                  }
+                />
               </MobileTopRow>
             ) : undefined
           }

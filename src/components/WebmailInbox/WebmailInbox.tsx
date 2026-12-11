@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { breakpoints, media } from '../../tokens/breakpoints';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -15,6 +15,8 @@ import { MailMessageList } from '../MailMessageList';
 import type { MailMessageListItem } from '../MailMessageList';
 import { WebmailSearchBar } from '../WebmailSearchBar';
 import { WebmailProfileMenu } from '../WebmailProfileMenu';
+import { WebmailHeaderEnd, WebmailModuleHeader } from '../WebmailModuleHeader';
+import { WebmailSidebarStack } from '../WebmailSidebarStack';
 import { MessageActionsSheet } from '../MessageActionsSheet';
 import { ComposeEmailModal } from '../ComposeEmailModal';
 import { Button } from '../Button';
@@ -55,6 +57,12 @@ export interface WebmailInboxProps {
   onModuleSelect?: (id: string) => void;
   /** Optional callback fired when the user creates a Sieve rule via "Filter messages like this…". */
   onCreateFilterRule?: (rule: SieveFilterRule) => void;
+  /** Signed-in address in the header. Defaults to the demo address. */
+  accountEmail?: string;
+  /** Called when the account chip is activated. */
+  onAccountEmail?: () => void;
+  /** Host block pinned under the folder sidebar, such as an ad slot. */
+  sidebarExtra?: ReactNode;
 }
 
 const NAV_ITEMS: NavRailItem[] = [
@@ -328,53 +336,6 @@ const NoticeRow = styled.div`
   flex-wrap: wrap;
 `;
 
-const LogoRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.sm};
-  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-  letter-spacing: 0.2px;
-  flex-shrink: 0;
-`;
-
-const HeaderRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.md};
-  width: 100%;
-  min-width: 0;
-`;
-
-const HeaderSearchRegion = styled.div`
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-`;
-
-const HeaderRight = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.sm};
-  flex-shrink: 0;
-  margin-left: auto;
-  font-size: ${({ theme }) => theme.typography.fontSize.sm};
-  color: ${({ theme }) => theme.colors.text.secondary};
-`;
-
-const EmailChip = styled.span`
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.surface};
-  border-radius: ${({ theme }) => theme.borderRadius.full};
-  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
-  font-size: ${({ theme }) => theme.typography.fontSize.xs};
-  color: ${({ theme }) => theme.colors.text.secondary};
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
 const FolderNav = styled.nav`
   display: flex;
   flex-direction: column;
@@ -491,6 +452,9 @@ export function WebmailInbox({
   activeModuleId = 'mail',
   onModuleSelect,
   onCreateFilterRule,
+  accountEmail = 'you@mailduck.io',
+  onAccountEmail,
+  sidebarExtra,
 }: WebmailInboxProps) {
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
   const [folderId, setFolderId] = useState(initialFolderId);
@@ -617,18 +581,20 @@ export function WebmailInbox({
       <Main>
         <WebmailLayout
           header={
-            <HeaderRow>
-              <LogoRow>
-                {!showNavRail ? (
-                  <BrandIcon
-                    src="/favicon-32x32.png"
-                    alt=""
-                    style={{ width: 24, height: 24 }}
-                  />
-                ) : null}
-                <span>Duckmail</span>
-              </LogoRow>
-              <HeaderSearchRegion>
+            <WebmailModuleHeader
+              brand={
+                <>
+                  {!showNavRail ? (
+                    <BrandIcon
+                      src="/favicon-32x32.png"
+                      alt=""
+                      style={{ width: 24, height: 24 }}
+                    />
+                  ) : null}
+                  <span>Duckmail</span>
+                </>
+              }
+              search={
                 <WebmailSearchBar
                   value={search}
                   onChange={setSearch}
@@ -638,18 +604,20 @@ export function WebmailInbox({
                   onShowStarredOnlyChange={setStarredOnly}
                   inputProps={{ placeholder: 'Search mail' }}
                 />
-              </HeaderSearchRegion>
-              <HeaderRight>
-                <EmailChip>you@mailduck.io</EmailChip>
+              }
+              accountEmail={accountEmail}
+              onAccountEmail={onAccountEmail}
+              trailing={
                 <WebmailProfileMenu
                   activeProfileName="Personal"
                   activeProfileId="personal"
                   profiles={PROFILES}
                 />
-              </HeaderRight>
-            </HeaderRow>
+              }
+            />
           }
           sidebar={
+            <WebmailSidebarStack extra={sidebarExtra}>
             <FolderNav aria-label="Folders">
               <FolderScroll>
                 <MailFolderTree
@@ -666,6 +634,7 @@ export function WebmailInbox({
                 </ComposeButton>
               </SidebarFooter>
             </FolderNav>
+            </WebmailSidebarStack>
           }
         mobileTopbar={
           <>
@@ -697,10 +666,16 @@ export function WebmailInbox({
               ) : null}
               <ChevronDownIcon size={16} />
             </MobileBar>
-            <WebmailProfileMenu
-              activeProfileName="Personal"
-              activeProfileId="personal"
-              profiles={PROFILES}
+            <WebmailHeaderEnd
+              accountEmail={accountEmail}
+              onAccountEmail={onAccountEmail}
+              trailing={
+                <WebmailProfileMenu
+                  activeProfileName="Personal"
+                  activeProfileId="personal"
+                  profiles={PROFILES}
+                />
+              }
             />
             <MobileMenu
               open={mobileFoldersOpen}

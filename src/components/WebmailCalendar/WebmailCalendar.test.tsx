@@ -19,6 +19,20 @@ describe('WebmailCalendar', () => {
     expect(screen.getByText('Weekly planning')).toBeInTheDocument();
   });
 
+  it('shows the signed-in address and a sidebar extra when the host passes them', () => {
+    renderCalendar({
+      accountEmail: 'prettox@aelo.email',
+      sidebarExtra: <aside>Plus ad</aside>,
+    });
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('prettox@aelo.email');
+    expect(screen.getByTestId('webmail-sidebar-extra')).toHaveTextContent('Plus ad');
+  });
+
+  it('does not invent an account email when the host omits it', () => {
+    renderCalendar();
+    expect(screen.queryByTestId('webmail-account-email')).not.toBeInTheDocument();
+  });
+
   it('shows the empty state when empty is set', () => {
     renderCalendar({ empty: true });
     expect(screen.getByText('No events this week')).toBeInTheDocument();
