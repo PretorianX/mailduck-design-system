@@ -43,7 +43,17 @@ function emailOf(token: string): string {
 }
 
 function endsWithSeparator(value: string): boolean {
-  return /[,;]\s*$/.test(value);
+  const trimmed = value.trimEnd();
+  if (!/[,;]$/.test(trimmed)) return false;
+  let inAngles = false;
+  let inQuotes = false;
+  for (let index = 0; index < trimmed.length; index += 1) {
+    const char = trimmed[index];
+    if (char === '"' && !inAngles) inQuotes = !inQuotes;
+    else if (char === '<' && !inQuotes) inAngles = true;
+    else if (char === '>' && inAngles) inAngles = false;
+  }
+  return !inQuotes && !inAngles;
 }
 
 export function activeRecipientQuery(value: string): string {

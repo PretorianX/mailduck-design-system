@@ -32,6 +32,7 @@ describe('recipient suggest', () => {
     expect(replaceActiveRecipient('"Lovelace, Ada" <ada@mail.test>, b', 'bea@mail.test')).toBe(
       '"Lovelace, Ada" <ada@mail.test>, bea@mail.test',
     );
+    expect(replaceActiveRecipient('"Lovelace,', 'ada@mail.test')).toBe('ada@mail.test');
   });
 
   it('appends an address and keeps the names already in the field', () => {
