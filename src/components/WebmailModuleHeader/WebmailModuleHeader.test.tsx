@@ -69,4 +69,23 @@ describe('WebmailModuleHeader', () => {
     expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('prettox@aelo.email');
     jest.useRealTimers();
   });
+
+  it('shows the new address when the email changes during Copied', () => {
+    jest.useFakeTimers();
+    const onAccountEmail = jest.fn();
+    const view = renderHeader(
+      <WebmailHeaderEnd accountEmail="prettox@aelo.email" onAccountEmail={onAccountEmail} />,
+    );
+    fireEvent.click(screen.getByTestId('webmail-account-email'));
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('Copied');
+
+    view.rerender(
+      <ThemeProvider theme={lightTheme}>
+        <WebmailHeaderEnd accountEmail="ada@aelo.email" onAccountEmail={onAccountEmail} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('ada@aelo.email');
+    jest.useRealTimers();
+  });
 });

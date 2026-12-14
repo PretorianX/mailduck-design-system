@@ -84,10 +84,14 @@ export function WebmailAccountChip({ email, onClick }: WebmailAccountChipProps) 
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    setCopied(false);
     return () => {
-      if (copiedTimer.current !== null) clearTimeout(copiedTimer.current);
+      if (copiedTimer.current !== null) {
+        clearTimeout(copiedTimer.current);
+        copiedTimer.current = null;
+      }
     };
-  }, []);
+  }, [email]);
 
   if (onClick) {
     return (
