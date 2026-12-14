@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
 import { WebmailHeaderEnd, WebmailModuleHeader } from './WebmailModuleHeader';
@@ -40,5 +40,52 @@ describe('WebmailModuleHeader', () => {
     );
     fireEvent.click(screen.getByTestId('webmail-account-email'));
     expect(onAccountEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows Copied for two seconds after the chip is clicked', () => {
+    jest.useFakeTimers();
+    const onAccountEmail = jest.fn();
+    renderHeader(
+      <WebmailHeaderEnd accountEmail="prettox@aelo.email" onAccountEmail={onAccountEmail} />,
+    );
+
+    fireEvent.click(screen.getByTestId('webmail-account-email'));
+
+    expect(onAccountEmail).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('Copied');
+    expect(screen.getByTestId('webmail-account-email')).toHaveAttribute(
+      'title',
+      'prettox@aelo.email',
+    );
+
+    act(() => {
+      jest.advanceTimersByTime(1999);
+    });
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('Copied');
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('prettox@aelo.email');
+    jest.useRealTimers();
+  });
+
+  it('shows the new address when the email changes during Copied', () => {
+    jest.useFakeTimers();
+    const onAccountEmail = jest.fn();
+    const view = renderHeader(
+      <WebmailHeaderEnd accountEmail="prettox@aelo.email" onAccountEmail={onAccountEmail} />,
+    );
+    fireEvent.click(screen.getByTestId('webmail-account-email'));
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('Copied');
+
+    view.rerender(
+      <ThemeProvider theme={lightTheme}>
+        <WebmailHeaderEnd accountEmail="ada@aelo.email" onAccountEmail={onAccountEmail} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('webmail-account-email')).toHaveTextContent('ada@aelo.email');
+    jest.useRealTimers();
   });
 });
