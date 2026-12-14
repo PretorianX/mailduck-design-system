@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
 
 export interface WebmailAccountChipProps {
@@ -80,10 +80,29 @@ const End = styled.div`
 `;
 
 export function WebmailAccountChip({ email, onClick }: WebmailAccountChipProps) {
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimer.current !== null) clearTimeout(copiedTimer.current);
+    };
+  }, []);
+
   if (onClick) {
     return (
-      <ChipButton type="button" data-testid="webmail-account-email" title={email} onClick={onClick}>
-        {email}
+      <ChipButton
+        type="button"
+        data-testid="webmail-account-email"
+        title={email}
+        onClick={() => {
+          onClick();
+          setCopied(true);
+          if (copiedTimer.current !== null) clearTimeout(copiedTimer.current);
+          copiedTimer.current = setTimeout(() => setCopied(false), 2000);
+        }}
+      >
+        {copied ? 'Copied' : email}
       </ChipButton>
     );
   }
