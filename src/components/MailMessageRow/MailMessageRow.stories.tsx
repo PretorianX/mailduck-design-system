@@ -124,9 +124,7 @@ export const Interactive: Story = {
 };
 
 export const MobileSwipeActions: Story = {
-  parameters: {
-    viewport: { defaultViewport: 'mobile1' },
-  },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   args: {
     sender: 'Bob Smith',
     subject: 'Meeting tomorrow at 10am',

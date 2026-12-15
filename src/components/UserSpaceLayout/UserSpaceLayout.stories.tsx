@@ -17,7 +17,7 @@ const MenuIcon = () => (
 );
 
 const DuckLogo = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="" />
+  <BrandIcon src="./favicon-32x32.png" alt="" />
 );
 
 const meta: Meta<typeof UserSpaceLayout> = {

@@ -162,9 +162,7 @@ export const Sending: Story = {
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: { defaultViewport: 'mobile1' },
-  },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   render: function ComposeMobileStory() {
     const { state, set } = useComposeState({ to: 'alice@mailduck.io' });
     return (

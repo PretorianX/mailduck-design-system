@@ -129,10 +129,6 @@ const BadgeSlot = styled.span`
   flex-shrink: 0;
 `;
 
-const ActionSlot = styled.span`
-  flex-shrink: 0;
-`;
-
 const Chevron = styled.span<{ $expanded: boolean }>`
   display: inline-flex;
   align-items: center;

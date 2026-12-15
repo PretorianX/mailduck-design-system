@@ -11,8 +11,8 @@ export default meta;
 type Story = StoryObj<typeof FolderOperationModal>;
 
 export const CreateMobile: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
-    viewport: { defaultViewport: 'mobile1' },
     chromatic: { viewports: [375] },
   },
   args: {

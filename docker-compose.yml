@@ -2,13 +2,25 @@ services:
   storybook:
     image: node:22-alpine
     working_dir: /app
-    command: sh -c "mkdir -p .tmp && npm install && TMPDIR=/app/.tmp npx storybook add @storybook/addon-mcp --yes && npm run storybook -- --host 0.0.0.0"
+    command:
+      - sh
+      - -ec
+      - |
+        npm ci --no-audit --no-fund
+        exec npm run storybook -- --host 0.0.0.0 --ci --exact-port
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:6006/index.json').then(r => r.json()).then(({entries}) => { if (!entries['mobile-ios--sign-in'] || !entries['mobile-android--sign-in'] || !entries['brand-app-icons--overview']) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      start_period: 180s
+      retries: 5
     ports:
-      - "6006:6006"
+      - "127.0.0.1:6006:6006"
     volumes:
       - .:/app
       - storybook_node_modules:/app/node_modules
     environment:
+      STORYBOOK_DISABLE_TELEMETRY: "1"
       CHOKIDAR_USEPOLLING: "true"
 
 volumes:

@@ -61,18 +61,9 @@ export const Empty: Story = {
 
 export const Mobile: Story = {
   name: 'Mobile',
+  globals: { viewport: { value: 'mobile390', isRotated: false } },
   parameters: {
     layout: 'fullscreen',
-    viewport: {
-      defaultViewport: 'mobile390',
-      viewports: {
-        mobile390: {
-          name: 'Mobile 390×844',
-          styles: { width: '390px', height: '844px' },
-          type: 'mobile',
-        },
-      },
-    },
     chromatic: { viewports: [390] },
   },
   render: () => <WebmailCalendar initialView="agenda" />,

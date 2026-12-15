@@ -109,16 +109,6 @@ const FolderMeta = styled.span`
   gap: ${({ theme }) => theme.spacing.xs};
 `;
 
-const Branch = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  color: ${({ theme }) => theme.colors.text.secondary};
-  font-size: 12px;
-  flex-shrink: 0;
-`;
-
 const ExpandButton = styled.button`
   border: none;
   background: transparent;

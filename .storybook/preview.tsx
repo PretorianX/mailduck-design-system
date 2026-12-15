@@ -2,13 +2,17 @@ import React, { useEffect } from 'react';
 import type { Preview } from '@storybook/react';
 import { ThemeProvider, createGlobalStyle } from 'styled-components';
 import { getTheme } from '../src/theme/getTheme';
-import { THEME_SCHEME_IDS, buildSchemeCss, type ThemeSchemeId } from '../src/theme/schemes';
+import {
+  THEME_SCHEME_IDS,
+  buildSchemeCss,
+  type ThemeSchemeId,
+} from '../src/theme/schemes';
 import '@fontsource-variable/google-sans';
 
 const FontReset = createGlobalStyle`
-  *, *::before, *::after {
-    font-family: 'Google Sans Variable', 'Google Sans', system-ui, sans-serif;
-  }
+  body { margin: 0; font-family: ${({ theme }) => theme.typography.fontFamily.sans}; }
+  :where(button, input, textarea, select) { font-family: inherit; }
+  :where(code, pre, kbd, samp) { font-family: ${({ theme }) => theme.typography.fontFamily.mono}; }
 
   body {
     background: ${({ theme }) => theme.colors.background};
@@ -52,7 +56,32 @@ function StoryThemeShell({
 }
 
 const preview: Preview = {
+  tags: ['autodocs'],
   parameters: {
+    viewport: {
+      options: {
+        mobile1: {
+          name: 'Compact 320',
+          styles: { width: '320px', height: '640px' },
+          type: 'mobile',
+        },
+        android360: {
+          name: 'Android 360',
+          styles: { width: '360px', height: '800px' },
+          type: 'mobile',
+        },
+        mobile390: {
+          name: 'iPhone 390',
+          styles: { width: '390px', height: '844px' },
+          type: 'mobile',
+        },
+        tablet768: {
+          name: 'Tablet 768',
+          styles: { width: '768px', height: '1024px' },
+          type: 'tablet',
+        },
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -105,7 +134,7 @@ const preview: Preview = {
         : {
             background: theme.colors.background,
             color: theme.colors.text.primary,
-            padding: '24px',
+            padding: 'clamp(8px, 3vw, 24px)',
             minHeight: '100vh',
             fontFamily: theme.typography.fontFamily.sans,
           };

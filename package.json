@@ -20,8 +20,13 @@
     "build": "tsc --project tsconfig.build.json && node scripts/fix-esm-imports.mjs",
     "prepublishOnly": "npm run build",
     "test": "jest",
+    "test:coverage": "jest --coverage --maxWorkers=2",
+    "test:storybook": "test-storybook --index-json --url http://127.0.0.1:6006 --includeTags interaction --maxWorkers=1",
+    "test:visual": "node scripts/check-cherry.mjs",
+    "test:browser": "node scripts/check-storybook.mjs",
+    "storybook:icons": "node scripts/aelomail-icons.cjs",
     "generate-icons": "node scripts/generate-icons.mjs",
-    "lint": "eslint 'src/**/*.{ts,tsx}'"
+    "lint": "eslint 'src/**/*.{ts,tsx}' '.storybook/*.{ts,tsx}'"
   },
   "peerDependencies": {
     "react": "^18.0.0",
@@ -43,6 +48,7 @@
     "@types/react-dom": "^18.0.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
+    "axe-core": "^4.12.1",
     "chromatic": "^17.5.0",
     "eslint": "^8.0.0",
     "eslint-plugin-react": "^7.0.0",

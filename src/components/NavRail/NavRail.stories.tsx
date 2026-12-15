@@ -44,7 +44,7 @@ const SettingsIcon = () => (
 );
 
 const LogoIcon = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />
+  <BrandIcon src="./favicon-32x32.png" alt="" style={{ width: 32, height: 32 }} />
 );
 
 const defaultItems: NavRailItem[] = [

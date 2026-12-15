@@ -84,7 +84,8 @@ const Tile = styled.button`
   font-family: inherit;
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
   cursor: pointer;
-  transition: transform ${({ theme }) => theme.transitions.fast},
+  transition:
+    transform ${({ theme }) => theme.transitions.fast},
     border-color ${({ theme }) => theme.transitions.fast};
 
   &:hover {
@@ -210,4 +211,36 @@ export const Colors: Story = {
       </div>
     );
   },
+};
+
+export const AeloMail: Story = {
+  render: () => (
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          {[16, 20, 24, 32].map((size) => (
+            <th key={size}>{size}px</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {(['InstantMail', 'ShortAddress', 'EnvelopeLock'] as const).map(
+          (name) => {
+            const Icon = iconRegistry[name];
+            return (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                {[16, 20, 24, 32].map((size) => (
+                  <td key={size}>
+                    <Icon size={size} />
+                  </td>
+                ))}
+              </tr>
+            );
+          },
+        )}
+      </tbody>
+    </table>
+  ),
 };
