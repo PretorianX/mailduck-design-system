@@ -1,4 +1,5 @@
 import { getTheme, isThemeSchemeId, THEME_SCHEME_IDS } from './getTheme';
+import { buildSchemeCss, schemeCssFor } from './schemes';
 
 describe('getTheme', () => {
   it('keeps duck light as Apricot Slate', () => {
@@ -38,6 +39,41 @@ describe('getTheme', () => {
     expect(theme.layout).toEqual({ navRail: 'labeled', workspace: 'card' });
     expect(theme.typography.fontFamily.sans).toContain('-apple-system');
     expect(theme.typography.fontFamily.sans).not.toContain('Google Sans');
+  });
+
+  it('uses a light card for Duck 2.0 in light mode', () => {
+    const theme = getTheme('duck2', 'light');
+    expect(theme.colors.background).toBe('#f5f7fa');
+    expect(theme.colors.surface).toBe('#ffffff');
+    expect(theme.colors.text.primary).toBe('#34485e');
+    expect(theme.colors.text.secondary).toBe('#6b7c93');
+    expect(theme.colors.primary).toBe('#f4a261');
+    expect(theme.colors.primaryDark).toBe('#b45309');
+  });
+
+  it('publishes light CSS variables for Duck 2.0 light mode', () => {
+    const css = schemeCssFor('duck2', 'light');
+    expect(css['--bg-color']).toBe('#f5f7fa');
+    expect(css['--card-background']).toBe('#ffffff');
+    expect(css['--text-color']).toBe('#34485e');
+    expect(css['--light-text']).toBe('#6b7c93');
+  });
+
+  it('publishes the night palette for Duck 2.0 dark mode', () => {
+    const css = schemeCssFor('duck2', 'dark');
+    expect(css['--bg-color']).toBe('#0d1b2a');
+    expect(css['--card-background']).toBe('#1b263b');
+    expect(css['--text-color']).toBe('#ccd6e0');
+    const sheet = buildSchemeCss();
+    expect(sheet).toContain("[data-theme='dark'][data-scheme='duck2']");
+    expect(sheet).toContain('--bg-color: #0d1b2a');
+  });
+
+  it('keeps the night palette for Duck 2.0 in dark mode', () => {
+    const theme = getTheme('duck2', 'dark');
+    expect(theme.colors.background).toBe('#0d1b2a');
+    expect(theme.colors.surface).toBe('#1b263b');
+    expect(theme.colors.text.primary).toBe('#ccd6e0');
   });
 
   it('keeps white text on primary, the compact rail and the flush workspace elsewhere', () => {
