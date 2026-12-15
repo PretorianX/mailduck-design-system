@@ -28,7 +28,11 @@ try {
       'filters',
     ]) {
       const id = 'mobile-' + platform + '--' + story;
-      await page.goto(url + '/iframe.html?viewMode=story&id=' + id);
+      // This page runs axe explicitly. Avoid a concurrent scan from Storybook's
+      // afterEach hook without changing accessibility checks in other sessions.
+      await page.goto(
+        url + '/iframe.html?viewMode=story&globals=a11y.manual:!true&id=' + id,
+      );
       await page
         .locator('#storybook-root main.aelo')
         .waitFor({ timeout: 15000 });
