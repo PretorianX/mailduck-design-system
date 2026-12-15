@@ -95,3 +95,7 @@ Start with **Guide → Getting started** for an interactive tour. The built-in S
 The last two commands require `npx playwright install chromium` and a Storybook server on `127.0.0.1:6006`. Use `npm run storybook` or serve the static output locally. GitHub Actions starts its own server. The browser check fails on horizontal overflow and serious or critical accessibility violations. Review the saved screenshots for visual changes. Only the icon comparison has approved pixel references.
 
 For mobile scenarios and asset generation, see [Cherry mobile notes](docs/cherry-mobile.md).
+
+### Set up the Guide add-ons on Docker
+
+Run `sh scripts/setup-storybook-guide.sh` from this repository. The installer updates the project dependencies and Storybook configuration, then recreates only the Storybook service on http://localhost:6006. Review the generated changes with `git diff`. The first install needs network access for npm and Chromium. No Chromatic build is triggered by the setup script.
