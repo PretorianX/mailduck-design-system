@@ -79,3 +79,23 @@ import { colors, spacing, typography } from '@pretorianx/mailduck-design-system'
 ## License
 
 MIT
+
+## Storybook review
+
+Start with **Guide → Getting started** for an interactive tour. The built-in Storybook onboarding checklist tracks actions in the current browser. The CI artifacts record checks performed against this repository.
+
+| Command | Result |
+| --- | --- |
+| `npm run test:coverage` | Jest tests, markup checks with axe, and HTML coverage in `coverage/lcov-report` |
+| `npm run test:visual` | Re-render Cherry icons in a temporary directory and compare decoded pixels with the committed PNGs |
+| `npm run build-storybook` | Static Storybook in `storybook-static` |
+| `npm run test:storybook` | Run stories tagged `interaction` in Chromium using the Storybook test runner |
+| `npm run test:browser` | Inspect seven mobile screens at three widths, save screenshots and an axe report under `coverage/storybook` |
+
+The last two commands require `npx playwright install chromium` and a Storybook server on `127.0.0.1:6006`. Use `npm run storybook` or serve the static output locally. GitHub Actions starts its own server. The browser check fails on horizontal overflow and serious or critical accessibility violations. Review the saved screenshots for visual changes. Only the icon comparison has approved pixel references.
+
+For mobile scenarios and asset generation, see [Cherry mobile notes](docs/cherry-mobile.md).
+
+### Set up the Guide add-ons on Docker
+
+Run `sh scripts/setup-storybook-guide.sh` from this repository. The installer updates the project dependencies and Storybook configuration, then recreates only the Storybook service on http://localhost:6006. Review the generated changes with `git diff`. The first install needs network access for npm and Chromium. No Chromatic build is triggered by the setup script.

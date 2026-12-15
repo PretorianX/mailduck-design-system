@@ -350,7 +350,36 @@ export const CodeIcon = makeIcon(
   </>,
 );
 
+export const InstantMailIcon = makeIcon(
+  'InstantMail',
+  <>
+    <rect x="7" y="5" width="15" height="14" rx="2.5" />
+    <path d="m8 7 5.3 4a2 2 0 0 0 2.4 0L21 7M2 9h2m-3 4h3m-1 4h1" />
+  </>,
+);
+
+export const ShortAddressIcon = makeIcon(
+  'ShortAddress',
+  <>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+  </>,
+);
+
+export const EnvelopeLockIcon = makeIcon(
+  'EnvelopeLock',
+  <>
+    <path d="M11 19H4.5A2.5 2.5 0 0 1 2 16.5v-10A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5V10" />
+    <path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6" />
+    <rect x="14" y="15" width="8" height="6" rx="1.5" />
+    <path d="M16 15v-2a2 2 0 0 1 4 0v2" />
+  </>,
+);
+
 export const iconRegistry = {
+  InstantMail: InstantMailIcon,
+  ShortAddress: ShortAddressIcon,
+  EnvelopeLock: EnvelopeLockIcon,
   Paperclip: PaperclipIcon,
   Star: StarIcon,
   StarFilled: StarFilledIcon,

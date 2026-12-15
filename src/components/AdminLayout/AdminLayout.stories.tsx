@@ -10,7 +10,7 @@ import type { NavRailItem } from '../NavRail';
 import type { SideMenuItem } from '../SideMenu';
 
 const DuckLogo = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="" />
+  <BrandIcon src="./favicon-32x32.png" alt="" />
 );
 
 const MenuIcon = () => (
@@ -145,8 +145,8 @@ export const WithoutCollapsedSidebar: Story = {
 };
 
 export const MobileView: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
-    viewport: { defaultViewport: 'mobile1' },
     chromatic: { viewports: [375] },
   },
   render: function MobileStory() {

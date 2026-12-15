@@ -512,7 +512,7 @@ function SampleMobileTopbar() {
         aria-label={`Switch folder. Current: ${activeFolder.name}`}
         onClick={() => setOpen(true)}
       >
-        <BrandIcon src="/favicon-32x32.png" alt="" style={{ width: 20, height: 20, flexShrink: 0 }} />
+        <BrandIcon src="./favicon-32x32.png" alt="" style={{ width: 20, height: 20, flexShrink: 0 }} />
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {activeFolder.name}
         </span>
@@ -670,7 +670,7 @@ function WebmailStoryShell({
           onSelect={setModuleId}
           logo={
             <BrandIcon
-              src="/favicon-32x32.png"
+              src="./favicon-32x32.png"
               alt=""
               style={{ width: 32, height: 32 }}
             />
@@ -740,18 +740,9 @@ export const DesktopOnly: Story = {
 };
 
 export const MobileView: Story = {
+  globals: { viewport: { value: 'mobile390', isRotated: false } },
   parameters: {
     layout: 'fullscreen',
-    viewport: {
-      defaultViewport: 'mobile390',
-      viewports: {
-        mobile390: {
-          name: 'Mobile 390×844',
-          styles: { width: '390px', height: '844px' },
-          type: 'mobile',
-        },
-      },
-    },
     chromatic: { viewports: [390] },
   },
   render: function WebmailMobileStory() {

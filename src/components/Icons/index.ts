@@ -39,6 +39,9 @@ export {
   GripVerticalIcon,
   CopyIcon,
   CodeIcon,
+  InstantMailIcon,
+  ShortAddressIcon,
+  EnvelopeLockIcon,
   iconRegistry,
 } from './Icons';
 export type { IconProps, IconName, IconSize } from './Icons';

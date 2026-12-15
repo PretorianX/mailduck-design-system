@@ -169,18 +169,9 @@ export const Flow8_ForwardingWithoutCopyGuardrail: Story = {
 
 export const Flow9_MobileFiltersExperience: Story = {
   name: '9. Mobile 390×844 Responsive Flow',
+  globals: { viewport: { value: 'mobile390', isRotated: false } },
   parameters: {
     layout: 'fullscreen',
-    viewport: {
-      defaultViewport: 'mobile390',
-      viewports: {
-        mobile390: {
-          name: 'Mobile 390×844',
-          styles: { width: '390px', height: '844px' },
-          type: 'mobile',
-        },
-      },
-    },
     chromatic: { viewports: [390] },
   },
   render: () => <ConnectedSuiteFlow />,

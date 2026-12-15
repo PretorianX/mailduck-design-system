@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/aelomail-icons]
   pull_request:
 
 permissions:
@@ -11,12 +11,35 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run test:visual
       - run: npm run build
+      - run: npm run build-storybook
+      - run: npx playwright install --with-deps chromium
+      - name: Check interactions, accessibility and mobile layouts
+        run: |
+          python3 -m http.server 6006 --bind 127.0.0.1 --directory storybook-static &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:6006/index.json >/dev/null
+          npm run test:storybook
+          npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-system-checks
+          path: |
+            coverage/lcov-report/
+            coverage/storybook/
+          retention-days: 14

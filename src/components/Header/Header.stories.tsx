@@ -5,7 +5,7 @@ import { Avatar } from '../Avatar';
 import { IconButton } from '../IconButton';
 
 const DuckLogo = () => (
-  <BrandIcon src="/favicon-32x32.png" alt="" />
+  <BrandIcon src="./favicon-32x32.png" alt="" />
 );
 
 const BellIcon = () => (
@@ -145,8 +145,8 @@ export const Sticky: Story = {
 };
 
 export const MobileView: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
-    viewport: { defaultViewport: 'mobile1' },
     chromatic: { viewports: [375] },
   },
   render: () => (

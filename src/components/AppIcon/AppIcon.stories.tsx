@@ -22,8 +22,7 @@ const Preview = styled.div<{ $size: number }>`
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  background: ${({ theme }) =>
-    adaptiveColor(theme, '#f5f5f5', '#2a2a2a')};
+  background: ${({ theme }) => adaptiveColor(theme, '#f5f5f5', '#2a2a2a')};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,8 +60,7 @@ const SectionTitle = styled.h3`
 `;
 
 const CodeBlock = styled.pre`
-  background: ${({ theme }) =>
-    adaptiveColor(theme, '#f5f5f5', '#1a1a2e')};
+  background: ${({ theme }) => adaptiveColor(theme, '#f5f5f5', '#1a1a2e')};
   color: ${({ theme }) => theme.colors.text.primary};
   padding: 16px;
   border-radius: 8px;
@@ -74,19 +72,90 @@ const CodeBlock = styled.pre`
 
 function AppIconShowcase() {
   const icons = [
-    { src: '/favicon.png', label: 'Favicon 32', file: 'favicon.png', display: 48 },
-    { src: '/favicon-16x16.png', label: '16×16', file: 'favicon-16x16.png', display: 32 },
-    { src: '/favicon-32x32.png', label: '32×32', file: 'favicon-32x32.png', display: 48 },
-    { src: '/apple-touch-icon.png', label: 'Apple Touch', file: 'apple-touch-icon.png', display: 80 },
-    { src: '/icon-192.png', label: 'PWA 192', file: 'icon-192.png', display: 96 },
-    { src: '/icon-512.png', label: 'PWA 512', file: 'icon-512.png', display: 128 },
-    { src: '/master.png', label: 'Master', file: 'master.png', display: 128 },
+    {
+      src: './favicon.png',
+      label: 'Favicon 32',
+      file: 'favicon.png',
+      display: 48,
+    },
+    {
+      src: './favicon-16x16.png',
+      label: '16×16',
+      file: 'favicon-16x16.png',
+      display: 32,
+    },
+    {
+      src: './favicon-32x32.png',
+      label: '32×32',
+      file: 'favicon-32x32.png',
+      display: 48,
+    },
+    {
+      src: './apple-touch-icon.png',
+      label: 'Apple Touch',
+      file: 'apple-touch-icon.png',
+      display: 80,
+    },
+    {
+      src: './icon-192.png',
+      label: 'PWA 192',
+      file: 'icon-192.png',
+      display: 96,
+    },
+    {
+      src: './icon-512.png',
+      label: 'PWA 512',
+      file: 'icon-512.png',
+      display: 128,
+    },
+    { src: './master.png', label: 'Master', file: 'master.png', display: 128 },
   ];
 
   return (
     <div>
       <Section>
-        <SectionTitle>App Icons</SectionTitle>
+        <SectionTitle>AeloMail · Cherry 10</SectionTitle>
+        <Grid>
+          {[
+            'mark.svg',
+            'favicon-16.png',
+            'favicon-32.png',
+            'apple-touch-icon.png',
+            'icon-192.png',
+            'icon-512.png',
+            'ios-1024.png',
+            'android-icons.zip',
+          ].map((file, index) => (
+            <IconCard key={file}>
+              <Preview $size={[72, 16, 32, 80, 96, 112, 128, 104][index]}>
+                <img
+                  src={'./aelomail/' + (index === 7 ? 'mark.svg' : file)}
+                  alt=""
+                  style={
+                    index === 7
+                      ? {
+                          borderRadius: '50%',
+                          background: '#FFF9F2',
+                          padding: '8%',
+                          boxSizing: 'border-box',
+                        }
+                      : undefined
+                  }
+                />
+              </Preview>
+              <a
+                href={'./aelomail/' + file}
+                download
+                style={{ color: 'inherit' }}
+              >
+                {file}
+              </a>
+            </IconCard>
+          ))}
+        </Grid>
+      </Section>
+      <Section>
+        <SectionTitle>MailDuck · App Icons</SectionTitle>
         <Grid>
           {icons.map((icon) => (
             <IconCard key={icon.file}>
@@ -101,9 +170,9 @@ function AppIconShowcase() {
       </Section>
 
       <Section>
-        <SectionTitle>HTML Integration</SectionTitle>
-        <CodeBlock>{`<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
+        <SectionTitle>MailDuck · HTML Integration</SectionTitle>
+        <CodeBlock>{`<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="icon" href="./favicon-32x32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -111,7 +180,7 @@ function AppIconShowcase() {
       </Section>
 
       <Section>
-        <SectionTitle>Regenerate</SectionTitle>
+        <SectionTitle>Regenerate MailDuck icons</SectionTitle>
         <CodeBlock>{'npm run generate-icons'}</CodeBlock>
       </Section>
     </div>
