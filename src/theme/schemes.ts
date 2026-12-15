@@ -116,22 +116,22 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
       '--compose-quote-bg': 'rgba(244,162,97,0.10)',
       '--compose-quote-border': 'rgba(244,162,97,0.90)',
     },
-    // duck2 is a dark-forward palette; use same overlay for both modes.
+    // Light mode matches the webmail light page. Dark mode stays the night palette.
     lightOverlay: {
       primary: '#f4a261',
       primaryLight: '#f7b27d',
       primaryDark: '#d4874a',
-      background: '#0d1b2a',
-      surface: '#1b263b',
-      border: 'rgba(255,255,255,0.06)',
-      text: { primary: '#ccd6e0', secondary: '#7a8ca7' },
+      background: '#f5f7fa',
+      surface: '#ffffff',
+      border: 'rgba(0,0,0,0.06)',
+      text: { primary: '#34485e', secondary: '#6b7c93' },
       brand: {
         duckOrange: '#f4a261',
         duckOrangeLight: '#f7b27d',
         duckYellow: '#ffde59',
-        duckBlack: '#ccd6e0',
-        duckGray: '#1b263b',
-        duckWhite: '#1b263b',
+        duckBlack: '#34485e',
+        duckGray: '#f5f7fa',
+        duckWhite: '#ffffff',
       },
     },
     darkOverlay: {

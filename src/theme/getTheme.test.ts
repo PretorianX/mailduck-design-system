@@ -40,6 +40,22 @@ describe('getTheme', () => {
     expect(theme.typography.fontFamily.sans).not.toContain('Google Sans');
   });
 
+  it('uses a light card for Duck 2.0 in light mode', () => {
+    const theme = getTheme('duck2', 'light');
+    expect(theme.colors.background).toBe('#f5f7fa');
+    expect(theme.colors.surface).toBe('#ffffff');
+    expect(theme.colors.text.primary).toBe('#34485e');
+    expect(theme.colors.text.secondary).toBe('#6b7c93');
+    expect(theme.colors.primary).toBe('#f4a261');
+  });
+
+  it('keeps the night palette for Duck 2.0 in dark mode', () => {
+    const theme = getTheme('duck2', 'dark');
+    expect(theme.colors.background).toBe('#0d1b2a');
+    expect(theme.colors.surface).toBe('#1b263b');
+    expect(theme.colors.text.primary).toBe('#ccd6e0');
+  });
+
   it('keeps white text on primary, the compact rail and the flush workspace elsewhere', () => {
     for (const id of ['duck', 'duck2', 'paper', 'mono'] as const) {
       for (const mode of ['light', 'dark'] as const) {
