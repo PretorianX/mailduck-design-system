@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ReaderLab } from '../../../.storybook/ReaderLab';
+import { storyScheme } from '../../../.storybook/storyScheme';
 
 export default {
   title: 'Layouts/WebmailInbox/Reader comparison',
@@ -10,9 +11,7 @@ export default {
 function comparison(initial: 'classic' | 'adaptive' | 'focus'): StoryObj {
   return {
     render: (_, { globals }) => {
-      const scheme = ['duck', 'duck2', 'paper', 'mono'].includes(globals.scheme)
-        ? globals.scheme
-        : 'duck2';
+      const scheme = storyScheme(globals.scheme, 'duck2');
       const theme = globals.theme === 'dark' ? 'dark' : 'light';
       return (
         <ReaderLab

@@ -2,7 +2,12 @@ import { ReaderActions } from './ReaderActions';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ThemeProvider } from 'styled-components';
 import { getTheme, type ThemeMode } from '../src/theme/getTheme';
-import { schemeCssFor, THEME_SCHEMES } from '../src/theme/schemes';
+import {
+  schemeCssFor,
+  THEME_SCHEME_IDS,
+  THEME_SCHEMES,
+  type ThemeSchemeId,
+} from '../src/theme/schemes';
 import { Shell } from './ReaderLab.styles';
 
 const modes = {
@@ -11,8 +16,7 @@ const modes = {
   focus: 'Adaptive + Focus',
 };
 type Mode = keyof typeof modes;
-const schemes = ['duck', 'duck2', 'paper', 'mono'] as const;
-type Scheme = (typeof schemes)[number];
+type Scheme = ThemeSchemeId;
 const messages = [
   [
     'Eli Park',
@@ -466,11 +470,16 @@ export function ReaderLab({
   const design = getTheme(palette, tone);
   const c = design.colors;
   const vars = schemeCssFor(palette, tone);
+  const keepLightSurface = tone === 'dark' && !THEME_SCHEMES[palette].darkVars;
   const style = {
-    '--paper': vars['--card-background'] || c.surface,
-    '--ink': vars['--text-color'] || c.text.primary,
-    '--page': vars['--background-color'] || c.background,
-    '--line': vars['--border-color'] || c.border,
+    '--paper': keepLightSurface ? c.surface : vars['--card-background'] || c.surface,
+    '--ink': keepLightSurface
+      ? c.text.primary
+      : vars['--text-color'] || c.text.primary,
+    '--page': keepLightSurface
+      ? c.background
+      : vars['--background-color'] || c.background,
+    '--line': keepLightSurface ? c.border : vars['--border-color'] || c.border,
     '--accent': vars['--duck-orange'] || c.primary,
   } as CSSProperties;
   useLayoutEffect(() => {
@@ -509,7 +518,7 @@ export function ReaderLab({
                 value={palette}
                 onChange={(e) => setPalette(e.target.value as Scheme)}
               >
-                {schemes.map((s) => (
+                {THEME_SCHEME_IDS.map((s) => (
                   <option key={s} value={s}>
                     {THEME_SCHEMES[s].label}
                   </option>

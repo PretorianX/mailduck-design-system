@@ -154,6 +154,43 @@ test('trashing a message with the keyboard moves focus to Undo', () => {
   expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
 });
 
+test('the action menu opens inward when the trigger is on the left', () => {
+  const real = HTMLElement.prototype.getBoundingClientRect;
+  HTMLElement.prototype.getBoundingClientRect = function () {
+    if (this.getAttribute('role') === 'menu') {
+      return { width: 206, height: 240, left: 0, right: 206, top: 0, bottom: 240 } as DOMRect;
+    }
+    if (this.getAttribute('aria-label')?.startsWith('More actions')) {
+      return { width: 32, height: 32, left: 12, right: 44, top: 20, bottom: 52 } as DOMRect;
+    }
+    if (this.tagName === 'OL') {
+      return { width: 320, height: 640, left: 0, right: 320, top: 0, bottom: 640 } as DOMRect;
+    }
+    return real.call(this);
+  };
+  try {
+    render(<ReaderLab initial="focus" />);
+    click(/Enter focus/);
+    click(/More actions/);
+    expect(screen.getByRole('menu').style.left).toBe('0px');
+  } finally {
+    HTMLElement.prototype.getBoundingClientRect = real;
+  }
+});
+
+test('paper dark mode uses the dark page', () => {
+  const { unmount } = render(<ReaderLab scheme="paper" theme="dark" />);
+  expect(screen.getByRole('main')).toHaveStyle({ '--page': '#121620' });
+  unmount();
+  render(<ReaderLab scheme="paper" />);
+  expect(screen.getByRole('main')).toHaveStyle({ '--page': '#f6f1e7' });
+});
+
+test('the lab lists Pure Email with the other schemes', () => {
+  render(<ReaderLab />);
+  expect(screen.getByRole('option', { name: 'Pure Email' })).toBeInTheDocument();
+});
+
 test('bottom row opens upward, preserves the time and supports undo', () => {
   render(<ReaderLab />);
   const inbox = screen.getByRole('list');

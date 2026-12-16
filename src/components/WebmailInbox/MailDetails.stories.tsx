@@ -3,10 +3,16 @@ import type { Meta, StoryObj } from '@storybook/react';
 import styled, { ThemeProvider } from 'styled-components';
 import { Card } from '../Card';
 import { getTheme, type ThemeMode } from '../../theme/getTheme';
-import { schemeCssFor, THEME_SCHEMES } from '../../theme/schemes';
+import {
+  schemeCssFor,
+  THEME_SCHEME_IDS,
+  THEME_SCHEMES,
+  type ThemeSchemeId,
+} from '../../theme/schemes';
+import { storyScheme } from '../../../.storybook/storyScheme';
 
-const schemes = ['duck', 'duck2', 'paper', 'mono'] as const;
-type Scheme = (typeof schemes)[number];
+const schemes = THEME_SCHEME_IDS;
+type Scheme = ThemeSchemeId;
 
 const Panel = styled.section`
   box-sizing: border-box;
@@ -94,13 +100,21 @@ function MailDetails({ scheme, mode, many = false }: { scheme: Scheme; mode: The
   const [files, setFiles] = useState(true);
   const [selected, setSelected] = useState<string>();
   const theme = getTheme(scheme, mode);
+  const css = { ...schemeCssFor(scheme, mode) };
+  if (mode === 'dark' && !THEME_SCHEMES[scheme].darkVars) {
+    delete css['--text-color'];
+    delete css['--light-text'];
+    delete css['--background-color'];
+    delete css['--card-background'];
+    delete css['--border-color'];
+  }
   const vars = {
     '--text-color': theme.colors.text.primary,
     '--light-text': theme.colors.text.secondary,
     '--background-color': theme.colors.background,
     '--card-background': theme.colors.surface,
     '--border-color': theme.colors.border,
-    ...schemeCssFor(scheme, mode),
+    ...css,
   } as React.CSSProperties;
   return (
     <ThemeProvider theme={theme}>
@@ -168,7 +182,7 @@ export default {
 
 export const Interactive: StoryObj = {
   render: (_, { globals }) => (
-    <MailDetails scheme={schemes.find(s => s === globals.scheme) ?? 'duck'} mode={globals.theme === 'dark' ? 'dark' : 'light'} />
+    <MailDetails scheme={storyScheme(globals.scheme, 'duck')} mode={globals.theme === 'dark' ? 'dark' : 'light'} />
   ),
 };
 
@@ -183,6 +197,6 @@ export const AllThemes: StoryObj = {
 
 export const TwelveAttachments: StoryObj = {
   render: (_, { globals }) => (
-    <MailDetails many scheme={schemes.find(s => s === globals.scheme) ?? 'duck'} mode={globals.theme === 'dark' ? 'dark' : 'light'} />
+    <MailDetails many scheme={storyScheme(globals.scheme, 'duck')} mode={globals.theme === 'dark' ? 'dark' : 'light'} />
   ),
 };

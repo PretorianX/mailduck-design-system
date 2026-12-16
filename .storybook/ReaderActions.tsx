@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuDivider,
@@ -62,8 +62,6 @@ export function ReaderActions({
     const above = rect.top - bounds.top - 10,
       below = bounds.bottom - rect.bottom - 10;
     const flip = below < menu.scrollHeight && above > below;
-    menu.style.left = 'auto';
-    menu.style.right = '0';
     menu.style.top = flip ? 'auto' : 'calc(100% + 4px)';
     menu.style.bottom = flip ? 'calc(100% + 4px)' : 'auto';
     menu.style.maxHeight = Math.max(0, flip ? above : below) + 'px';
@@ -74,6 +72,27 @@ export function ReaderActions({
       window.removeEventListener('resize', dismiss);
       inbox.removeEventListener('scroll', dismiss);
     };
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const node = host.current;
+    const anchor = trigger.current;
+    const menu = node?.querySelector<HTMLElement>('[role="menu"]');
+    const inbox = node?.closest('ol');
+    if (!node || !anchor || !menu || !inbox) return;
+    const bounds = inbox.getBoundingClientRect();
+    const rect = anchor.getBoundingClientRect();
+    const width = menu.getBoundingClientRect().width;
+    let pinEnd = true;
+    if (width > 0 && bounds.right > bounds.left) {
+      const fitsEnd = rect.right - bounds.left >= width;
+      const fitsStart = bounds.right - rect.left >= width;
+      if (!fitsEnd && fitsStart) pinEnd = false;
+      else if (!fitsEnd)
+        pinEnd = rect.left - bounds.left >= bounds.right - rect.right;
+    }
+    menu.style.left = pinEnd ? 'auto' : '0';
+    menu.style.right = pinEnd ? '0' : 'auto';
   }, [open]);
   return (
     <div
