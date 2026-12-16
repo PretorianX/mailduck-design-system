@@ -213,8 +213,11 @@ function Message({
   const [attached, setAttached] = useState(false);
   const [all, setAll] = useState(false);
   const [draft, setDraft] = useState('');
+  const [draftTick, setDraftTick] = useState(0);
   const [text, setText] = useState('');
   const pane = useRef<HTMLDivElement>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const draftField = useRef<HTMLTextAreaElement>(null);
   const action = useRef<HTMLButtonElement>(null);
   const readingOffset = useRef(0);
   const fileOffset = useRef(0);
@@ -250,11 +253,19 @@ function Message({
       el.removeEventListener('scroll', update);
     };
   }, [open, classic, focused, hidden, offset]);
+  useLayoutEffect(() => {
+    if (deleted) undoButton.current?.focus({ preventScroll: true });
+  }, [deleted]);
+  useLayoutEffect(() => {
+    if (draftTick > 0) draftField.current?.focus({ preventScroll: true });
+  }, [draftTick]);
   if (deleted)
     return (
       <li hidden={hidden} className="undo">
         {subject} moved to trash{' '}
-        <button onClick={() => setDeleted(false)}>Undo</button>
+        <button ref={undoButton} onClick={() => setDeleted(false)}>
+          Undo
+        </button>
       </li>
     );
   const actions = (
@@ -267,6 +278,7 @@ function Message({
       compose={(type) => {
         setOpen(true);
         setDraft(type);
+        setDraftTick((n) => n + 1);
       }}
       trash={() => {
         if (focused) focus();
@@ -414,6 +426,7 @@ function Message({
             {draft ? (
               <>
                 <textarea
+                  ref={draftField}
                   autoFocus
                   aria-label={draft + ' draft'}
                   placeholder={draft + ' · local draft only'}

@@ -115,6 +115,45 @@ test('actions work in focus mode without Escape leaving the reader', () => {
   expect(screen.getByRole('textbox', { name: 'Forward draft' })).toHaveFocus();
 });
 
+test('an open draft keeps keyboard focus when the action changes', () => {
+  render(<ReaderLab />);
+  click(/↩ Reply/);
+  const row = screen
+    .getByRole('region', { name: /Field notes/ })
+    .closest('li')!;
+  fireEvent.click(within(row).getByRole('button', { name: /More actions/ }));
+  const menu = screen.getByRole('menu');
+  fireEvent.keyDown(menu, { key: 'ArrowDown' });
+  fireEvent.keyDown(menu, { key: 'ArrowDown' });
+  fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Forward' }), {
+    key: 'Enter',
+  });
+  expect(screen.getByRole('textbox', { name: 'Forward draft' })).toHaveFocus();
+});
+
+test('trashing a message with the keyboard moves focus to Undo', () => {
+  render(<ReaderLab />);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'More actions for Eli Park' }),
+  );
+  const menu = screen.getByRole('menu');
+  for (const name of [
+    'Reply',
+    'Forward',
+    'Star',
+    'Mark as unread',
+    'Move to trash',
+  ]) {
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(screen.getByRole('menuitem', { name })).toHaveFocus();
+  }
+  fireEvent.keyDown(
+    screen.getByRole('menuitem', { name: 'Move to trash' }),
+    { key: 'Enter' },
+  );
+  expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
+});
+
 test('bottom row opens upward, preserves the time and supports undo', () => {
   render(<ReaderLab />);
   const inbox = screen.getByRole('list');
