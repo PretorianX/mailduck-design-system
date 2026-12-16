@@ -156,15 +156,40 @@ test('trashing a message with the keyboard moves focus to Undo', () => {
 
 test('the action menu opens inward when the trigger is on the left', () => {
   const real = HTMLElement.prototype.getBoundingClientRect;
+  const triggerBox = {
+    width: 32,
+    height: 32,
+    left: 412,
+    right: 444,
+    top: 40,
+    bottom: 72,
+  } as DOMRect;
   HTMLElement.prototype.getBoundingClientRect = function () {
     if (this.getAttribute('role') === 'menu') {
-      return { width: 206, height: 240, left: 0, right: 206, top: 0, bottom: 240 } as DOMRect;
+      return {
+        width: 206,
+        height: 240,
+        left: 400,
+        right: 606,
+        top: 0,
+        bottom: 240,
+      } as DOMRect;
     }
     if (this.getAttribute('aria-label')?.startsWith('More actions')) {
-      return { width: 32, height: 32, left: 12, right: 44, top: 20, bottom: 52 } as DOMRect;
+      return triggerBox;
+    }
+    if (this.firstElementChild?.getAttribute('aria-label')?.startsWith('More actions')) {
+      return triggerBox;
     }
     if (this.tagName === 'OL') {
-      return { width: 320, height: 640, left: 0, right: 320, top: 0, bottom: 640 } as DOMRect;
+      return {
+        width: 320,
+        height: 640,
+        left: 400,
+        right: 720,
+        top: 0,
+        bottom: 640,
+      } as DOMRect;
     }
     return real.call(this);
   };
@@ -172,7 +197,9 @@ test('the action menu opens inward when the trigger is on the left', () => {
     render(<ReaderLab initial="focus" />);
     click(/Enter focus/);
     click(/More actions/);
-    expect(screen.getByRole('menu').style.left).toBe('0px');
+    const menu = screen.getByRole('menu');
+    expect(menu.style.left).toBe('0px');
+    expect(menu.style.right).toBe('');
   } finally {
     HTMLElement.prototype.getBoundingClientRect = real;
   }

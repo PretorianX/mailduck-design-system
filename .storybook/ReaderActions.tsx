@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuDivider,
@@ -39,6 +39,46 @@ type Props = {
   trash: () => void;
 };
 
+function pinMenuToInbox(host: HTMLElement, anchor: HTMLElement) {
+  const menu = host.querySelector<HTMLElement>('[role="menu"]');
+  const inbox = host.closest('ol');
+  if (!menu || !inbox) return;
+  const bounds = inbox.getBoundingClientRect();
+  const rect = anchor.getBoundingClientRect();
+  const width = menu.getBoundingClientRect().width;
+  let pinEnd = true;
+  if (width > 0 && bounds.right > bounds.left) {
+    const fitsEnd = rect.right - bounds.left >= width;
+    const fitsStart = bounds.right - rect.left >= width;
+    if (!fitsEnd && fitsStart) pinEnd = false;
+    else if (!fitsEnd)
+      pinEnd = rect.left - bounds.left >= bounds.right - rect.right;
+  }
+  if (pinEnd) {
+    menu.style.left = 'auto';
+    menu.style.right = '0';
+  } else {
+    menu.style.left = '0';
+    menu.style.removeProperty('right');
+  }
+}
+
+function InboxMenuPin({
+  open,
+  host,
+  anchor,
+}: {
+  open: boolean;
+  host: { current: HTMLDivElement | null };
+  anchor: { current: HTMLButtonElement | null };
+}) {
+  useLayoutEffect(() => {
+    if (!open || !host.current || !anchor.current) return;
+    pinMenuToInbox(host.current, anchor.current);
+  }, [open, host, anchor]);
+  return null;
+}
+
 export function ReaderActions({
   sender,
   starred,
@@ -65,6 +105,7 @@ export function ReaderActions({
     menu.style.top = flip ? 'auto' : 'calc(100% + 4px)';
     menu.style.bottom = flip ? 'calc(100% + 4px)' : 'auto';
     menu.style.maxHeight = Math.max(0, flip ? above : below) + 'px';
+    pinMenuToInbox(node, anchor);
     const dismiss = () => setOpen(false);
     window.addEventListener('resize', dismiss);
     inbox.addEventListener('scroll', dismiss);
@@ -72,27 +113,6 @@ export function ReaderActions({
       window.removeEventListener('resize', dismiss);
       inbox.removeEventListener('scroll', dismiss);
     };
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const node = host.current;
-    const anchor = trigger.current;
-    const menu = node?.querySelector<HTMLElement>('[role="menu"]');
-    const inbox = node?.closest('ol');
-    if (!node || !anchor || !menu || !inbox) return;
-    const bounds = inbox.getBoundingClientRect();
-    const rect = anchor.getBoundingClientRect();
-    const width = menu.getBoundingClientRect().width;
-    let pinEnd = true;
-    if (width > 0 && bounds.right > bounds.left) {
-      const fitsEnd = rect.right - bounds.left >= width;
-      const fitsStart = bounds.right - rect.left >= width;
-      if (!fitsEnd && fitsStart) pinEnd = false;
-      else if (!fitsEnd)
-        pinEnd = rect.left - bounds.left >= bounds.right - rect.right;
-    }
-    menu.style.left = pinEnd ? 'auto' : '0';
-    menu.style.right = pinEnd ? '0' : 'auto';
   }, [open]);
   return (
     <div
@@ -173,6 +193,7 @@ export function ReaderActions({
           Move to trash
         </DropdownMenuItem>
       </DropdownMenu>
+      <InboxMenuPin open={open} host={host} anchor={trigger} />
     </div>
   );
 }
