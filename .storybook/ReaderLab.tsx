@@ -464,6 +464,12 @@ export function ReaderLab({
   const [mode, setMode] = useState<Mode>(initial);
   const [palette, setPalette] = useState(scheme);
   const [tone, setTone] = useState(theme);
+  useLayoutEffect(() => {
+    setPalette(scheme);
+  }, [scheme]);
+  useLayoutEffect(() => {
+    setTone(theme);
+  }, [theme]);
   const [active, setActive] = useState<number | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const saved = useRef(0);
@@ -490,6 +496,8 @@ export function ReaderLab({
     <ThemeProvider theme={design}>
       <Shell
         style={style}
+        data-scheme={palette}
+        data-theme={tone}
         data-mode={mode}
         data-focus={active !== null}
         onKeyDown={(e) => {

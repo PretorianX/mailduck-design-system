@@ -186,6 +186,14 @@ test('paper dark mode uses the dark page', () => {
   expect(screen.getByRole('main')).toHaveStyle({ '--page': '#f6f1e7' });
 });
 
+test('pure-email keeps its page instead of the duck2 page', () => {
+  render(<ReaderLab scheme="pure-email" />);
+  const main = screen.getByRole('main');
+  expect(screen.getByLabelText('Color scheme')).toHaveValue('pure-email');
+  expect(main).toHaveStyle({ '--page': '#fbfcf9', '--accent': '#145b47' });
+  expect(main).toHaveAttribute('data-scheme', 'pure-email');
+});
+
 test('the lab lists Pure Email with the other schemes', () => {
   render(<ReaderLab />);
   expect(screen.getByRole('option', { name: 'Pure Email' })).toBeInTheDocument();

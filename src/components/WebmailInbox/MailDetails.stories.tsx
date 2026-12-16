@@ -9,7 +9,8 @@ import {
   THEME_SCHEMES,
   type ThemeSchemeId,
 } from '../../theme/schemes';
-import { storyScheme } from '../../../.storybook/storyScheme';
+import { useGlobals } from 'storybook/preview-api';
+import { storyAppearance } from '../../../.storybook/storyScheme';
 
 const schemes = THEME_SCHEME_IDS;
 type Scheme = ThemeSchemeId;
@@ -180,10 +181,14 @@ export default {
   tags: ['!autodocs'],
 } satisfies Meta;
 
+function ToolbarMail({ many = false }: { many?: boolean }) {
+  const [globals] = useGlobals();
+  const { scheme, theme } = storyAppearance(globals);
+  return <MailDetails many={many} scheme={scheme} mode={theme} />;
+}
+
 export const Interactive: StoryObj = {
-  render: (_, { globals }) => (
-    <MailDetails scheme={storyScheme(globals.scheme, 'duck')} mode={globals.theme === 'dark' ? 'dark' : 'light'} />
-  ),
+  render: () => <ToolbarMail />,
 };
 
 export const AllThemes: StoryObj = {
@@ -196,7 +201,5 @@ export const AllThemes: StoryObj = {
 };
 
 export const TwelveAttachments: StoryObj = {
-  render: (_, { globals }) => (
-    <MailDetails many scheme={storyScheme(globals.scheme, 'duck')} mode={globals.theme === 'dark' ? 'dark' : 'light'} />
-  ),
+  render: () => <ToolbarMail many />,
 };
