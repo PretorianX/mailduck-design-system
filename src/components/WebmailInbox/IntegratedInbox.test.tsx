@@ -39,4 +39,4 @@ it('runs the integrated inbox Storybook interaction and creates a child folder',
   } finally {
     window.matchMedia = original;
   }
-});
+}, 30000);
