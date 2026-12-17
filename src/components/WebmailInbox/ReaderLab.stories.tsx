@@ -57,12 +57,15 @@ export const IntegratedInbox: StoryObj = {
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     if (!window.matchMedia('(min-width: 881px)').matches) return;
+    await canvas.findByRole('tree', { name: 'Folders' });
     const trigger = await canvas.findByRole('button', {
       name: 'More actions for Inbox',
+      expanded: false,
     });
     await userEvent.click(trigger);
     const menu = await within(canvasElement.ownerDocument.body).findByRole(
       'menu',
+      { name: 'More actions for Inbox' },
     );
     await expect(
       within(menu).getByRole('menuitem', { name: 'New subfolder' }),
