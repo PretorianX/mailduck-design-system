@@ -1,3 +1,4 @@
+import { InboxFolders, Workspace } from './InboxFolders';
 import { ReaderActions } from './ReaderActions';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ThemeProvider } from 'styled-components';
@@ -453,14 +454,17 @@ function Message({
 }
 
 export function ReaderLab({
+  integrated = false,
   initial = 'adaptive',
   scheme = 'duck2',
   theme = 'light',
 }: {
+  integrated?: boolean;
   initial?: Mode;
   scheme?: Scheme;
   theme?: ThemeMode;
 }) {
+  const [folder, setFolder] = useState('Inbox');
   const [mode, setMode] = useState<Mode>(initial);
   const [palette, setPalette] = useState(scheme);
   const [tone, setTone] = useState(theme);
@@ -478,7 +482,10 @@ export function ReaderLab({
   const vars = schemeCssFor(palette, tone);
   const keepLightSurface = tone === 'dark' && !THEME_SCHEMES[palette].darkVars;
   const style = {
-    '--paper': keepLightSurface ? c.surface : vars['--card-background'] || c.surface,
+    ...vars,
+    '--paper': keepLightSurface
+      ? c.surface
+      : vars['--card-background'] || c.surface,
     '--ink': keepLightSurface
       ? c.text.primary
       : vars['--text-color'] || c.text.primary,
@@ -494,68 +501,79 @@ export function ReaderLab({
   }, [active]);
   return (
     <ThemeProvider theme={design}>
-      <Shell
-        style={style}
-        data-scheme={palette}
-        data-theme={tone}
-        data-mode={mode}
-        data-focus={active !== null}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && active !== null) setActive(null);
-        }}
-      >
-        {active === null && (
-          <div className="toolbar">
-            <strong>
-              Inbox <span className="muted">{messages.length}</span>
-            </strong>
-            <div className="modes">
-              {(Object.keys(modes) as Mode[]).map((m) => (
-                <button
-                  key={m}
-                  aria-pressed={m === mode}
-                  onClick={() => setMode(m)}
-                >
-                  {modes[m]}
-                </button>
-              ))}
-            </div>
-            <div className="palette">
-              <select
-                aria-label="Color scheme"
-                value={palette}
-                onChange={(e) => setPalette(e.target.value as Scheme)}
-              >
-                {THEME_SCHEME_IDS.map((s) => (
-                  <option key={s} value={s}>
-                    {THEME_SCHEMES[s].label}
-                  </option>
-                ))}
-              </select>
-              <button
-                onClick={() => setTone(tone === 'light' ? 'dark' : 'light')}
-              >
-                {tone === 'light' ? 'Dark' : 'Light'}
-              </button>
-            </div>
-          </div>
+      <Workspace style={style}>
+        {integrated && active === null && (
+          <InboxFolders current={folder} select={setFolder} />
         )}
-        <ol ref={list} aria-label="Inbox">
-          {messages.map((_, id) => (
-            <Message
-              key={id}
-              id={id}
-              mode={mode}
-              hidden={active !== null && active !== id}
-              focused={active === id}
-              focus={() => {
-                if (active === null) saved.current = list.current!.scrollTop;
-                setActive(active === null ? id : null);
-              }}
-            />
-          ))}
-        </ol>
-      </Shell>
+        <Shell
+          style={style}
+          data-scheme={palette}
+          data-theme={tone}
+          data-mode={mode}
+          data-focus={active !== null}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && active !== null) setActive(null);
+          }}
+        >
+          {active === null && (
+            <div className="toolbar">
+              <strong>
+                {folder}{' '}
+                <span className="muted">
+                  {folder === 'Inbox' ? messages.length : 0}
+                </span>
+              </strong>
+              <div className="modes">
+                {(Object.keys(modes) as Mode[]).map((m) => (
+                  <button
+                    key={m}
+                    aria-pressed={m === mode}
+                    onClick={() => setMode(m)}
+                  >
+                    {modes[m]}
+                  </button>
+                ))}
+              </div>
+              <div className="palette">
+                <select
+                  aria-label="Color scheme"
+                  value={palette}
+                  onChange={(e) => setPalette(e.target.value as Scheme)}
+                >
+                  {THEME_SCHEME_IDS.map((s) => (
+                    <option key={s} value={s}>
+                      {THEME_SCHEMES[s].label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => setTone(tone === 'light' ? 'dark' : 'light')}
+                >
+                  {tone === 'light' ? 'Dark' : 'Light'}
+                </button>
+              </div>
+            </div>
+          )}
+          {folder !== 'Inbox' && <p role="status">This folder is empty.</p>}
+          <ol key={folder} ref={list} aria-label={folder}>
+            {folder === 'Inbox' &&
+              messages.map((_, id) => (
+                <Message
+                  key={id}
+                  id={id}
+                  mode={mode}
+                  hidden={active !== null && active !== id}
+                  focused={active === id}
+                  focus={() => {
+                    if (active === null)
+                      saved.current = list.current!.scrollTop;
+                    setActive(active === null ? id : null);
+                  }}
+                />
+              ))}
+          </ol>
+        </Shell>
+      </Workspace>
     </ThemeProvider>
   );
 }
