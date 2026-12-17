@@ -13,12 +13,14 @@ export default {
 function Comparison({
   integrated,
   initial,
+  scheme,
+  theme,
 }: {
   integrated?: boolean;
   initial: 'classic' | 'adaptive' | 'focus';
+  scheme: ReturnType<typeof storyAppearance>['scheme'];
+  theme: ReturnType<typeof storyAppearance>['theme'];
 }) {
-  const [globals] = useGlobals();
-  const { scheme, theme } = storyAppearance(globals);
   return (
     <ReaderLab
       integrated={integrated}
@@ -31,9 +33,12 @@ function Comparison({
 }
 
 function comparison(initial: 'classic' | 'adaptive' | 'focus'): StoryObj {
-  return {
-    render: () => <Comparison initial={initial} />,
-  };
+  function Render() {
+    const [globals] = useGlobals();
+    const { scheme, theme } = storyAppearance(globals);
+    return <Comparison initial={initial} scheme={scheme} theme={theme} />;
+  }
+  return { render: Render };
 }
 
 export const Classic: StoryObj = comparison('classic');
@@ -42,7 +47,13 @@ export const AdaptiveFocus: StoryObj = comparison('focus');
 
 export const IntegratedInbox: StoryObj = {
   tags: ['interaction'],
-  render: () => <Comparison initial="focus" integrated />,
+  render: function Render() {
+    const [globals] = useGlobals();
+    const { scheme, theme } = storyAppearance(globals);
+    return (
+      <Comparison initial="focus" integrated scheme={scheme} theme={theme} />
+    );
+  },
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     if (!window.matchMedia('(min-width: 881px)').matches) return;
