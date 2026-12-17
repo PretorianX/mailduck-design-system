@@ -411,12 +411,12 @@ function Message({
                   {long &&
                     chapters.map(([title, copy], i) => (
                       <section key={title}>
-                        <h3>
+                        <h2>
                           <span className="muted">
                             {String(i + 1).padStart(2, '0')}
                           </span>
                           {title}
-                        </h3>
+                        </h2>
                         <p>{copy}</p>
                       </section>
                     ))}

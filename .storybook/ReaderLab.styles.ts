@@ -331,7 +331,7 @@ export const Shell = styled.main`
       ${({ theme }) => theme.typography.fontFamily.serif};
     margin: 12px 0;
   }
-  h3 {
+  h2 {
     margin: 24px 0 6px;
     font-size: 17px;
   }
