@@ -3,14 +3,12 @@ import { darkTheme, lightTheme } from './theme';
 import { getTheme } from './getTheme';
 import type { Theme } from './theme';
 
-function isWhite(color: string): boolean {
-  const value = color.trim().toLowerCase();
-  return value === '#fff' || value === '#ffffff';
-}
-
 function primaryButtonFills(theme: Theme): string[] {
   const normal = [theme.colors.primaryGradientStart, theme.colors.primary];
-  if (isWhite(theme.colors.onPrimary)) {
+  if (
+    contrastRatio(theme.colors.onPrimary, theme.colors.primaryDark) >=
+    WCAG_AA_NORMAL
+  ) {
     return [...normal, theme.colors.primaryDark];
   }
   return normal;

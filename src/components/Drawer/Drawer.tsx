@@ -91,8 +91,31 @@ const Body = styled.div`
   flex: 1;
 `;
 
+const OUTSIDE_DIALOG_SELECTOR =
+  '[role="dialog"][aria-modal="true"], [role="alertdialog"]';
+
 function resolveWidth(width: DrawerWidth): string {
   return WIDTHS[width] ?? width;
+}
+
+function isOutsideDialog(element: Element, panel: HTMLElement): boolean {
+  return element !== panel && !panel.contains(element);
+}
+
+function hasBlockingOverlay(panel: HTMLElement): boolean {
+  const dialogs = document.querySelectorAll(OUTSIDE_DIALOG_SELECTOR);
+  const active = document.activeElement;
+  for (const dialog of dialogs) {
+    if (!(dialog instanceof HTMLElement) || !isOutsideDialog(dialog, panel)) {
+      continue;
+    }
+    const later = Boolean(
+      panel.compareDocumentPosition(dialog) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const holdsFocus = active instanceof Node && dialog.contains(active);
+    if (later || holdsFocus) return true;
+  }
+  return false;
 }
 
 export function Drawer({
@@ -107,6 +130,7 @@ export function Drawer({
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  const backdropPressRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -124,6 +148,8 @@ export function Drawer({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (event.defaultPrevented) return;
+        if (panelRef.current && hasBlockingOverlay(panelRef.current)) return;
         onCloseRef.current();
         return;
       }
@@ -142,7 +168,21 @@ export function Drawer({
   return createPortal(
     <Backdrop
       data-testid="drawer-backdrop"
-      onClick={() => onCloseRef.current()}
+      onMouseDown={(event) => {
+        backdropPressRef.current = event.target === event.currentTarget;
+      }}
+      onPointerDown={(event) => {
+        backdropPressRef.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (
+          backdropPressRef.current &&
+          event.target === event.currentTarget
+        ) {
+          onCloseRef.current();
+        }
+        backdropPressRef.current = false;
+      }}
     >
       <Panel
         ref={panelRef}

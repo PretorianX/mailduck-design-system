@@ -27,6 +27,7 @@ export interface TableProps<T> {
   rowKey: (row: T, index: number) => string;
   density?: TableDensity;
   stickyHeader?: boolean;
+  maxHeight?: string;
   loading?: boolean;
   empty?: ReactNode;
   sortKey?: string;
@@ -36,12 +37,19 @@ export interface TableProps<T> {
   caption?: string;
 }
 
-const Wrapper = styled.div`
+const Wrapper = styled.div<{ $maxHeight?: string }>`
   width: 100%;
   overflow-x: auto;
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.xl};
   background: ${({ theme }) => theme.colors.surface};
+
+  ${({ $maxHeight }) =>
+    $maxHeight &&
+    css`
+      overflow: auto;
+      max-height: ${$maxHeight};
+    `}
 `;
 
 const StyledTable = styled.table`
@@ -133,7 +141,7 @@ const StateCell = styled.td`
 `;
 
 const INTERACTIVE_SELECTOR =
-  'button, a, input, select, textarea, [role="button"], [role="link"], [contenteditable="true"]';
+  'button, a, input, select, textarea, label, [role="button"], [role="link"], [contenteditable="true"]';
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest(INTERACTIVE_SELECTOR));
@@ -159,6 +167,7 @@ export function Table<T>({
   rowKey,
   density = 'default',
   stickyHeader = false,
+  maxHeight,
   loading = false,
   empty,
   sortKey,
@@ -199,8 +208,10 @@ export function Table<T>({
     onRowActivate(row, index);
   };
 
+  const scrollMaxHeight = stickyHeader ? (maxHeight ?? '70vh') : undefined;
+
   return (
-    <Wrapper>
+    <Wrapper $maxHeight={scrollMaxHeight}>
       <StyledTable>
         {caption ? <Caption>{caption}</Caption> : null}
         <thead>

@@ -92,4 +92,35 @@ describe('Button', () => {
     expect(button).toHaveStyleRule('color', '#142b1a');
     expect(button).toHaveStyleRule('text-shadow', 'none');
   });
+
+  it('keeps Pure Email dark hover and active fills on primaryDark', () => {
+    const theme = getTheme('pure-email', 'dark');
+    render(
+      <ThemeProvider theme={theme}>
+        <Button>Save</Button>
+      </ThemeProvider>,
+    );
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).toHaveStyleRule(
+      'background',
+      `linear-gradient(180deg, ${theme.colors.primaryGradientStart} 0%, ${theme.colors.primaryDark} 100%)`,
+      { modifier: '&:hover:not(:disabled)' },
+    );
+    expect(button).toHaveStyleRule('background', theme.colors.primaryDark, {
+      modifier: '&:active:not(:disabled)',
+    });
+  });
+
+  it('keeps orange scheme hover on primary when primaryDark fails contrast', () => {
+    renderWithTheme(<Button>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).toHaveStyleRule(
+      'background',
+      `linear-gradient(180deg, ${lightTheme.colors.primary} 0%, ${lightTheme.colors.primary} 100%)`,
+      { modifier: '&:hover:not(:disabled)' },
+    );
+    expect(button).toHaveStyleRule('background', lightTheme.colors.primary, {
+      modifier: '&:active:not(:disabled)',
+    });
+  });
 });

@@ -37,7 +37,9 @@ describe('Drawer', () => {
       </Drawer>,
     );
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.click(screen.getByTestId('drawer-backdrop'));
+    const backdrop = screen.getByTestId('drawer-backdrop');
+    fireEvent.mouseDown(backdrop);
+    fireEvent.click(backdrop);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(3);
   });
@@ -150,6 +152,105 @@ describe('Drawer', () => {
     );
     expect(document.body.style.overflow).toBe('auto');
     document.body.style.overflow = '';
+  });
+
+  it('does not close on Escape when the event is already handled', () => {
+    const onClose = jest.fn();
+    renderWithTheme(
+      <Drawer open onClose={onClose} title="Details">
+        Body
+      </Drawer>,
+    );
+    const event = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    event.preventDefault();
+    document.dispatchEvent(event);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('does not close on Escape when a later modal dialog is open', () => {
+    const onClose = jest.fn();
+    renderWithTheme(
+      <Drawer open onClose={onClose} title="Details">
+        Body
+      </Drawer>,
+    );
+    const nested = document.createElement('div');
+    nested.setAttribute('role', 'alertdialog');
+    nested.setAttribute('aria-modal', 'true');
+    document.body.appendChild(nested);
+
+    try {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(onClose).not.toHaveBeenCalled();
+    } finally {
+      nested.remove();
+    }
+  });
+
+  it('does not close on Escape when focus is inside another dialog', () => {
+    const onClose = jest.fn();
+    renderWithTheme(
+      <Drawer open onClose={onClose} title="Details">
+        Body
+      </Drawer>,
+    );
+    const nested = document.createElement('div');
+    nested.setAttribute('role', 'dialog');
+    nested.setAttribute('aria-modal', 'true');
+    const action = document.createElement('button');
+    action.textContent = 'Confirm';
+    nested.appendChild(action);
+    document.body.insertBefore(nested, document.body.firstChild);
+    action.focus();
+
+    try {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(onClose).not.toHaveBeenCalled();
+    } finally {
+      nested.remove();
+    }
+  });
+
+  it('does not pull Tab focus back from an outside dialog', () => {
+    renderWithTheme(
+      <Drawer open onClose={jest.fn()} title="Details">
+        <button type="button">Inside</button>
+      </Drawer>,
+    );
+    const nested = document.createElement('div');
+    nested.setAttribute('role', 'dialog');
+    nested.setAttribute('aria-modal', 'true');
+    const first = document.createElement('button');
+    first.textContent = 'Confirm';
+    const last = document.createElement('button');
+    last.textContent = 'Cancel';
+    nested.append(first, last);
+    document.body.appendChild(nested);
+    first.focus();
+
+    try {
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(first).toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Inside' })).not.toHaveFocus();
+    } finally {
+      nested.remove();
+    }
+  });
+
+  it('does not close when a press starts in the panel and ends on the backdrop', () => {
+    const onClose = jest.fn();
+    renderWithTheme(
+      <Drawer open onClose={onClose} title="Details">
+        Body
+      </Drawer>,
+    );
+    fireEvent.mouseDown(screen.getByRole('dialog'));
+    fireEvent.click(screen.getByTestId('drawer-backdrop'));
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('restores body scroll and trigger focus on unmount', () => {

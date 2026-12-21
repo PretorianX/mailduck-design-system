@@ -175,6 +175,62 @@ describe('Table', () => {
     expect(onRowActivate).not.toHaveBeenCalled();
   });
 
+  it('does not activate a row from a nested label', () => {
+    const onRowActivate = jest.fn();
+    renderWithTheme(
+      <Table
+        columns={[
+          {
+            key: 'name',
+            header: 'Name',
+            render: (row: Row) => (
+              <label>
+                <input type="checkbox" />
+                Select {row.name}
+              </label>
+            ),
+          },
+        ]}
+        data={data}
+        rowKey={(row) => row.id}
+        onRowActivate={onRowActivate}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('Select Inbox'));
+    expect(onRowActivate).not.toHaveBeenCalled();
+  });
+
+  it('makes the sticky header wrapper a vertical scroll container', () => {
+    renderWithTheme(
+      <Table
+        columns={columns}
+        data={data}
+        rowKey={(row) => row.id}
+        stickyHeader
+      />,
+    );
+    const wrapper = screen.getByRole('table').parentElement!;
+    expect(wrapper).toHaveStyleRule('overflow', 'auto');
+    expect(wrapper).toHaveStyleRule('max-height', '70vh');
+  });
+
+  it('uses the maxHeight prop for a sticky header', () => {
+    renderWithTheme(
+      <Table
+        columns={columns}
+        data={data}
+        rowKey={(row) => row.id}
+        stickyHeader
+        maxHeight="320px"
+      />,
+    );
+    expect(screen.getByRole('table').parentElement).toHaveStyleRule(
+      'max-height',
+      '320px',
+    );
+  });
+
   it('does not activate a row from a nested text input', () => {
     const onRowActivate = jest.fn();
     renderWithTheme(

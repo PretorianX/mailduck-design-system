@@ -1,5 +1,6 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 import styled, { css } from 'styled-components';
+import { contrastRatio, WCAG_AA_NORMAL } from '../../theme/contrast';
 import { adaptiveColor } from '../../theme/helpers';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -15,6 +16,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 function isWhite(color: string): boolean {
   const value = color.trim().toLowerCase();
   return value === '#fff' || value === '#ffffff';
+}
+
+function canUsePrimaryDark(onPrimary: string, primaryDark: string): boolean {
+  return contrastRatio(onPrimary, primaryDark) >= WCAG_AA_NORMAL;
 }
 
 const sizeStyles = {
@@ -46,7 +51,7 @@ const variantStyles = {
 
     &:hover:not(:disabled) {
       background: ${({ theme }) =>
-        isWhite(theme.colors.onPrimary)
+        canUsePrimaryDark(theme.colors.onPrimary, theme.colors.primaryDark)
           ? `linear-gradient(180deg, ${theme.colors.primaryGradientStart} 0%, ${theme.colors.primaryDark} 100%)`
           : `linear-gradient(180deg, ${theme.colors.primary} 0%, ${theme.colors.primary} 100%)`};
       box-shadow: 0 4px 12px ${({ theme }) => theme.colors.primaryGlow}, inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -56,7 +61,7 @@ const variantStyles = {
     &:active:not(:disabled) {
       transform: translateY(0);
       background: ${({ theme }) =>
-        isWhite(theme.colors.onPrimary)
+        canUsePrimaryDark(theme.colors.onPrimary, theme.colors.primaryDark)
           ? theme.colors.primaryDark
           : theme.colors.primary};
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);

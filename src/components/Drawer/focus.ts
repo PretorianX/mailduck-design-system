@@ -13,11 +13,22 @@ export function getFocusableElements(root: HTMLElement): HTMLElement[] {
   );
 }
 
+const OUTSIDE_DIALOG_SELECTOR =
+  '[role="dialog"][aria-modal="true"], [role="alertdialog"]';
+
+function isFocusInOutsideDialog(panel: HTMLElement): boolean {
+  const active = document.activeElement;
+  if (!(active instanceof Element)) return false;
+  const dialog = active.closest(OUTSIDE_DIALOG_SELECTOR);
+  return Boolean(dialog && dialog !== panel && !panel.contains(dialog));
+}
+
 export function trapTabKey(
   event: KeyboardEvent,
   panel: HTMLElement,
 ): void {
   if (event.key !== 'Tab') return;
+  if (isFocusInOutsideDialog(panel)) return;
 
   const focusable = getFocusableElements(panel);
   if (focusable.length === 0) {
