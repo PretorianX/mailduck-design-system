@@ -97,7 +97,16 @@ const ConfirmButton = styled.button<{ $variant: 'default' | 'danger' }>`
           color: ${({ theme }) => theme.colors.onPrimary};
 
           &:hover {
-            background: ${({ theme }) => theme.colors.primaryDark};
+            background: ${({ theme }) =>
+              theme.colors.onPrimary.toLowerCase() === '#ffffff' ||
+              theme.colors.onPrimary.toLowerCase() === '#fff'
+                ? theme.colors.primaryDark
+                : theme.colors.primary};
+            filter: ${({ theme }) =>
+              theme.colors.onPrimary.toLowerCase() === '#ffffff' ||
+              theme.colors.onPrimary.toLowerCase() === '#fff'
+                ? 'none'
+                : 'brightness(0.96)'};
           }
         `}
 `;

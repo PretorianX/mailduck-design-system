@@ -1,5 +1,6 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 import styled, { css } from 'styled-components';
+import { contrastRatio, WCAG_AA_NORMAL } from '../../theme/contrast';
 import { adaptiveColor } from '../../theme/helpers';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -15,6 +16,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 function isWhite(color: string): boolean {
   const value = color.trim().toLowerCase();
   return value === '#fff' || value === '#ffffff';
+}
+
+function canUsePrimaryDark(onPrimary: string, primaryDark: string): boolean {
+  return contrastRatio(onPrimary, primaryDark) >= WCAG_AA_NORMAL;
 }
 
 const sizeStyles = {
@@ -37,7 +42,7 @@ const sizeStyles = {
 
 const variantStyles = {
   primary: css`
-    background: linear-gradient(180deg, ${({ theme }) => theme.colors.brand.duckOrangeLight} 0%, ${({ theme }) => theme.colors.primary} 100%);
+    background: linear-gradient(180deg, ${({ theme }) => theme.colors.primaryGradientStart} 0%, ${({ theme }) => theme.colors.primary} 100%);
     color: ${({ theme }) => theme.colors.onPrimary};
     border: 1px solid transparent;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -45,14 +50,20 @@ const variantStyles = {
       isWhite(theme.colors.onPrimary) ? '0 1px 1px rgba(0, 0, 0, 0.2)' : 'none'};
 
     &:hover:not(:disabled) {
-      background: linear-gradient(180deg, ${({ theme }) => theme.colors.brand.duckOrangeLight} 0%, ${({ theme }) => theme.colors.primaryDark} 100%);
+      background: ${({ theme }) =>
+        canUsePrimaryDark(theme.colors.onPrimary, theme.colors.primaryDark)
+          ? `linear-gradient(180deg, ${theme.colors.primaryGradientStart} 0%, ${theme.colors.primaryDark} 100%)`
+          : `linear-gradient(180deg, ${theme.colors.primary} 0%, ${theme.colors.primary} 100%)`};
       box-shadow: 0 4px 12px ${({ theme }) => theme.colors.primaryGlow}, inset 0 1px 0 rgba(255, 255, 255, 0.3);
       transform: translateY(-1px);
     }
 
     &:active:not(:disabled) {
       transform: translateY(0);
-      background: ${({ theme }) => theme.colors.primaryDark};
+      background: ${({ theme }) =>
+        canUsePrimaryDark(theme.colors.onPrimary, theme.colors.primaryDark)
+          ? theme.colors.primaryDark
+          : theme.colors.primary};
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
     }
   `,

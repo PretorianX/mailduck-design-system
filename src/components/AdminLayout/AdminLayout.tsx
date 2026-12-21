@@ -9,10 +9,19 @@ export interface AdminLayoutProps {
   sidebar: ReactNode;
   /** Collapsed sidebar content (e.g. NavRail). Visible on md–lg tablet breakpoint. */
   sidebarCollapsed?: ReactNode;
+  /**
+   * Header slot. Wire the mobile menu with Header `mobileActions`:
+   * a menu IconButton calls `onMobileOpenChange(true)`.
+   * Put `BrandIcon` in the Header `logo` slot.
+   */
   header?: ReactNode;
   children: ReactNode;
-  /** When true, opens the mobile menu (bottom sheet) with sidebar content. Same pattern as UserSpaceLayout. */
+  /**
+   * When true, opens the mobile menu (bottom sheet) with sidebar content.
+   * Drive this from Header `mobileActions`. Same pattern as UserSpaceLayout.
+   */
   mobileOpen?: boolean;
+  /** Called with `false` when the sheet closes, and with `true` from the menu button. */
   onMobileOpenChange?: (open: boolean) => void;
   /** Title for the mobile menu sheet. */
   mobileMenuTitle?: string;

@@ -4,6 +4,10 @@ import { media } from '../../tokens/breakpoints';
 import { adaptiveColor } from '../../theme/helpers';
 
 export interface HeaderProps {
+  /**
+   * Brand slot. Typical admin wiring:
+   * `<><BrandIcon src="..." alt="" /> <HeaderBrandName>Admin</HeaderBrandName></>`
+   */
   logo: ReactNode;
   /** When set, the logo is wrapped in a link to this href (e.g. "/" for home). */
   logoHref?: string;
@@ -11,7 +15,11 @@ export interface HeaderProps {
   nav?: ReactNode;
   /** Actions shown on desktop. If mobileActions is also provided, these hide on mobile. */
   actions?: ReactNode;
-  /** Compact actions for mobile (e.g. hamburger). When set, desktop `actions` hide on mobile. */
+  /**
+   * Compact actions for mobile (hamburger). When set, desktop `actions` hide on mobile.
+   * Pair with AdminLayout `mobileOpen` / `onMobileOpenChange`:
+   * `<IconButton aria-label="Menu" onClick={() => setMobileOpen(true)} />`
+   */
   mobileActions?: ReactNode;
   sticky?: boolean;
 }
@@ -137,7 +145,7 @@ const MobileActions = styled.div`
   }
 `;
 
-/** Rounded brand icon for use inside the `logo` slot. */
+/** Rounded brand icon for use inside the Header `logo` slot. */
 export const BrandIcon = styled.img`
   display: block;
   width: 28px;

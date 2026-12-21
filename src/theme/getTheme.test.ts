@@ -76,16 +76,35 @@ describe('getTheme', () => {
     expect(theme.colors.text.primary).toBe('#ccd6e0');
   });
 
-  it('keeps white text on primary, the compact rail and the flush workspace elsewhere', () => {
+  it('keeps the compact rail and the flush workspace elsewhere', () => {
     for (const id of ['duck', 'duck2', 'paper', 'mono'] as const) {
       for (const mode of ['light', 'dark'] as const) {
         const theme = getTheme(id, mode);
-        expect(theme.colors.onPrimary).toBe('#FFFFFF');
         expect(theme.colors.primaryGlow).toBe('rgba(220, 122, 42, 0.25)');
         expect(theme.layout).toEqual({ navRail: 'compact', workspace: 'flush' });
         expect(theme.typography.fontFamily.sans).toContain('Google Sans');
       }
     }
+  });
+
+  it('uses dark text on duck and duck2 primary fills', () => {
+    for (const id of ['duck', 'duck2'] as const) {
+      for (const mode of ['light', 'dark'] as const) {
+        expect(getTheme(id, mode).colors.onPrimary).toBe('#1A120C');
+      }
+    }
+  });
+
+  it('keeps white text on paper and mono primary fills', () => {
+    expect(getTheme('paper', 'light').colors.onPrimary).toBe('#FFFFFF');
+    expect(getTheme('mono', 'light').colors.onPrimary).toBe('#FFFFFF');
+  });
+
+  it('keeps the paper brand amber for avatars and uses a teal button gradient', () => {
+    const theme = getTheme('paper', 'light');
+    expect(theme.colors.brand.duckOrange).toBe('#d4940a');
+    expect(theme.colors.brand.duckOrangeLight).toBe('#e6a81c');
+    expect(theme.colors.primaryGradientStart).toBe('#0f766e');
   });
 
   it('falls back unknown schemes to duck', () => {
