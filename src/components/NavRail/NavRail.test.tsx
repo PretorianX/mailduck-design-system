@@ -1,11 +1,15 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
-import { lightTheme } from '../../theme/theme';
+import { contrastRatio, WCAG_AA_NORMAL } from '../../theme/contrast';
+import { darkTheme, lightTheme } from '../../theme/theme';
 import { getTheme } from '../../theme/getTheme';
 import { NavRail } from './NavRail';
 
-function renderWithTheme(ui: React.ReactElement) {
-  return render(<ThemeProvider theme={lightTheme}>{ui}</ThemeProvider>);
+function renderWithTheme(
+  ui: React.ReactElement,
+  theme: typeof lightTheme | typeof darkTheme = lightTheme,
+) {
+  return render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 }
 
 const mockItems = [
@@ -122,5 +126,31 @@ describe('NavRail', () => {
     expect(toggle).not.toHaveAttribute('aria-current');
     fireEvent.click(toggle);
     expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses dark-mode-safe active colors without the light primaryLight slab', () => {
+    renderWithTheme(
+      <NavRail items={mockItems} activeId="sent" onSelect={jest.fn()} />,
+      darkTheme,
+    );
+
+    const active = screen.getByRole('button', { name: 'Sent' });
+    expect(active).toHaveStyleRule('background', 'rgba(220, 122, 42, 0.16)');
+    expect(active).toHaveStyleRule('color', darkTheme.colors.text.primary);
+    expect(active).not.toHaveStyleRule(
+      'background',
+      darkTheme.colors.primaryLight,
+    );
+    expect(active).toHaveStyleRule(
+      'outline',
+      `3px solid ${darkTheme.colors.primary}`,
+      { modifier: ':focus-visible' },
+    );
+    expect(
+      contrastRatio(darkTheme.colors.text.primary, '#111827'),
+    ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+    expect(
+      contrastRatio(darkTheme.colors.text.primary, '#1F2937'),
+    ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
   });
 });

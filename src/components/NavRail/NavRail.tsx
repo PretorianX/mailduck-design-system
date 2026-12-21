@@ -41,6 +41,7 @@ const StyledNav = styled.nav<{ $variant: NavRailVariant }>`
   display: flex;
   flex-direction: column;
   align-items: center;
+  color: ${({ theme }) => theme.colors.text.primary};
   border-right: 1px solid ${({ theme }) => theme.colors.border};
 
   ${({ $variant }) =>
@@ -72,11 +73,19 @@ const LogoSlot = styled.div<{ $variant: NavRailVariant }>`
 `;
 
 const StyledButton = styled.button<{ $active: boolean; $variant: NavRailVariant }>`
-  border: 1px solid transparent;
+  border: 1px solid
+    ${({ theme, $active }) =>
+      $active
+        ? adaptiveColor(theme, theme.colors.primaryDark, theme.colors.primary)
+        : 'transparent'};
   background: ${({ theme, $active }) =>
-    $active ? theme.colors.primaryLight : 'transparent'};
+    $active
+      ? adaptiveColor(theme, theme.colors.primaryLight, 'rgba(220, 122, 42, 0.16)')
+      : 'transparent'};
   color: ${({ theme, $active }) =>
-    $active ? theme.colors.primaryDark : theme.colors.text.secondary};
+    $active
+      ? adaptiveColor(theme, theme.colors.onPrimary, theme.colors.text.primary)
+      : theme.colors.text.secondary};
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -106,13 +115,13 @@ const StyledButton = styled.button<{ $active: boolean; $variant: NavRailVariant 
   &:hover {
     background: ${({ theme, $active, $variant }) =>
       $active || $variant === 'labeled'
-        ? theme.colors.primaryLight
+        ? adaptiveColor(theme, theme.colors.primaryLight, 'rgba(220, 122, 42, 0.16)')
         : adaptiveColor(theme, 'rgba(255,255,255,0.62)', 'rgba(255,255,255,0.06)')};
   }
 
   &:focus-visible {
-    outline: 3px solid ${({ theme }) => theme.colors.primaryLight};
-    outline-offset: 3px;
+    outline: 3px solid ${({ theme }) => adaptiveColor(theme, theme.colors.primaryDark, theme.colors.primary)};
+    outline-offset: 2px;
   }
 `;
 

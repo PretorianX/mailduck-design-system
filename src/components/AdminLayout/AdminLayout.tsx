@@ -39,6 +39,7 @@ const LayoutRoot = styled.div`
     'main';
   height: 100vh;
   background: ${({ theme }) => theme.colors.background};
+  color: ${({ theme }) => theme.colors.text.primary};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
 
   ${media.md} {
@@ -99,6 +100,8 @@ const ExpandedContent = styled.div`
 
 const Main = styled.main`
   grid-area: main;
+  min-width: 0;
+  overflow-x: auto;
   overflow-y: auto;
   padding: ${({ theme }) => theme.spacing.lg};
   background: ${({ theme }) => theme.colors.background};
