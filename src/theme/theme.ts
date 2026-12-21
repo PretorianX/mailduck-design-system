@@ -40,7 +40,8 @@ export const lightTheme = {
     primary: colors.primary,
     primaryLight: colors.primaryLight,
     primaryDark: colors.primaryDark,
-    onPrimary: colors.white,
+    onPrimary: '#1A120C',
+    primaryGradientStart: colors.brand.duckOrangeLight,
     primaryGlow: PRIMARY_GLOW,
     secondary: colors.secondary,
     secondaryLight: colors.secondaryLight,
@@ -63,10 +64,14 @@ export const lightTheme = {
     danger: colors.danger,
     background: colors.background.light,
     surface: colors.surface.light,
+    surfaceHover: colors.gray[100],
+    track: colors.gray[200],
+    meterFill: colors.primaryDark,
     overlay: colors.overlay,
     text: {
       primary: colors.text.light.primary,
       secondary: colors.text.light.secondary,
+      muted: colors.text.light.secondary,
       disabled: colors.text.light.disabled,
     },
     border: colors.border.light,
@@ -83,7 +88,8 @@ export const darkTheme = {
     primary: colors.primary,
     primaryLight: colors.primaryLight,
     primaryDark: colors.primaryDark,
-    onPrimary: colors.white,
+    onPrimary: '#1A120C',
+    primaryGradientStart: colors.brand.duckOrangeLight,
     primaryGlow: PRIMARY_GLOW,
     secondary: colors.secondary,
     secondaryLight: colors.secondaryLight,
@@ -106,10 +112,14 @@ export const darkTheme = {
     danger: colors.danger,
     background: colors.background.dark,
     surface: colors.surface.dark,
+    surfaceHover: colors.gray[800],
+    track: colors.gray[800],
+    meterFill: colors.primary,
     overlay: colors.overlay,
     text: {
       primary: colors.text.dark.primary,
       secondary: colors.text.dark.secondary,
+      muted: colors.text.dark.secondary,
       disabled: colors.text.dark.disabled,
     },
     border: colors.border.dark,
@@ -128,6 +138,8 @@ interface ThemeColors {
   primaryDark: string;
   /** Text and icons drawn on top of `primary`. */
   onPrimary: string;
+  /** First stop of the primary button gradient. */
+  primaryGradientStart: string;
   /** Glow under a hovered primary button. */
   primaryGlow: string;
   secondary: string;
@@ -151,8 +163,11 @@ interface ThemeColors {
   danger: LightTheme['colors']['danger'];
   background: string;
   surface: string;
+  surfaceHover: string;
+  track: string;
+  meterFill: string;
   overlay: string;
-  text: { primary: string; secondary: string; disabled: string };
+  text: { primary: string; secondary: string; muted: string; disabled: string };
   border: string;
   gray: Record<keyof LightTheme['colors']['gray'], string>;
   brand: {

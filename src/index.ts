@@ -128,6 +128,34 @@ export type {
 export { Modal } from './components/Modal';
 export type { ModalProps } from './components/Modal';
 
+export { Drawer } from './components/Drawer';
+export type { DrawerProps, DrawerWidth } from './components/Drawer';
+
+export { Table, DataTable } from './components/Table';
+export type {
+  TableProps,
+  TableColumn,
+  TableAlign,
+  TableDensity,
+  TableSortDirection,
+} from './components/Table';
+
+export { SegmentedControl } from './components/SegmentedControl';
+export type {
+  SegmentedControlProps,
+  SegmentedControlOption,
+  SegmentedControlSize,
+} from './components/SegmentedControl';
+
+export { Tabs } from './components/Tabs';
+export type { TabsProps, TabItem } from './components/Tabs';
+
+export { Pagination } from './components/Pagination';
+export type { PaginationProps } from './components/Pagination';
+
+export { Meter, ProgressBar } from './components/Meter';
+export type { MeterProps, MeterTone, MeterSize } from './components/Meter';
+
 export { MobileMenu } from './components/MobileMenu';
 export type { MobileMenuProps } from './components/MobileMenu';
 

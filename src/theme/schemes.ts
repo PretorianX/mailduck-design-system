@@ -23,6 +23,8 @@ export type SchemeColorOverlay = {
   primaryDark?: string;
   /** Text on `primary`. Defaults to white. */
   onPrimary?: string;
+  /** First stop of the primary button gradient. */
+  primaryGradientStart?: string;
   /** Glow under a hovered primary button. */
   primaryGlow?: string;
   secondary?: string;
@@ -31,8 +33,11 @@ export type SchemeColorOverlay = {
   accentDark?: string;
   background?: string;
   surface?: string;
+  surfaceHover?: string;
+  track?: string;
+  meterFill?: string;
   border?: string;
-  text?: { primary?: string; secondary?: string; disabled?: string };
+  text?: { primary?: string; secondary?: string; muted?: string; disabled?: string };
   /** Neutral scale, 50 (lightest role) to 900. */
   gray?: Partial<Record<50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900, string>>;
   brand?: {
@@ -138,10 +143,11 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
       primary: '#f4a261',
       primaryLight: '#f7b27d',
       primaryDark: '#b45309',
+      onPrimary: '#1A120C',
       background: '#f5f7fa',
       surface: '#ffffff',
       border: 'rgba(0,0,0,0.06)',
-      text: { primary: '#34485e', secondary: '#6b7c93' },
+      text: { primary: '#34485e', secondary: '#6b7c93', muted: '#4f6278' },
       brand: {
         duckOrange: '#f4a261',
         duckOrangeLight: '#f7b27d',
@@ -155,10 +161,13 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
       primary: '#f4a261',
       primaryLight: '#f7b27d',
       primaryDark: '#d4874a',
+      onPrimary: '#1A120C',
       background: '#0d1b2a',
       surface: '#1b263b',
+      surfaceHover: '#243044',
+      track: '#243044',
       border: 'rgba(255,255,255,0.06)',
-      text: { primary: '#ccd6e0', secondary: '#7a8ca7' },
+      text: { primary: '#ccd6e0', secondary: '#7a8ca7', muted: '#9aabc0' },
       brand: {
         duckOrange: '#f4a261',
         duckOrangeLight: '#f7b27d',
@@ -304,6 +313,8 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
       accentDark: '#b7df9c',
       background: '#101712',
       surface: '#18201b',
+      surfaceHover: '#1d2821',
+      track: '#303e33',
       border: '#303e33',
       text: { primary: '#e5ede6', secondary: '#a2afa5', disabled: '#6f7d73' },
       gray: {
@@ -360,6 +371,8 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
       primary: '#0f766e',
       primaryLight: '#fff3c4',
       primaryDark: '#0d5f58',
+      onPrimary: '#FFFFFF',
+      primaryGradientStart: '#0f766e',
       background: '#f6f1e7',
       surface: '#fffaf2',
       border: 'rgba(0, 0, 0, 0.12)',
@@ -401,6 +414,8 @@ export const THEME_SCHEMES: Record<ThemeSchemeId, SchemeDefinition> = {
       primary: '#2563eb',
       primaryLight: '#dbeafe',
       primaryDark: '#1d4ed8',
+      onPrimary: '#FFFFFF',
+      primaryGradientStart: '#2563eb',
       brand: {
         duckOrange: '#2563eb',
         duckOrangeLight: '#3b82f6',

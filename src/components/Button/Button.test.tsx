@@ -58,7 +58,7 @@ describe('Button', () => {
 
     expect(screen.getByRole('button')).toHaveStyleRule(
       'background',
-      `linear-gradient(180deg, ${lightTheme.colors.brand.duckOrangeLight} 0%, ${lightTheme.colors.primary} 100%)`,
+      `linear-gradient(180deg, ${lightTheme.colors.primaryGradientStart} 0%, ${lightTheme.colors.primary} 100%)`,
     );
   });
 
@@ -75,11 +75,11 @@ describe('Button', () => {
     );
   });
 
-  it('draws white text on the primary button by default', () => {
+  it('draws high-contrast dark text on the primary button by default', () => {
     renderWithTheme(<Button>Save</Button>);
     const button = screen.getByRole('button', { name: 'Save' });
-    expect(button).toHaveStyleRule('color', '#FFFFFF');
-    expect(button).toHaveStyleRule('text-shadow', '0 1px 1px rgba(0, 0, 0, 0.2)');
+    expect(button).toHaveStyleRule('color', '#1A120C');
+    expect(button).toHaveStyleRule('text-shadow', 'none');
   });
 
   it('uses the scheme on-primary colour, without the text shadow, for dark text', () => {

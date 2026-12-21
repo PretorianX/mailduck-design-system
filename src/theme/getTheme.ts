@@ -17,9 +17,33 @@ export type SchemedTheme = Theme & {
   scheme: ThemeSchemeId;
 };
 
-function applyOverlay(base: Theme, overlay?: SchemeColorOverlay): Theme {
-  if (!overlay) return base;
+function withDerivedTokens(theme: Theme, overlay?: SchemeColorOverlay): Theme {
+  const light = theme.mode !== 'dark';
   return {
+    ...theme,
+    colors: {
+      ...theme.colors,
+      text: {
+        ...theme.colors.text,
+        muted: overlay?.text?.muted ?? theme.colors.text.secondary,
+      },
+      surfaceHover:
+        overlay?.surfaceHover ??
+        (light ? theme.colors.gray[100] : theme.colors.surfaceHover),
+      track:
+        overlay?.track ?? (light ? theme.colors.gray[200] : theme.colors.track),
+      meterFill:
+        overlay?.meterFill ??
+        (light ? theme.colors.primaryDark : theme.colors.primary),
+      primaryGradientStart:
+        overlay?.primaryGradientStart ?? theme.colors.brand.duckOrangeLight,
+    },
+  };
+}
+
+function applyOverlay(base: Theme, overlay?: SchemeColorOverlay): Theme {
+  if (!overlay) return withDerivedTokens(base);
+  return withDerivedTokens({
     ...base,
     colors: {
       ...base.colors,
@@ -27,6 +51,9 @@ function applyOverlay(base: Theme, overlay?: SchemeColorOverlay): Theme {
       ...(overlay.primaryLight !== undefined ? { primaryLight: overlay.primaryLight } : {}),
       ...(overlay.primaryDark !== undefined ? { primaryDark: overlay.primaryDark } : {}),
       ...(overlay.onPrimary !== undefined ? { onPrimary: overlay.onPrimary } : {}),
+      ...(overlay.primaryGradientStart !== undefined
+        ? { primaryGradientStart: overlay.primaryGradientStart }
+        : {}),
       ...(overlay.primaryGlow !== undefined ? { primaryGlow: overlay.primaryGlow } : {}),
       ...(overlay.secondary !== undefined ? { secondary: overlay.secondary } : {}),
       ...(overlay.accent !== undefined ? { accent: overlay.accent } : {}),
@@ -34,6 +61,9 @@ function applyOverlay(base: Theme, overlay?: SchemeColorOverlay): Theme {
       ...(overlay.accentDark !== undefined ? { accentDark: overlay.accentDark } : {}),
       ...(overlay.background !== undefined ? { background: overlay.background } : {}),
       ...(overlay.surface !== undefined ? { surface: overlay.surface } : {}),
+      ...(overlay.surfaceHover !== undefined ? { surfaceHover: overlay.surfaceHover } : {}),
+      ...(overlay.track !== undefined ? { track: overlay.track } : {}),
+      ...(overlay.meterFill !== undefined ? { meterFill: overlay.meterFill } : {}),
       ...(overlay.border !== undefined ? { border: overlay.border } : {}),
       text: {
         ...base.colors.text,
@@ -52,7 +82,7 @@ function applyOverlay(base: Theme, overlay?: SchemeColorOverlay): Theme {
       ...base.brand,
       ...(overlay.brand ?? {}),
     },
-  };
+  }, overlay);
 }
 
 export function getTheme(scheme: ThemeSchemeId | string, mode: ThemeMode): SchemedTheme {

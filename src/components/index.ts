@@ -123,6 +123,34 @@ export type {
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 
+export { Drawer } from './Drawer';
+export type { DrawerProps, DrawerWidth } from './Drawer';
+
+export { Table, DataTable } from './Table';
+export type {
+  TableProps,
+  TableColumn,
+  TableAlign,
+  TableDensity,
+  TableSortDirection,
+} from './Table';
+
+export { SegmentedControl } from './SegmentedControl';
+export type {
+  SegmentedControlProps,
+  SegmentedControlOption,
+  SegmentedControlSize,
+} from './SegmentedControl';
+
+export { Tabs } from './Tabs';
+export type { TabsProps, TabItem } from './Tabs';
+
+export { Pagination } from './Pagination';
+export type { PaginationProps } from './Pagination';
+
+export { Meter, ProgressBar } from './Meter';
+export type { MeterProps, MeterTone, MeterSize } from './Meter';
+
 export { MobileMenu } from './MobileMenu';
 export type { MobileMenuProps } from './MobileMenu';
 

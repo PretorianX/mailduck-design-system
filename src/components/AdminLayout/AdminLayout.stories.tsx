@@ -62,7 +62,15 @@ const ContentBlock = ({ title }: { title: string }) => (
 const meta: Meta<typeof AdminLayout> = {
   title: 'Layouts/AdminLayout',
   component: AdminLayout,
-  parameters: { layout: 'fullscreen' },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'Wire the mobile menu with `mobileOpen` and `onMobileOpenChange`. Put a menu button in `Header.mobileActions`. Put `BrandIcon` in the Header `logo` slot.',
+      },
+    },
+  },
 };
 
 export default meta;
