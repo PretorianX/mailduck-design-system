@@ -1,11 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider } from 'styled-components';
-import { lightTheme } from '../../theme/theme';
+import { darkTheme, lightTheme } from '../../theme/theme';
 import { AdminLayout } from './AdminLayout';
 
-function renderWithTheme(ui: React.ReactElement) {
-  return render(<ThemeProvider theme={lightTheme}>{ui}</ThemeProvider>);
+function renderWithTheme(
+  ui: React.ReactElement,
+  theme: typeof lightTheme | typeof darkTheme = lightTheme,
+) {
+  return render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 }
 
 describe('AdminLayout', () => {
@@ -118,5 +121,30 @@ describe('AdminLayout', () => {
       'border-right',
       `1px solid ${lightTheme.colors.border}`,
     );
+  });
+
+  it('sets primary text color on the layout root in dark mode', () => {
+    const { container } = renderWithTheme(
+      <AdminLayout sidebar={<div>Side</div>}>
+        <div>Content</div>
+      </AdminLayout>,
+      darkTheme,
+    );
+
+    expect(container.firstChild).toHaveStyleRule(
+      'color',
+      darkTheme.colors.text.primary,
+    );
+  });
+
+  it('keeps main content from overflowing the layout', () => {
+    renderWithTheme(
+      <AdminLayout sidebar={<div>Side</div>}>
+        <div>Content</div>
+      </AdminLayout>,
+    );
+
+    expect(screen.getByRole('main')).toHaveStyleRule('min-width', '0');
+    expect(screen.getByRole('main')).toHaveStyleRule('overflow-x', 'auto');
   });
 });

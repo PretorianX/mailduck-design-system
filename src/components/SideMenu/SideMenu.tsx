@@ -36,6 +36,9 @@ const HeaderSlot = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
+  color: ${({ theme }) => theme.colors.text.muted};
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
 `;
 
 const ItemsList = styled.div`
@@ -65,26 +68,28 @@ const ItemButton = styled.button<{
   font-weight: ${({ theme, $active }) =>
     $active ? theme.typography.fontWeight.bold : theme.typography.fontWeight.medium};
   color: ${({ theme, $active }) =>
-    $active ? theme.colors.primaryDark : theme.colors.text.primary};
+    $active
+      ? adaptiveColor(theme, theme.colors.onPrimary, theme.colors.text.primary)
+      : theme.colors.text.primary};
   transition: all 0.15s ease;
 
   ${({ $active, theme }) =>
     $active &&
     `
-    background: ${theme.colors.primaryLight};
-    border-color: ${theme.colors.primaryLight};
+    background: ${adaptiveColor(theme, theme.colors.primaryLight, 'rgba(220, 122, 42, 0.16)')};
+    border-color: ${adaptiveColor(theme, theme.colors.primaryDark, theme.colors.primary)};
   `}
 
   &:hover {
     background: ${({ theme, $active }) =>
       $active
-        ? theme.colors.primaryLight
+        ? adaptiveColor(theme, theme.colors.primaryLight, 'rgba(220, 122, 42, 0.16)')
         : adaptiveColor(theme, 'rgba(255,255,255,0.62)', 'rgba(255,255,255,0.06)')};
   }
 
   &:focus-visible {
-    outline: 3px solid ${({ theme }) => theme.colors.primaryLight};
-    outline-offset: 3px;
+    outline: 3px solid ${({ theme }) => adaptiveColor(theme, theme.colors.primaryDark, theme.colors.primary)};
+    outline-offset: 2px;
   }
 `;
 
@@ -94,15 +99,16 @@ const ChildItemButton = styled(ItemButton)<{ $activeChild: boolean }>`
   ${({ $activeChild, theme }) =>
     $activeChild &&
     `
-    background: ${theme.colors.primaryLight} !important;
-    color: ${theme.colors.primaryDark} !important;
+    background: ${adaptiveColor(theme, theme.colors.primaryLight, 'rgba(220, 122, 42, 0.16)')} !important;
+    border-color: ${adaptiveColor(theme, theme.colors.primaryDark, theme.colors.primary)} !important;
+    color: ${adaptiveColor(theme, theme.colors.onPrimary, theme.colors.text.primary)} !important;
     font-weight: ${theme.typography.fontWeight.bold} !important;
   `}
 
   &:hover {
     background: ${({ theme, $activeChild }) =>
       $activeChild
-        ? theme.colors.primaryLight
+        ? adaptiveColor(theme, theme.colors.primaryLight, 'rgba(220, 122, 42, 0.16)')
         : adaptiveColor(theme, 'rgba(255,255,255,0.62)', 'rgba(255,255,255,0.06)')} !important;
   }
 `;
