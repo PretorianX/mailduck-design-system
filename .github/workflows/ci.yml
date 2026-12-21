@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, feat/aelomail-icons]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,6 +22,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Test CVE audit report
+        run: node --test .github/scripts/cve-audit-report.test.mjs
       - run: npm run lint
       - run: npm run test:coverage
       - run: npm run test:visual
