@@ -1,3 +1,5 @@
+import { getEventParts, getZonedDateParts } from './calendarTimezone';
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FULL_MONTHS = [
   'January',
@@ -66,14 +68,15 @@ export function formatMonthLabel(date: Date): string {
   return `${FULL_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-/** Whether an ISO string falls on the same local calendar day as `date`. */
-export function sameLocalDay(iso: string, date: Date): boolean {
-  const d = new Date(iso);
-  return (
-    d.getFullYear() === date.getFullYear() &&
-    d.getMonth() === date.getMonth() &&
-    d.getDate() === date.getDate()
-  );
+function ymdKey(year: number, month: number, day: number): number {
+  return Date.UTC(year, month, day);
+}
+
+/** Whether an ISO string falls on the same calendar day as `date`. */
+export function sameLocalDay(iso: string, date: Date, timeZone?: string): boolean {
+  const event = getEventParts(iso, timeZone);
+  const target = getZonedDateParts(date, timeZone);
+  return event.year === target.year && event.month === target.month && event.day === target.day;
 }
 
 /** Returns 35 or 42 Monday-start local dates covering `anchor`'s month. */
@@ -89,14 +92,18 @@ export function buildMonthGridDays(anchor: Date): Date[] {
 }
 
 /** Day index (0 = week start) of an ISO date-time inside the week, or -1 when outside. */
-export function dayIndexInWeek(iso: string, weekStart: Date): number {
-  const diffMs = startOfDay(new Date(iso)).getTime() - startOfDay(weekStart).getTime();
-  const index = Math.round(diffMs / (24 * 60 * 60 * 1000));
-  return index >= 0 && index < DAYS_IN_WEEK ? index : -1;
+export function dayIndexInWeek(iso: string, weekStart: Date, timeZone?: string): number {
+  const event = getEventParts(iso, timeZone);
+  const start = getZonedDateParts(weekStart, timeZone);
+  const diffDays = Math.round(
+    (ymdKey(event.year, event.month, event.day) - ymdKey(start.year, start.month, start.day)) /
+      (24 * 60 * 60 * 1000),
+  );
+  return diffDays >= 0 && diffDays < DAYS_IN_WEEK ? diffDays : -1;
 }
 
-/** Fractional local hours of an ISO date-time (09:30 → 9.5). */
-export function hourOffset(iso: string): number {
-  const date = new Date(iso);
-  return date.getHours() + date.getMinutes() / 60;
+/** Fractional hours of an ISO date-time (09:30 → 9.5). */
+export function hourOffset(iso: string, timeZone?: string): number {
+  const parts = getEventParts(iso, timeZone);
+  return parts.hour + parts.minute / 60;
 }

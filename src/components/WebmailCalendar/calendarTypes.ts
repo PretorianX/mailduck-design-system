@@ -36,3 +36,20 @@ export interface FreeBusySegment {
   end: string;
   status: FreeBusyStatus;
 }
+
+export interface CalendarWorkingHours {
+  enabled: boolean;
+  /** 0–23 */
+  startHour: number;
+  /** 1–24, must be > startHour */
+  endHour: number;
+  /** JS Date.getDay() values: 0=Sun..6=Sat */
+  days: number[];
+}
+
+export const DEFAULT_WORKING_HOURS: CalendarWorkingHours = {
+  enabled: true,
+  startHour: 9,
+  endHour: 18,
+  days: [1, 2, 3, 4, 5],
+};

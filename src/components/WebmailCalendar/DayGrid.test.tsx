@@ -1,16 +1,25 @@
+import type { ComponentProps } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
+import { getTheme } from '../../theme/getTheme';
 import { lightTheme } from '../../theme/theme';
 import { DayGrid } from './DayGrid';
+import type { WeekGridEvent } from './WeekGrid';
 
 const NOW = new Date(2026, 11, 2, 10, 30, 0);
 const TODAY = new Date(2026, 11, 2);
 const OTHER_DAY = new Date(2026, 11, 4);
+const duckDark = getTheme('duck', 'dark');
 
-function renderDay(date: Date) {
+function renderDay(
+  date: Date,
+  events: WeekGridEvent[] = [],
+  extra: Partial<ComponentProps<typeof DayGrid>> = {},
+  theme: typeof lightTheme | typeof duckDark = lightTheme,
+) {
   return render(
-    <ThemeProvider theme={lightTheme}>
-      <DayGrid date={date} events={[]} />
+    <ThemeProvider theme={theme}>
+      <DayGrid date={date} events={events} {...extra} />
     </ThemeProvider>,
   );
 }
@@ -34,7 +43,7 @@ describe('DayGrid current day and hour', () => {
 
     const dayNumber = screen.getByText('2');
     expect(dayNumber).toHaveStyleRule('background', lightTheme.colors.primary);
-    expect(dayNumber).toHaveStyleRule('color', lightTheme.colors.surface);
+    expect(dayNumber).toHaveStyleRule('color', lightTheme.colors.onPrimary);
     expect(dayNumber.parentElement).toHaveAttribute('aria-current', 'date');
     expect(dayNumber.parentElement).toHaveStyleRule('background', lightTheme.colors.primaryLight);
   });
@@ -45,13 +54,13 @@ describe('DayGrid current day and hour', () => {
     const column = screen.getByRole('list', { current: 'date' });
     const band = screen.getByTestId('current-hour');
     expect(band).toHaveStyleRule('background', lightTheme.colors.accentLight);
-    expect(band).toHaveStyleRule('top', '96px');
+    expect(band).toHaveStyleRule('top', '480px');
     expect(band).toHaveStyleRule('height', '48px');
     expect(within(column).getByTestId('current-hour')).toBe(band);
 
     const line = screen.getByTestId('now-line');
     expect(column).toContainElement(line);
-    expect(line).toHaveStyleRule('top', '120px');
+    expect(line).toHaveStyleRule('top', '504px');
     expect(line).toHaveStyleRule('height', '1px');
     expect(line).toHaveStyleRule('background', lightTheme.colors.text.secondary);
   });
@@ -73,15 +82,79 @@ describe('DayGrid current day and hour', () => {
     );
   });
 
-  it('hides the hour row and the now line outside 8:00–19:00', () => {
+  it('keeps the hour row and the now line at 19:00', () => {
     jest.setSystemTime(new Date(2026, 11, 2, 19, 0, 0));
     renderDay(TODAY);
 
-    expect(screen.queryByTestId('now-line')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('current-hour')).not.toBeInTheDocument();
-    expect(screen.getByRole('list', { current: 'date' })).toHaveStyleRule(
-      'background-color',
-      lightTheme.colors.primaryLight,
+    expect(screen.getByTestId('now-line')).toBeInTheDocument();
+    expect(screen.getByTestId('current-hour')).toBeInTheDocument();
+  });
+});
+
+describe('DayGrid 24h, working hours, time zones, and dark theme', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(NOW);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('places events at 01:00 and 22:30', () => {
+    const events: WeekGridEvent[] = [
+      {
+        id: 'early',
+        calendarId: 'work',
+        title: 'Early call',
+        start: '2026-12-02T01:00:00',
+        end: '2026-12-02T02:00:00',
+        color: '#e67e22',
+      },
+      {
+        id: 'late',
+        calendarId: 'work',
+        title: 'Late review',
+        start: '2026-12-02T22:30:00',
+        end: '2026-12-02T23:00:00',
+        color: '#e67e22',
+      },
+    ];
+    renderDay(TODAY, events);
+    expect(screen.getByText('Early call').closest('li')).toHaveStyleRule('top', '48px');
+    expect(screen.getByText('Late review').closest('li')).toHaveStyleRule('top', '1080px');
+  });
+
+  it('shades working hours and can disable the shade', () => {
+    const { rerender } = renderDay(TODAY);
+    expect(screen.getAllByTestId('non-working-hours')).toHaveLength(2);
+
+    rerender(
+      <ThemeProvider theme={lightTheme}>
+        <DayGrid
+          date={TODAY}
+          events={[]}
+          workingHours={{ enabled: false, startHour: 9, endHour: 18, days: [1, 2, 3, 4, 5] }}
+        />
+      </ThemeProvider>,
     );
+    expect(screen.queryByTestId('non-working-hours')).not.toBeInTheDocument();
+  });
+
+  it('renders extra timezone gutters', () => {
+    renderDay(TODAY, [], { timeZone: 'UTC', additionalTimeZones: ['Asia/Kolkata'] });
+    expect(screen.getByTestId('tz-gutter-Asia/Kolkata')).toHaveTextContent('2:30 PM');
+    expect(screen.getByTitle('Asia/Kolkata')).toBeInTheDocument();
+  });
+
+  it('does not leak the light pastel today fill in duck dark theme', () => {
+    renderDay(TODAY, [], {}, duckDark);
+    const column = screen.getByRole('list', { current: 'date' });
+    expect(column).not.toHaveStyleRule('background-color', duckDark.colors.primaryLight);
+    expect(screen.getByText('2').parentElement).not.toHaveStyleRule(
+      'background',
+      duckDark.colors.primaryLight,
+    );
+    expect(screen.getByTestId('now-line')).toHaveStyleRule('background', duckDark.colors.primary);
   });
 });

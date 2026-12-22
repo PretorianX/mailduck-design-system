@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
+import { getTheme } from '../../theme/getTheme';
 import { lightTheme } from '../../theme/theme';
 import { CalendarAgendaList } from './CalendarAgendaList';
 import type { CalendarAgendaItem, CalendarAgendaListProps } from './CalendarAgendaList';
@@ -83,5 +84,17 @@ describe('CalendarAgendaList', () => {
   it('renders nothing but the region when there are no events', () => {
     renderList({ events: [] });
     expect(screen.getByRole('region', { name: 'Agenda' })).toBeEmptyDOMElement();
+  });
+
+  it('uses surfaceHover for row hover in duck dark theme', () => {
+    const duckDark = getTheme('duck', 'dark');
+    render(
+      <ThemeProvider theme={duckDark}>
+        <CalendarAgendaList events={EVENTS} onSelectEvent={jest.fn()} />
+      </ThemeProvider>,
+    );
+    const row = screen.getByRole('button', { name: /Design review/ });
+    expect(row).toHaveStyleRule('background', duckDark.colors.surfaceHover, { modifier: ':hover' });
+    expect(row).not.toHaveStyleRule('background', duckDark.colors.gray[100], { modifier: ':hover' });
   });
 });

@@ -1,12 +1,14 @@
 import styled from 'styled-components';
 import { isSameLocalDate } from './calendarNow';
 import { buildMonthGridDays, sameLocalDay } from './calendarWeek';
+import { eventFill, todayHeadingBackground } from './calendarGridShared';
 import type { WeekGridEvent } from './WeekGrid';
 
 export interface MonthGridProps {
   anchorDate: Date;
   events: WeekGridEvent[];
   onSelectEvent?: (id: string) => void;
+  timeZone?: string;
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -40,7 +42,7 @@ const DayCell = styled.div<{ $muted: boolean; $today: boolean }>`
   min-height: 92px;
   padding: ${({ theme }) => theme.spacing.xs};
   background: ${({ theme, $muted, $today }) => {
-    if ($today) return theme.colors.primaryLight;
+    if ($today) return todayHeadingBackground(theme);
     return $muted ? theme.colors.background : theme.colors.surface;
   }};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
@@ -69,7 +71,7 @@ const DayNumber = styled.span<{ $muted: boolean; $today: boolean }>`
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   line-height: 1;
   color: ${({ theme, $muted, $today }) => {
-    if ($today) return theme.colors.surface;
+    if ($today) return theme.colors.onPrimary;
     return $muted ? theme.colors.text.secondary : theme.colors.text.primary;
   }};
   background: ${({ theme, $today }) => ($today ? theme.colors.primary : 'transparent')};
@@ -83,7 +85,7 @@ const EventPill = styled.button<{ $color: string }>`
   border: 0;
   border-left: 3px solid ${({ $color }) => $color};
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  background: ${({ $color }) => `color-mix(in srgb, ${$color} 16%, transparent)`};
+  background: ${({ theme, $color }) => eventFill(theme, $color)};
   color: ${({ theme }) => theme.colors.text.primary};
   padding: 2px 6px;
   font: inherit;
@@ -110,7 +112,7 @@ const MoreLabel = styled.span`
   padding: 0 4px;
 `;
 
-export function MonthGrid({ anchorDate, events, onSelectEvent }: MonthGridProps) {
+export function MonthGrid({ anchorDate, events, onSelectEvent, timeZone }: MonthGridProps) {
   const now = new Date();
   const days = buildMonthGridDays(anchorDate);
   const currentMonth = anchorDate.getMonth();
@@ -124,8 +126,8 @@ export function MonthGrid({ anchorDate, events, onSelectEvent }: MonthGridProps)
       ))}
       {days.map((day) => {
         const isOutside = day.getMonth() !== currentMonth;
-        const isToday = isSameLocalDate(day, now);
-        const dayEvents = events.filter((event) => sameLocalDay(event.start, day));
+        const isToday = isSameLocalDate(day, now, timeZone);
+        const dayEvents = events.filter((event) => sameLocalDay(event.start, day, timeZone));
         const visible = dayEvents.slice(0, MAX_EVENTS_PER_CELL);
         const overflow = dayEvents.length - visible.length;
 

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
+import { getTheme } from '../../theme/getTheme';
 import { lightTheme } from '../../theme/theme';
 import { CalendarSidebar } from './CalendarSidebar';
 import type { CalendarSidebarItem, CalendarSidebarProps } from './CalendarSidebar';
@@ -78,5 +79,17 @@ describe('CalendarSidebar', () => {
     expect(screen.queryByRole('group', { name: 'Subscriptions' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create event' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add calendar' })).not.toBeInTheDocument();
+  });
+
+  it('uses surfaceHover for row hover in duck dark theme', () => {
+    const duckDark = getTheme('duck', 'dark');
+    render(
+      <ThemeProvider theme={duckDark}>
+        <CalendarSidebar calendars={CALENDARS} onToggleCalendar={jest.fn()} />
+      </ThemeProvider>,
+    );
+    const row = screen.getByLabelText('Home').closest('label')?.parentElement;
+    expect(row).toHaveStyleRule('background', duckDark.colors.surfaceHover, { modifier: ':hover' });
+    expect(row).not.toHaveStyleRule('background', duckDark.colors.gray[100], { modifier: ':hover' });
   });
 });

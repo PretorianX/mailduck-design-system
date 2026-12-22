@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { breakpoints, media } from '../../tokens/breakpoints';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -20,7 +20,12 @@ import { WebmailProfileMenu } from '../WebmailProfileMenu';
 import { WebmailSearchBar } from '../WebmailSearchBar';
 import { WebmailHeaderEnd, WebmailModuleHeader } from '../WebmailModuleHeader';
 import { WebmailSidebarStack } from '../WebmailSidebarStack';
-import type { CalendarEventRef } from './calendarTypes';
+import {
+  DEFAULT_WORKING_HOURS,
+  type CalendarEventRef,
+  type CalendarWorkingHours,
+} from './calendarTypes';
+import { HOUR_ROW_HEIGHT } from './calendarNow';
 import {
   addDays,
   addMonths,
@@ -75,6 +80,12 @@ export interface WebmailCalendarProps {
   onCreateCalendar?: () => void;
   /** Called when an event block or agenda row is clicked. */
   onSelectEvent?: (event: CalendarEventRef) => void;
+  /** Primary IANA time zone for grid labels and event placement. */
+  timeZone?: string;
+  /** Extra IANA time zones shown as gutter columns. */
+  additionalTimeZones?: string[];
+  /** Working-hours shading. Defaults to weekdays 09:00–18:00. */
+  workingHours?: CalendarWorkingHours;
 }
 
 const MOBILE_VIEWS: Array<{ id: CalendarViewId; label: string }> = [
@@ -148,8 +159,21 @@ const MobileSearch = styled.div`
   min-width: 0;
 `;
 
+const CalendarBody = styled.div`
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+`;
+
+const ToolbarSlot = styled.div`
+  flex-shrink: 0;
+`;
+
 const GridScroll = styled.div`
-  overflow-x: auto;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
 
   ${media.mobile} {
     overflow-x: hidden;
@@ -178,7 +202,11 @@ export function WebmailCalendar({
   onCreateEvent,
   onCreateCalendar,
   onSelectEvent,
+  timeZone,
+  additionalTimeZones,
+  workingHours = DEFAULT_WORKING_HOURS,
 }: WebmailCalendarProps) {
+  const gridScrollRef = useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.lg})`);
   const resolvedAnchor = useMemo(
     () => initialAnchorDate ?? (events === undefined ? FIXTURE_WEEK_START : new Date()),
@@ -223,7 +251,7 @@ export function WebmailCalendar({
       if (!calendar || calendar.hidden) return [];
 
       if (effectiveView === 'day') {
-        if (!sameLocalDay(event.start, anchorDate)) return [];
+        if (!sameLocalDay(event.start, anchorDate, timeZone)) return [];
       } else if (effectiveView === 'month') {
         const start = new Date(event.start);
         if (start < monthRange.start || start >= monthRange.end) return [];
@@ -249,8 +277,17 @@ export function WebmailCalendar({
     resolvedEvents,
     search,
     weekEnd,
+    timeZone,
     weekStart,
   ]);
+
+  useEffect(() => {
+    if (effectiveView !== 'week' && effectiveView !== 'day') return;
+    const el = gridScrollRef.current;
+    if (!el || typeof el.scrollTo !== 'function') return;
+    const startHour = workingHours?.enabled ? workingHours.startHour : 8;
+    el.scrollTo({ top: Math.max(0, (startHour - 1) * HOUR_ROW_HEIGHT) });
+  }, [effectiveView, workingHours]);
 
   const toggleCalendar = (id: string) => {
     if (calendars !== undefined) {
@@ -295,13 +332,12 @@ export function WebmailCalendar({
   let body;
   if (effectiveView === 'month') {
     body = (
-      <GridScroll>
-        <MonthGrid
-          anchorDate={anchorDate}
-          events={visibleEvents}
-          onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
-        />
-      </GridScroll>
+      <MonthGrid
+        anchorDate={anchorDate}
+        events={visibleEvents}
+        onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+        timeZone={timeZone}
+      />
     );
   } else if (visibleEvents.length === 0) {
     body = (
@@ -317,6 +353,9 @@ export function WebmailCalendar({
         date={anchorDate}
         events={visibleEvents}
         onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+        timeZone={timeZone}
+        additionalTimeZones={additionalTimeZones}
+        workingHours={workingHours}
       />
     );
   } else if (effectiveView === 'agenda' || isMobile) {
@@ -324,17 +363,19 @@ export function WebmailCalendar({
       <CalendarAgendaList
         events={visibleEvents}
         onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+        timeZone={timeZone}
       />
     );
   } else {
     body = (
-      <GridScroll>
-        <WeekGrid
-          weekStart={weekStart}
-          events={visibleEvents}
-          onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
-        />
-      </GridScroll>
+      <WeekGrid
+        weekStart={weekStart}
+        events={visibleEvents}
+        onSelectEvent={onSelectEvent ? handleSelectEventId : undefined}
+        timeZone={timeZone}
+        additionalTimeZones={additionalTimeZones}
+        workingHours={workingHours}
+      />
     );
   }
 
@@ -406,16 +447,20 @@ export function WebmailCalendar({
             ) : undefined
           }
         >
-          <CalendarToolbar
-            label={toolbarLabel}
-            view={effectiveView}
-            views={isMobile ? MOBILE_VIEWS : DESKTOP_VIEWS}
-            onViewChange={setView}
-            onPrev={() => stepPeriod(-1)}
-            onNext={() => stepPeriod(1)}
-            onToday={() => setAnchorDate(resolvedAnchor)}
-          />
-          {body}
+          <CalendarBody>
+            <ToolbarSlot>
+              <CalendarToolbar
+                label={toolbarLabel}
+                view={effectiveView}
+                views={isMobile ? MOBILE_VIEWS : DESKTOP_VIEWS}
+                onViewChange={setView}
+                onPrev={() => stepPeriod(-1)}
+                onNext={() => stepPeriod(1)}
+                onToday={() => setAnchorDate(resolvedAnchor)}
+              />
+            </ToolbarSlot>
+            <GridScroll ref={gridScrollRef}>{body}</GridScroll>
+          </CalendarBody>
         </WebmailLayout>
       </Main>
       {showNavRail && isMobile ? (

@@ -271,6 +271,10 @@ export type {
 
 export { WebmailCalendar } from './components/WebmailCalendar';
 export type { WebmailCalendarProps } from './components/WebmailCalendar';
+export type { WeekGridProps } from './components/WebmailCalendar/WeekGrid';
+export type { DayGridProps } from './components/WebmailCalendar/DayGrid';
+export type { MonthGridProps } from './components/WebmailCalendar/MonthGrid';
+export { DEFAULT_WORKING_HOURS } from './components/WebmailCalendar/calendarTypes';
 
 export { ContactListItem } from './components/ContactListItem';
 export type { ContactListItemProps } from './components/ContactListItem';
@@ -324,6 +328,7 @@ export type {
   AttendeeRef,
   FreeBusyStatus,
   FreeBusySegment,
+  CalendarWorkingHours,
 } from './components/WebmailCalendar/calendarTypes';
 
 export { ContactDetails } from './components/ContactDetails';

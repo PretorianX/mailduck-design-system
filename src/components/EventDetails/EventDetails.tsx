@@ -17,6 +17,7 @@ export interface EventDetailsProps {
   onDelete?: () => void;
   /** Shows Accept / Maybe / Decline buttons when provided. */
   onRsvp?: (response: EventRsvpResponse) => void;
+  timeZone?: string;
 }
 
 const RSVP_OPTIONS: Array<{ response: EventRsvpResponse; label: string }> = [
@@ -135,6 +136,7 @@ export function EventDetails({
   onEdit,
   onDelete,
   onRsvp,
+  timeZone,
 }: EventDetailsProps) {
   return (
     <Root aria-label="Event details">
@@ -142,7 +144,7 @@ export function EventDetails({
         {calendarColor ? <Swatch $color={calendarColor} aria-hidden="true" /> : null}
         <div>
           <Title>{event.title}</Title>
-          <When>{formatEventWhen(event)}</When>
+          <When>{formatEventWhen(event, timeZone)}</When>
         </div>
       </Header>
       <DetailSection title="Location" value={event.location} />
