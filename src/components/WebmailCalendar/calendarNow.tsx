@@ -14,6 +14,16 @@ export function isSameLocalDate(left: Date, right: Date, timeZone?: string): boo
   return isSameDateInZone(left, right, timeZone);
 }
 
+/** True when a local grid day matches the calendar date of `now` in `timeZone`. */
+export function isGridDayToday(gridDay: Date, now: Date, timeZone?: string): boolean {
+  const today = getZonedDateParts(now, timeZone);
+  return (
+    gridDay.getFullYear() === today.year &&
+    gridDay.getMonth() === today.month &&
+    gridDay.getDate() === today.day
+  );
+}
+
 /** Clock hour of a visible row, or null when the hour is outside 0–24. */
 export function visibleHour(now: Date, timeZone?: string): number | null {
   const hour = getZonedDateParts(now, timeZone).hour;

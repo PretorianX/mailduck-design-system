@@ -4,14 +4,14 @@ import {
   CurrentNowLine,
   GRID_START_HOUR,
   HOUR_ROW_HEIGHT,
-  isSameLocalDate,
+  isGridDayToday,
   nowLineTop,
   visibleHour,
 } from './calendarNow';
 import { formatDateHeading } from './calendarFormat';
-import { hourOffset, sameLocalDay } from './calendarWeek';
+import { eventEndHourOffset, hourOffset, sameLocalDay } from './calendarWeek';
 import { DEFAULT_WORKING_HOURS, type CalendarWorkingHours } from './calendarTypes';
-import { formatEventTime, getZonedDateParts } from './calendarTimezone';
+import { formatEventTime } from './calendarTimezone';
 import type { WeekGridEvent } from './WeekGrid';
 import {
   AdditionalTimeGutters,
@@ -44,6 +44,13 @@ const Root = styled.div`
   width: 100%;
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   color: ${({ theme }) => theme.colors.text.primary};
+`;
+
+const StickyTop = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: ${({ theme }) => theme.colors.surface};
 `;
 
 const Header = styled.div<{ $gutterWidth: number }>`
@@ -206,14 +213,14 @@ export function DayGrid({
   workingHours = DEFAULT_WORKING_HOURS,
 }: DayGridProps) {
   const now = new Date();
-  const isToday = isSameLocalDate(date, now, timeZone);
+  const isToday = isGridDayToday(date, now, timeZone);
   const currentHour = visibleHour(now, timeZone);
   const lineTop = nowLineTop(now, timeZone);
   const dayEvents = events.filter((event) => sameLocalDay(event.start, date, timeZone));
   const allDayEvents = dayEvents.filter((event) => event.allDay);
   const timedEvents = dayEvents.filter((event) => !event.allDay);
-  const heading = formatDateHeading(date, timeZone);
-  const dayNumber = String(getZonedDateParts(date, timeZone).day);
+  const heading = formatDateHeading(date);
+  const dayNumber = String(date.getDate());
   const headingPrefix = heading.endsWith(dayNumber)
     ? heading.slice(0, -dayNumber.length)
     : `${heading} `;
@@ -223,41 +230,43 @@ export function DayGrid({
 
   return (
     <Root role="group" aria-label="Day view">
-      <Header $gutterWidth={gutterWidth}>
-        {extraZones.length > 0 ? (
-          <HeaderGutters $count={gutterCount}>
-            <TimeZoneHeaders
-              additionalTimeZones={additionalTimeZones}
-              timeZone={timeZone}
-              referenceDay={date}
-            />
-          </HeaderGutters>
-        ) : (
-          <GutterCorner />
-        )}
-        <DayTitleCell $today={isToday} aria-current={isToday ? 'date' : undefined}>
-          {headingPrefix}
-          <DayNumber $today={isToday}>{dayNumber}</DayNumber>
-        </DayTitleCell>
-      </Header>
+      <StickyTop>
+        <Header $gutterWidth={gutterWidth}>
+          {extraZones.length > 0 ? (
+            <HeaderGutters $count={gutterCount}>
+              <TimeZoneHeaders
+                additionalTimeZones={additionalTimeZones}
+                timeZone={timeZone}
+                referenceDay={date}
+              />
+            </HeaderGutters>
+          ) : (
+            <GutterCorner />
+          )}
+          <DayTitleCell $today={isToday} aria-current={isToday ? 'date' : undefined}>
+            {headingPrefix}
+            <DayNumber $today={isToday}>{dayNumber}</DayNumber>
+          </DayTitleCell>
+        </Header>
 
-      {allDayEvents.length > 0 ? (
-        <AllDayStrip $gutterWidth={gutterWidth}>
-          <AllDayLabel>All day</AllDayLabel>
-          <AllDayList>
-            {allDayEvents.map((event) => (
-              <AllDayChip
-                key={event.id}
-                type="button"
-                $color={event.color}
-                onClick={() => onSelectEvent?.(event.id)}
-              >
-                {event.title}
-              </AllDayChip>
-            ))}
-          </AllDayList>
-        </AllDayStrip>
-      ) : null}
+        {allDayEvents.length > 0 ? (
+          <AllDayStrip $gutterWidth={gutterWidth}>
+            <AllDayLabel>All day</AllDayLabel>
+            <AllDayList>
+              {allDayEvents.map((event) => (
+                <AllDayChip
+                  key={event.id}
+                  type="button"
+                  $color={event.color}
+                  onClick={() => onSelectEvent?.(event.id)}
+                >
+                  {event.title}
+                </AllDayChip>
+              ))}
+            </AllDayList>
+          </AllDayStrip>
+        ) : null}
+      </StickyTop>
 
       <Body $gutters={gutterCount}>
         <AdditionalTimeGutters
@@ -282,7 +291,10 @@ export function DayGrid({
           {timedEvents.map((event) => {
             const top = Math.max(0, (hourOffset(event.start, timeZone) - GRID_START_HOUR) * HOUR_ROW_HEIGHT);
             const height = Math.max(
-              (hourOffset(event.end, timeZone) - hourOffset(event.start, timeZone)) * HOUR_ROW_HEIGHT - 2,
+              (eventEndHourOffset(event.start, event.end, timeZone) -
+                hourOffset(event.start, timeZone)) *
+                HOUR_ROW_HEIGHT -
+                2,
               HOUR_ROW_HEIGHT / 2,
             );
             return (

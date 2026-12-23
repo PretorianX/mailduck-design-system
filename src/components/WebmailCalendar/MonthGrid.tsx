@@ -1,5 +1,6 @@
 import styled from 'styled-components';
-import { isSameLocalDate } from './calendarNow';
+import { adaptiveColor } from '../../theme/helpers';
+import { isGridDayToday } from './calendarNow';
 import { buildMonthGridDays, sameLocalDay } from './calendarWeek';
 import { eventFill, todayHeadingBackground } from './calendarGridShared';
 import type { WeekGridEvent } from './WeekGrid';
@@ -97,7 +98,12 @@ const EventPill = styled.button<{ $color: string }>`
   cursor: pointer;
 
   &:hover {
-    background: ${({ $color }) => `color-mix(in srgb, ${$color} 24%, transparent)`};
+    background: ${({ theme, $color }) =>
+      adaptiveColor(
+        theme,
+        `color-mix(in srgb, ${$color} 24%, ${theme.colors.surface})`,
+        `color-mix(in srgb, ${$color} 36%, ${theme.colors.surface})`,
+      )};
   }
 
   &:focus-visible {
@@ -126,7 +132,7 @@ export function MonthGrid({ anchorDate, events, onSelectEvent, timeZone }: Month
       ))}
       {days.map((day) => {
         const isOutside = day.getMonth() !== currentMonth;
-        const isToday = isSameLocalDate(day, now, timeZone);
+        const isToday = isGridDayToday(day, now, timeZone);
         const dayEvents = events.filter((event) => sameLocalDay(event.start, day, timeZone));
         const visible = dayEvents.slice(0, MAX_EVENTS_PER_CELL);
         const overflow = dayEvents.length - visible.length;

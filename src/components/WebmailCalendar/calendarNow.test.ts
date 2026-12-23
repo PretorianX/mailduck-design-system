@@ -1,4 +1,4 @@
-import { hourBandTop, isSameLocalDate, nowLineTop, visibleHour } from './calendarNow';
+import { hourBandTop, isGridDayToday, isSameLocalDate, nowLineTop, visibleHour } from './calendarNow';
 
 describe('calendarNow', () => {
   it('places the 10:30 line inside the 10:00 row', () => {
@@ -44,5 +44,12 @@ describe('calendarNow', () => {
 
     expect(isSameLocalDate(morning, evening)).toBe(true);
     expect(isSameLocalDate(morning, new Date(2026, 11, 3, 0, 0, 0))).toBe(false);
+  });
+
+  it('marks a local grid day as today from the zoned date of now', () => {
+    const now = new Date('2026-12-02T01:00:00Z');
+    expect(isGridDayToday(new Date(2026, 11, 1), now, 'America/New_York')).toBe(true);
+    expect(isGridDayToday(new Date(2026, 11, 2), now, 'America/New_York')).toBe(false);
+    expect(isGridDayToday(new Date(2026, 11, 2), now, 'UTC')).toBe(true);
   });
 });

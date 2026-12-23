@@ -1,4 +1,11 @@
-import { addDays, dayIndexInWeek, formatWeekLabel, hourOffset } from './calendarWeek';
+import {
+  addDays,
+  dayIndexInWeek,
+  eventEndHourOffset,
+  formatWeekLabel,
+  hourOffset,
+  sameLocalDay,
+} from './calendarWeek';
 
 describe('calendarWeek helpers', () => {
   const weekStart = new Date(2026, 10, 23); // Mon Nov 23 2026, local
@@ -30,5 +37,23 @@ describe('calendarWeek helpers', () => {
 
   it('converts an ISO time into fractional hours', () => {
     expect(hourOffset('2026-11-24T09:30:00')).toBe(9.5);
+  });
+
+  it('keeps a grid week start on its local calendar date in America/New_York', () => {
+    expect(dayIndexInWeek('2026-11-23T10:00:00', weekStart, 'America/New_York')).toBe(0);
+    expect(dayIndexInWeek('2026-11-24T10:00:00', weekStart, 'America/New_York')).toBe(1);
+    expect(sameLocalDay('2026-11-23T10:00:00', weekStart, 'America/New_York')).toBe(true);
+    expect(sameLocalDay('2026-11-24T10:00:00', weekStart, 'America/New_York')).toBe(false);
+  });
+
+  it('places an offset timestamp on the zoned calendar day of a local grid week', () => {
+    expect(dayIndexInWeek('2026-11-23T15:00:00Z', weekStart, 'America/New_York')).toBe(0);
+    expect(sameLocalDay('2026-11-23T15:00:00Z', weekStart, 'America/New_York')).toBe(true);
+  });
+
+  it('clamps a midnight ending to the end of the start day', () => {
+    expect(eventEndHourOffset('2026-11-23T22:00:00', '2026-11-24T00:00:00')).toBe(24);
+    expect(eventEndHourOffset('2026-11-23T22:00:00Z', '2026-11-24T00:00:00Z', 'UTC')).toBe(24);
+    expect(eventEndHourOffset('2026-11-23T22:00:00', '2026-11-23T23:00:00')).toBe(23);
   });
 });

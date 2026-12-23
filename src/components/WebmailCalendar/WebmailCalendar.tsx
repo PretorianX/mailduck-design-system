@@ -26,6 +26,7 @@ import {
   type CalendarWorkingHours,
 } from './calendarTypes';
 import { HOUR_ROW_HEIGHT } from './calendarNow';
+import { getEventParts } from './calendarTimezone';
 import {
   addDays,
   addMonths,
@@ -33,8 +34,10 @@ import {
   formatDayLabel,
   formatMonthLabel,
   formatWeekLabel,
+  gridDayKey,
   sameLocalDay,
   startOfWeekMonday,
+  ymdKey,
 } from './calendarWeek';
 import { FIXTURE_CALENDARS, FIXTURE_EVENTS, FIXTURE_WEEK_START } from './WebmailCalendar.fixtures';
 import { DayGrid } from './DayGrid';
@@ -174,10 +177,6 @@ const GridScroll = styled.div`
   flex: 1 1 0;
   min-height: 0;
   overflow: auto;
-
-  ${media.mobile} {
-    overflow-x: hidden;
-  }
 `;
 
 /**
@@ -252,12 +251,16 @@ export function WebmailCalendar({
 
       if (effectiveView === 'day') {
         if (!sameLocalDay(event.start, anchorDate, timeZone)) return [];
-      } else if (effectiveView === 'month') {
-        const start = new Date(event.start);
-        if (start < monthRange.start || start >= monthRange.end) return [];
       } else {
-        const start = new Date(event.start);
-        if (start < weekStart || start >= weekEnd) return [];
+        const eventParts = getEventParts(event.start, timeZone);
+        const eventDay = ymdKey(eventParts.year, eventParts.month, eventParts.day);
+        if (effectiveView === 'month') {
+          if (eventDay < gridDayKey(monthRange.start) || eventDay >= gridDayKey(monthRange.end)) {
+            return [];
+          }
+        } else if (eventDay < gridDayKey(weekStart) || eventDay >= gridDayKey(weekEnd)) {
+          return [];
+        }
       }
 
       if (query) {
@@ -281,13 +284,15 @@ export function WebmailCalendar({
     weekStart,
   ]);
 
+  const hasGridEvents = visibleEvents.length > 0;
+
   useEffect(() => {
     if (effectiveView !== 'week' && effectiveView !== 'day') return;
     const el = gridScrollRef.current;
     if (!el || typeof el.scrollTo !== 'function') return;
     const startHour = workingHours?.enabled ? workingHours.startHour : 8;
     el.scrollTo({ top: Math.max(0, (startHour - 1) * HOUR_ROW_HEIGHT) });
-  }, [effectiveView, workingHours]);
+  }, [effectiveView, workingHours, hasGridEvents]);
 
   const toggleCalendar = (id: string) => {
     if (calendars !== undefined) {

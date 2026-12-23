@@ -1,5 +1,5 @@
 import type { CalendarEventRef } from './calendarTypes';
-import { getEventParts, getZonedDateParts } from './calendarTimezone';
+import { getEventParts } from './calendarTimezone';
 
 type EventSpan = Pick<CalendarEventRef, 'start' | 'end' | 'allDay'>;
 
@@ -59,6 +59,10 @@ export function formatEventWhen(
   return `${formatFullDayFromParts(startParts)}, ${formatTime(start, timeZone)} – ${formatFullDayFromParts(endParts)}, ${formatTime(end, timeZone)}`;
 }
 
-export function formatDateHeading(date: Date, timeZone?: string): string {
-  return formatDayFromParts(getZonedDateParts(date, timeZone));
+export function formatDateHeading(date: Date): string {
+  return formatDayFromParts({
+    weekday: date.getDay(),
+    month: date.getMonth(),
+    day: date.getDate(),
+  });
 }

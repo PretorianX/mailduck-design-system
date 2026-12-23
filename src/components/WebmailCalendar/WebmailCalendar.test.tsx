@@ -223,4 +223,118 @@ describe('WebmailCalendar', () => {
       dispatchEvent: jest.fn(),
     }));
   });
+
+  it('keeps an offset event that falls on the zoned week start', () => {
+    renderCalendar({
+      calendars: [{ id: 'cal1', name: 'Ops', color: '#e67e22', kind: 'personal', writable: true }],
+      events: [
+        {
+          id: 'tokyo',
+          calendarId: 'cal1',
+          title: 'Tokyo dawn',
+          start: '2026-11-23T01:00:00+09:00',
+          end: '2026-11-23T02:00:00+09:00',
+        },
+      ],
+      initialAnchorDate: new Date(2026, 10, 23),
+      timeZone: 'Asia/Tokyo',
+    });
+    expect(screen.getByText('Tokyo dawn')).toBeInTheDocument();
+  });
+
+  it('keeps an offset event that falls on the zoned month grid', () => {
+    renderCalendar({
+      initialView: 'month',
+      calendars: [{ id: 'cal1', name: 'Ops', color: '#e67e22', kind: 'personal', writable: true }],
+      events: [
+        {
+          id: 'tokyo',
+          calendarId: 'cal1',
+          title: 'Tokyo dawn',
+          start: '2026-10-26T01:00:00+09:00',
+          end: '2026-10-26T02:00:00+09:00',
+        },
+      ],
+      initialAnchorDate: new Date(2026, 10, 23),
+      timeZone: 'Asia/Tokyo',
+    });
+    expect(screen.getByText('Tokyo dawn')).toBeInTheDocument();
+  });
+
+  it('scrolls to working hours after an empty week remounts the grid', () => {
+    const scrollTo = jest.fn();
+    HTMLElement.prototype.scrollTo = scrollTo;
+    renderCalendar({
+      calendars: [{ id: 'cal1', name: 'Ops', color: '#e67e22', kind: 'personal', writable: true }],
+      events: [
+        {
+          id: 'ev1',
+          calendarId: 'cal1',
+          title: 'Standup',
+          start: '2026-12-02T10:00:00',
+          end: '2026-12-02T10:30:00',
+        },
+      ],
+      initialAnchorDate: new Date(2026, 11, 2),
+    });
+    const afterMount = scrollTo.mock.calls.length;
+    expect(afterMount).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next period' }));
+    expect(screen.getByText('No events this week')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(screen.getByText('Standup')).toBeInTheDocument();
+    expect(scrollTo.mock.calls.length).toBeGreaterThan(afterMount);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 384 });
+  });
+
+  it('lets Day view scroll sideways on a compact viewport with extra time zones', async () => {
+    const matchMedia = window.matchMedia as jest.Mock;
+    matchMedia.mockImplementation((query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+
+    renderCalendar({
+      initialView: 'day',
+      calendars: [{ id: 'cal1', name: 'Ops', color: '#e67e22', kind: 'personal', writable: true }],
+      events: [
+        {
+          id: 'ev1',
+          calendarId: 'cal1',
+          title: 'Standup',
+          start: '2026-12-02T10:00:00',
+          end: '2026-12-02T10:30:00',
+        },
+      ],
+      initialAnchorDate: new Date(2026, 11, 2),
+      timeZone: 'UTC',
+      additionalTimeZones: ['Asia/Kolkata'],
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('group', { name: 'Day view' })).toBeInTheDocument();
+    });
+    const scroll = screen.getByRole('group', { name: 'Day view' }).parentElement as HTMLElement;
+    expect(scroll).toHaveStyleRule('overflow', 'auto');
+    expect(scroll).not.toHaveStyleRule('overflow-x', 'hidden', { media: '(max-width: 880px)' });
+
+    matchMedia.mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+  });
 });

@@ -145,6 +145,53 @@ describe('DayGrid 24h, working hours, time zones, and dark theme', () => {
     renderDay(TODAY, [], { timeZone: 'UTC', additionalTimeZones: ['Asia/Kolkata'] });
     expect(screen.getByTestId('tz-gutter-Asia/Kolkata')).toHaveTextContent('2:30 PM');
     expect(screen.getByTitle('Asia/Kolkata')).toBeInTheDocument();
+    const gutterLabels = screen.getByTestId('tz-gutter-Asia/Kolkata').querySelectorAll('span');
+    expect(gutterLabels[0]).toBeEmptyDOMElement();
+  });
+
+  it('keeps the local day heading and today mark in America/New_York', () => {
+    jest.setSystemTime(new Date('2026-12-02T01:00:00Z'));
+    renderDay(new Date(2026, 11, 1), [], { timeZone: 'America/New_York' });
+    expect(screen.getByRole('list', { current: 'date' })).toHaveAccessibleName('Events on Tue, Dec 1');
+
+    renderDay(TODAY, [], { timeZone: 'America/New_York' });
+    expect(screen.getByRole('list', { name: 'Events on Wed, Dec 2' })).not.toHaveAttribute(
+      'aria-current',
+    );
+  });
+
+  it('pins the day header and all-day strip while the hours scroll', () => {
+    renderDay(TODAY, [
+      {
+        id: 'holiday',
+        calendarId: 'work',
+        title: 'Holiday',
+        start: '2026-12-02T00:00:00',
+        end: '2026-12-03T00:00:00',
+        allDay: true,
+        color: '#e67e22',
+      },
+    ]);
+    const dayView = screen.getByRole('group', { name: 'Day view' });
+    const sticky = dayView.firstElementChild as HTMLElement;
+    expect(sticky).toHaveStyleRule('position', 'sticky');
+    expect(sticky).toHaveStyleRule('top', '0');
+    expect(sticky).toHaveTextContent('Holiday');
+  });
+
+  it('stretches a midnight-ending event to the bottom of the day', () => {
+    renderDay(TODAY, [
+      {
+        id: 'night',
+        calendarId: 'work',
+        title: 'Night shift',
+        start: '2026-12-02T22:00:00',
+        end: '2026-12-03T00:00:00',
+        color: '#e67e22',
+      },
+    ]);
+    expect(screen.getByText('Night shift').closest('li')).toHaveStyleRule('top', '1056px');
+    expect(screen.getByText('Night shift').closest('li')).toHaveStyleRule('height', '94px');
   });
 
   it('does not leak the light pastel today fill in duck dark theme', () => {

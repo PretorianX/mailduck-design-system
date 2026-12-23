@@ -4,11 +4,11 @@ import {
   CurrentNowLine,
   GRID_START_HOUR,
   HOUR_ROW_HEIGHT,
-  isSameLocalDate,
+  isGridDayToday,
   nowLineTop,
   visibleHour,
 } from './calendarNow';
-import { DAYS_IN_WEEK, addDays, dayIndexInWeek, hourOffset } from './calendarWeek';
+import { DAYS_IN_WEEK, addDays, dayIndexInWeek, eventEndHourOffset, hourOffset } from './calendarWeek';
 import {
   DEFAULT_WORKING_HOURS,
   type CalendarEventRef,
@@ -45,7 +45,7 @@ export interface WeekGridProps {
   workingHours?: CalendarWorkingHours;
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const Grid = styled.div<{ $gutters: number }>`
   display: grid;
@@ -188,15 +188,15 @@ export function WeekGrid({
       ) : (
         <CornerCell />
       )}
-      {days.map((day, index) => {
-        const isToday = isSameLocalDate(day, now, timeZone);
+      {days.map((day) => {
+        const isToday = isGridDayToday(day, now, timeZone);
         return (
           <DayHeading
             key={day.toISOString()}
             $today={isToday}
             aria-current={isToday ? 'date' : undefined}
           >
-            <span>{WEEKDAYS[index]}</span>
+            <span>{WEEKDAYS[day.getDay()]}</span>
             <DayNumber $today={isToday}>{day.getDate()}</DayNumber>
           </DayHeading>
         );
@@ -215,13 +215,13 @@ export function WeekGrid({
         ))}
       </TimeGutter>
       {days.map((day, index) => {
-        const isToday = isSameLocalDate(day, now, timeZone);
+        const isToday = isGridDayToday(day, now, timeZone);
         return (
           <DayColumn
             key={day.toISOString()}
             $today={isToday}
             aria-current={isToday ? 'date' : undefined}
-            aria-label={`Events on ${WEEKDAYS[index]} ${day.getDate()}`}
+            aria-label={`Events on ${WEEKDAYS[day.getDay()]} ${day.getDate()}`}
           >
             <NonWorkingHours day={day} workingHours={workingHours} timeZone={timeZone} />
             {isToday && currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
@@ -230,7 +230,10 @@ export function WeekGrid({
               .map((event) => {
                 const top = (hourOffset(event.start, timeZone) - GRID_START_HOUR) * HOUR_ROW_HEIGHT;
                 const height = Math.max(
-                  (hourOffset(event.end, timeZone) - hourOffset(event.start, timeZone)) * HOUR_ROW_HEIGHT - 2,
+                  (eventEndHourOffset(event.start, event.end, timeZone) -
+                    hourOffset(event.start, timeZone)) *
+                    HOUR_ROW_HEIGHT -
+                    2,
                   HOUR_ROW_HEIGHT / 2,
                 );
                 return (

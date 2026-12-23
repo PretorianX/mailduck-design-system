@@ -8,7 +8,6 @@ import { GRID_END_HOUR, GRID_START_HOUR, HOUR_ROW_HEIGHT } from './calendarNow';
 import {
   formatGutterHourInZone,
   formatTimeZoneBadge,
-  getZonedDateParts,
   resolveAdditionalTimeZones,
 } from './calendarTimezone';
 
@@ -106,14 +105,13 @@ const NonWorkingBand = styled.div<{ $top: number; $height: number }>`
 export function NonWorkingHours({
   day,
   workingHours = DEFAULT_WORKING_HOURS,
-  timeZone,
 }: {
   day: Date;
   workingHours?: CalendarWorkingHours;
   timeZone?: string;
 }) {
   if (!workingHours.enabled) return null;
-  const weekday = getZonedDateParts(day, timeZone).weekday;
+  const weekday = day.getDay();
   if (!workingHours.days.includes(weekday)) {
     return (
       <NonWorkingBand
@@ -164,7 +162,7 @@ export function AdditionalTimeGutters({
         <TimeGutter key={tz} aria-hidden="true" data-testid={`tz-gutter-${tz}`}>
           {HOURS.map((hour) => (
             <HourLabel key={hour} style={{ top: (hour - GRID_START_HOUR) * HOUR_ROW_HEIGHT }}>
-              {formatGutterHourInZone(referenceDay, hour, tz, timeZone)}
+              {hour === GRID_START_HOUR ? '' : formatGutterHourInZone(referenceDay, hour, tz, timeZone)}
             </HourLabel>
           ))}
         </TimeGutter>
