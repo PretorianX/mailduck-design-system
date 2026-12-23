@@ -162,6 +162,51 @@ const EventMeta = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
+const AllDayGutter = styled.div<{ $span: number }>`
+  grid-column: 1 / span ${({ $span }) => $span};
+  padding: ${({ theme }) => theme.spacing.xs};
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  text-align: right;
+  background: ${({ theme }) => theme.colors.surface};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+`;
+
+const AllDayCell = styled.div<{ $today: boolean }>`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: ${({ theme }) => theme.spacing['2xs']};
+  border-left: 1px solid ${({ theme }) => theme.colors.border};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  background-color: ${({ theme, $today }) => ($today ? todayColumnBackground(theme) : 'transparent')};
+`;
+
+const AllDayChip = styled.button<{ $color: string }>`
+  appearance: none;
+  display: block;
+  width: 100%;
+  border: 0;
+  border-left: 3px solid ${({ $color }) => $color};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: ${({ theme, $color }) => eventFill(theme, $color)};
+  color: ${({ theme }) => theme.colors.text.primary};
+  padding: 2px 6px;
+  font: inherit;
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 1px;
+  }
+`;
+
 export function WeekGrid({
   weekStart,
   events,
@@ -176,6 +221,8 @@ export function WeekGrid({
   const days = Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(weekStart, index));
   const extraZones = resolveAdditionalTimeZones(additionalTimeZones, timeZone);
   const showZoneHeaders = extraZones.length > 0;
+  const allDayEvents = events.filter((event) => event.allDay);
+  const hasAllDay = allDayEvents.length > 0;
 
   return (
     <Grid role="group" aria-label="Week view" $gutters={extraZones.length}>
@@ -201,6 +248,31 @@ export function WeekGrid({
           </DayHeading>
         );
       })}
+      {hasAllDay ? (
+        <>
+          <AllDayGutter $span={extraZones.length + 1}>All day</AllDayGutter>
+          {days.map((day, index) => {
+            const isToday = isGridDayToday(day, now, timeZone);
+            const dayAllDay = allDayEvents.filter(
+              (event) => dayIndexInWeek(event.start, weekStart, timeZone) === index,
+            );
+            return (
+              <AllDayCell key={`allday-${day.toISOString()}`} $today={isToday}>
+                {dayAllDay.map((event) => (
+                  <AllDayChip
+                    key={event.id}
+                    type="button"
+                    $color={event.color}
+                    onClick={() => onSelectEvent?.(event.id)}
+                  >
+                    {event.title}
+                  </AllDayChip>
+                ))}
+              </AllDayCell>
+            );
+          })}
+        </>
+      ) : null}
 
       <AdditionalTimeGutters
         additionalTimeZones={additionalTimeZones}
@@ -226,7 +298,10 @@ export function WeekGrid({
             <NonWorkingHours day={day} workingHours={workingHours} timeZone={timeZone} />
             {isToday && currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
             {events
-              .filter((event) => dayIndexInWeek(event.start, weekStart, timeZone) === index)
+              .filter(
+                (event) =>
+                  !event.allDay && dayIndexInWeek(event.start, weekStart, timeZone) === index,
+              )
               .map((event) => {
                 const top = (hourOffset(event.start, timeZone) - GRID_START_HOUR) * HOUR_ROW_HEIGHT;
                 const height = Math.max(

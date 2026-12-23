@@ -115,6 +115,7 @@ describe('calendarTimezone', () => {
 
   it('deduplicates the runtime zone when the primary zone is omitted', () => {
     const runtime = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    expect(resolveAdditionalTimeZones([runtime, 'Asia/Kolkata', runtime])).toEqual(['Asia/Kolkata']);
+    const other = runtime === 'Asia/Kolkata' ? 'Europe/London' : 'Asia/Kolkata';
+    expect(resolveAdditionalTimeZones([runtime, other, runtime])).toEqual([other]);
   });
 });

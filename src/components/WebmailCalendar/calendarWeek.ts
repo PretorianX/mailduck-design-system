@@ -120,14 +120,10 @@ export function hourOffset(iso: string, timeZone?: string): number {
 export function eventEndHourOffset(startIso: string, endIso: string, timeZone?: string): number {
   const start = getEventParts(startIso, timeZone);
   const end = getEventParts(endIso, timeZone);
-  const startHour = start.hour + start.minute / 60;
   const endHour = end.hour + end.minute / 60;
   const endsOnLaterDay =
     ymdKey(end.year, end.month, end.day) > ymdKey(start.year, start.month, start.day);
-  if (
-    endsOnLaterDay ||
-    (endHour <= startHour && new Date(endIso).getTime() > new Date(startIso).getTime())
-  ) {
+  if (endsOnLaterDay) {
     return 24;
   }
   return endHour;
