@@ -2,7 +2,6 @@ import styled from 'styled-components';
 import {
   CurrentHourBand,
   CurrentNowLine,
-  GRID_END_HOUR,
   GRID_START_HOUR,
   HOUR_ROW_HEIGHT,
   isSameLocalDate,
@@ -10,7 +9,27 @@ import {
   visibleHour,
 } from './calendarNow';
 import { DAYS_IN_WEEK, addDays, dayIndexInWeek, hourOffset } from './calendarWeek';
-import type { CalendarEventRef } from './calendarTypes';
+import {
+  DEFAULT_WORKING_HOURS,
+  type CalendarEventRef,
+  type CalendarWorkingHours,
+} from './calendarTypes';
+import { formatEventTime } from './calendarTimezone';
+import {
+  AdditionalTimeGutters,
+  GRID_HEIGHT,
+  HOURS,
+  HourLabel,
+  NonWorkingHours,
+  TimeGutter,
+  TimeZoneHeaders,
+  eventFill,
+  formatPrimaryHour,
+  gutterColumns,
+  resolveAdditionalTimeZones,
+  todayColumnBackground,
+  todayHeadingBackground,
+} from './calendarGridShared';
 
 export interface WeekGridEvent extends CalendarEventRef {
   /** Resolved color of the owning calendar. */
@@ -21,17 +40,16 @@ export interface WeekGridProps {
   weekStart: Date;
   events: WeekGridEvent[];
   onSelectEvent?: (id: string) => void;
+  timeZone?: string;
+  additionalTimeZones?: string[];
+  workingHours?: CalendarWorkingHours;
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const HOURS = Array.from(
-  { length: GRID_END_HOUR - GRID_START_HOUR },
-  (_, i) => GRID_START_HOUR + i,
-);
 
-const Grid = styled.div`
+const Grid = styled.div<{ $gutters: number }>`
   display: grid;
-  grid-template-columns: 56px repeat(${DAYS_IN_WEEK}, minmax(0, 1fr));
+  grid-template-columns: ${({ $gutters }) => gutterColumns($gutters)} repeat(${DAYS_IN_WEEK}, minmax(0, 1fr));
   /* Desktop week needs room; mobile uses Agenda instead of this grid. */
   min-width: 640px;
   width: 100%;
@@ -56,7 +74,7 @@ const DayHeading = styled.div<{ $today: boolean }>`
   align-items: center;
   padding: ${({ theme }) => `${theme.spacing.sm} 0`};
   background: ${({ theme, $today }) =>
-    $today ? theme.colors.primaryLight : theme.colors.surface};
+    $today ? todayHeadingBackground(theme) : theme.colors.surface};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   border-left: 1px solid ${({ theme }) => theme.colors.border};
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
@@ -75,32 +93,19 @@ const DayNumber = styled.span<{ $today: boolean }>`
   font-size: ${({ theme }) => theme.typography.fontSize.lg};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   line-height: 1;
-  color: ${({ theme, $today }) => ($today ? theme.colors.surface : theme.colors.text.primary)};
+  color: ${({ theme, $today }) => ($today ? theme.colors.onPrimary : theme.colors.text.primary)};
   background: ${({ theme, $today }) => ($today ? theme.colors.primary : 'transparent')};
-`;
-
-const TimeGutter = styled.div`
-  position: relative;
-  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
-`;
-
-const HourLabel = styled.span`
-  position: absolute;
-  right: ${({ theme }) => theme.spacing.sm};
-  transform: translateY(-50%);
-  font-size: ${({ theme }) => theme.typography.fontSize.xs};
-  color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
 const DayColumn = styled.ul<{ $today: boolean }>`
   position: relative;
-  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
+  height: ${GRID_HEIGHT}px;
   margin: 0;
   padding: 0;
   list-style: none;
   border-left: 1px solid ${({ theme }) => theme.colors.border};
   background-color: ${({ theme, $today }) =>
-    $today ? theme.colors.primaryLight : 'transparent'};
+    $today ? todayColumnBackground(theme) : 'transparent'};
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -122,7 +127,7 @@ const EventBlock = styled.li<{ $color: string; $top: number; $height: number }>`
   border-left: 3px solid ${({ $color }) => $color};
   z-index: 1;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  background: ${({ $color }) => `color-mix(in srgb, ${$color} 16%, transparent)`};
+  background: ${({ theme, $color }) => eventFill(theme, $color)};
   color: ${({ theme }) => theme.colors.text.primary};
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
   line-height: 1.3;
@@ -157,32 +162,34 @@ const EventMeta = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
-function formatHour(hour: number): string {
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  const display = hour % 12 === 0 ? 12 : hour % 12;
-  return `${display} ${suffix}`;
-}
-
-function formatTime(iso: string): string {
-  const date = new Date(iso);
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const hour = date.getHours();
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  const display = hour % 12 === 0 ? 12 : hour % 12;
-  return `${display}:${minutes} ${suffix}`;
-}
-
-export function WeekGrid({ weekStart, events, onSelectEvent }: WeekGridProps) {
+export function WeekGrid({
+  weekStart,
+  events,
+  onSelectEvent,
+  timeZone,
+  additionalTimeZones,
+  workingHours = DEFAULT_WORKING_HOURS,
+}: WeekGridProps) {
   const now = new Date();
-  const currentHour = visibleHour(now);
-  const lineTop = nowLineTop(now);
+  const currentHour = visibleHour(now, timeZone);
+  const lineTop = nowLineTop(now, timeZone);
   const days = Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(weekStart, index));
+  const extraZones = resolveAdditionalTimeZones(additionalTimeZones, timeZone);
+  const showZoneHeaders = extraZones.length > 0;
 
   return (
-    <Grid role="group" aria-label="Week view">
-      <CornerCell />
+    <Grid role="group" aria-label="Week view" $gutters={extraZones.length}>
+      {showZoneHeaders ? (
+        <TimeZoneHeaders
+          additionalTimeZones={additionalTimeZones}
+          timeZone={timeZone}
+          referenceDay={weekStart}
+        />
+      ) : (
+        <CornerCell />
+      )}
       {days.map((day, index) => {
-        const isToday = isSameLocalDate(day, now);
+        const isToday = isSameLocalDate(day, now, timeZone);
         return (
           <DayHeading
             key={day.toISOString()}
@@ -195,15 +202,20 @@ export function WeekGrid({ weekStart, events, onSelectEvent }: WeekGridProps) {
         );
       })}
 
+      <AdditionalTimeGutters
+        additionalTimeZones={additionalTimeZones}
+        timeZone={timeZone}
+        referenceDay={weekStart}
+      />
       <TimeGutter aria-hidden="true">
         {HOURS.map((hour) => (
           <HourLabel key={hour} style={{ top: (hour - GRID_START_HOUR) * HOUR_ROW_HEIGHT }}>
-            {hour === GRID_START_HOUR ? '' : formatHour(hour)}
+            {hour === GRID_START_HOUR ? '' : formatPrimaryHour(hour)}
           </HourLabel>
         ))}
       </TimeGutter>
       {days.map((day, index) => {
-        const isToday = isSameLocalDate(day, now);
+        const isToday = isSameLocalDate(day, now, timeZone);
         return (
           <DayColumn
             key={day.toISOString()}
@@ -211,13 +223,14 @@ export function WeekGrid({ weekStart, events, onSelectEvent }: WeekGridProps) {
             aria-current={isToday ? 'date' : undefined}
             aria-label={`Events on ${WEEKDAYS[index]} ${day.getDate()}`}
           >
+            <NonWorkingHours day={day} workingHours={workingHours} timeZone={timeZone} />
             {isToday && currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
             {events
-              .filter((event) => dayIndexInWeek(event.start, weekStart) === index)
+              .filter((event) => dayIndexInWeek(event.start, weekStart, timeZone) === index)
               .map((event) => {
-                const top = (hourOffset(event.start) - GRID_START_HOUR) * HOUR_ROW_HEIGHT;
+                const top = (hourOffset(event.start, timeZone) - GRID_START_HOUR) * HOUR_ROW_HEIGHT;
                 const height = Math.max(
-                  (hourOffset(event.end) - hourOffset(event.start)) * HOUR_ROW_HEIGHT - 2,
+                  (hourOffset(event.end, timeZone) - hourOffset(event.start, timeZone)) * HOUR_ROW_HEIGHT - 2,
                   HOUR_ROW_HEIGHT / 2,
                 );
                 return (
@@ -226,14 +239,14 @@ export function WeekGrid({ weekStart, events, onSelectEvent }: WeekGridProps) {
                       <EventButton type="button" onClick={() => onSelectEvent(event.id)}>
                         <EventTitle>{event.title}</EventTitle>
                         <EventMeta>
-                          {formatTime(event.start)} – {formatTime(event.end)}
+                          {formatEventTime(event.start, timeZone)} – {formatEventTime(event.end, timeZone)}
                         </EventMeta>
                       </EventButton>
                     ) : (
                       <>
                         <EventTitle>{event.title}</EventTitle>
                         <EventMeta>
-                          {formatTime(event.start)} – {formatTime(event.end)}
+                          {formatEventTime(event.start, timeZone)} – {formatEventTime(event.end, timeZone)}
                         </EventMeta>
                       </>
                     )}

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
+import { getTheme } from '../../theme/getTheme';
 import { lightTheme } from '../../theme/theme';
 import { MonthGrid } from './MonthGrid';
 
@@ -32,7 +33,7 @@ describe('MonthGrid current day', () => {
 
     const dayNumber = within(today).getByText('2');
     expect(dayNumber).toHaveStyleRule('background', lightTheme.colors.primary);
-    expect(dayNumber).toHaveStyleRule('color', lightTheme.colors.surface);
+    expect(dayNumber).toHaveStyleRule('color', lightTheme.colors.onPrimary);
   });
 
   it('does not mark another cell that shows the same day number', () => {
@@ -58,7 +59,7 @@ describe('MonthGrid current day', () => {
     expect(within(today).getByText('30')).toBeInTheDocument();
     expect(today).toHaveStyleRule('background', lightTheme.colors.primaryLight);
     expect(within(today).getByText('30')).toHaveStyleRule('background', lightTheme.colors.primary);
-    expect(within(today).getByText('30')).toHaveStyleRule('color', lightTheme.colors.surface);
+    expect(within(today).getByText('30')).toHaveStyleRule('color', lightTheme.colors.onPrimary);
   });
 
   it('marks no cell when today is outside the month grid', () => {
@@ -66,5 +67,17 @@ describe('MonthGrid current day', () => {
     renderMonth();
 
     expect(screen.queryByRole('gridcell', { current: 'date' })).not.toBeInTheDocument();
+  });
+
+  it('does not leak the light pastel today fill in duck dark theme', () => {
+    const duckDark = getTheme('duck', 'dark');
+    render(
+      <ThemeProvider theme={duckDark}>
+        <MonthGrid anchorDate={DECEMBER} events={[]} />
+      </ThemeProvider>,
+    );
+    const today = screen.getByRole('gridcell', { current: 'date' });
+    expect(today).not.toHaveStyleRule('background', duckDark.colors.primaryLight);
+    expect(within(today).getByText('2')).toHaveStyleRule('color', duckDark.colors.onPrimary);
   });
 });

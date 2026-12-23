@@ -12,6 +12,7 @@ export interface CalendarAgendaListProps {
   events: CalendarAgendaItem[];
   /** When set, rows become buttons that report the event id. */
   onSelectEvent?: (id: string) => void;
+  timeZone?: string;
 }
 
 const Root = styled.section`
@@ -68,7 +69,7 @@ const ButtonRow = styled.button`
   cursor: pointer;
 
   &:hover {
-    background: ${({ theme }) => theme.colors.gray[100]};
+    background: ${({ theme }) => theme.colors.surfaceHover};
   }
 
   &:focus-visible {
@@ -122,7 +123,7 @@ function dayKey(iso: string): string {
 }
 
 /** Groups events by start day; all-day events first, then by start time. */
-function groupByDay(events: CalendarAgendaItem[]): DayGroup[] {
+function groupByDay(events: CalendarAgendaItem[], timeZone?: string): DayGroup[] {
   const sorted = [...events].sort((a, b) => {
     const dayOrder = dayKey(a.start).localeCompare(dayKey(b.start));
     if (dayOrder !== 0) return dayOrder;
@@ -136,17 +137,17 @@ function groupByDay(events: CalendarAgendaItem[]): DayGroup[] {
     if (last && last.key === key) {
       last.events.push(event);
     } else {
-      groups.push({ key, heading: formatDayHeading(event.start), events: [event] });
+      groups.push({ key, heading: formatDayHeading(event.start, timeZone), events: [event] });
     }
   });
   return groups;
 }
 
-function RowContent({ event }: { event: CalendarAgendaItem }) {
+function RowContent({ event, timeZone }: { event: CalendarAgendaItem; timeZone?: string }) {
   return (
     <>
       <Swatch $color={event.color} aria-hidden="true" />
-      <Time>{formatTimeRange(event)}</Time>
+      <Time>{formatTimeRange(event, timeZone)}</Time>
       <Text>
         <Title>{event.title}</Title>
         {event.location ? <Location>{event.location}</Location> : null}
@@ -156,11 +157,11 @@ function RowContent({ event }: { event: CalendarAgendaItem }) {
 }
 
 /** Schedule list of events grouped by day, for the calendar agenda view. */
-export function CalendarAgendaList({ events, onSelectEvent }: CalendarAgendaListProps) {
+export function CalendarAgendaList({ events, onSelectEvent, timeZone }: CalendarAgendaListProps) {
   const baseId = useId();
   return (
     <Root aria-label="Agenda">
-      {groupByDay(events).map((group) => {
+      {groupByDay(events, timeZone).map((group) => {
         const headingId = `${baseId}-${group.key}`;
         return (
           <div key={group.key}>
@@ -170,11 +171,11 @@ export function CalendarAgendaList({ events, onSelectEvent }: CalendarAgendaList
                 <li key={event.id}>
                   {onSelectEvent ? (
                     <ButtonRow type="button" onClick={() => onSelectEvent(event.id)}>
-                      <RowContent event={event} />
+                      <RowContent event={event} timeZone={timeZone} />
                     </ButtonRow>
                   ) : (
                     <StaticRow>
-                      <RowContent event={event} />
+                      <RowContent event={event} timeZone={timeZone} />
                     </StaticRow>
                   )}
                 </li>

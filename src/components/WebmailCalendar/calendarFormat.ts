@@ -1,4 +1,5 @@
 import type { CalendarEventRef } from './calendarTypes';
+import { getEventParts, getZonedDateParts } from './calendarTimezone';
 
 type EventSpan = Pick<CalendarEventRef, 'start' | 'end' | 'allDay'>;
 
@@ -7,45 +8,57 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-function formatTime(date: Date): string {
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+function formatTime(iso: string, timeZone?: string): string {
+  const parts = getEventParts(iso, timeZone);
+  return `${pad(parts.hour)}:${pad(parts.minute)}`;
 }
 
-function formatDay(date: Date): string {
-  return `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
+function formatDayFromParts(parts: { weekday: number; month: number; day: number }): string {
+  return `${WEEKDAYS[parts.weekday]}, ${MONTHS[parts.month]} ${parts.day}`;
 }
 
-function formatFullDay(date: Date): string {
-  return `${formatDay(date)}, ${date.getFullYear()}`;
+function formatFullDayFromParts(parts: {
+  weekday: number;
+  month: number;
+  day: number;
+  year: number;
+}): string {
+  return `${formatDayFromParts(parts)}, ${parts.year}`;
 }
 
-function sameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
+function sameDayParts(
+  a: { year: number; month: number; day: number },
+  b: { year: number; month: number; day: number },
+): boolean {
+  return a.year === b.year && a.month === b.month && a.day === b.day;
 }
 
 /** Day label like "Mon, Nov 23". */
-export function formatDayHeading(iso: string): string {
-  return formatDay(new Date(iso));
+export function formatDayHeading(iso: string, timeZone?: string): string {
+  return formatDayFromParts(getEventParts(iso, timeZone));
 }
 
 /** Time label for a list row: "09:00 – 10:30" or "All day". */
-export function formatTimeRange({ start, end, allDay }: EventSpan): string {
+export function formatTimeRange({ start, end, allDay }: EventSpan, timeZone?: string): string {
   if (allDay) return 'All day';
-  return `${formatTime(new Date(start))} – ${formatTime(new Date(end))}`;
+  return `${formatTime(start, timeZone)} – ${formatTime(end, timeZone)}`;
 }
 
 /** Full "when" line for event details. */
-export function formatEventWhen({ start, end, allDay }: EventSpan): string {
-  const startDate = new Date(start);
-  const endDate = new Date(end);
-  if (sameDay(startDate, endDate)) {
-    const time = allDay ? 'All day' : formatTimeRange({ start, end });
-    return `${formatFullDay(startDate)} · ${time}`;
+export function formatEventWhen(
+  { start, end, allDay }: EventSpan,
+  timeZone?: string,
+): string {
+  const startParts = getEventParts(start, timeZone);
+  const endParts = getEventParts(end, timeZone);
+  if (sameDayParts(startParts, endParts)) {
+    const time = allDay ? 'All day' : formatTimeRange({ start, end }, timeZone);
+    return `${formatFullDayFromParts(startParts)} · ${time}`;
   }
-  if (allDay) return `${formatFullDay(startDate)} – ${formatFullDay(endDate)}`;
-  return `${formatFullDay(startDate)}, ${formatTime(startDate)} – ${formatFullDay(endDate)}, ${formatTime(endDate)}`;
+  if (allDay) return `${formatFullDayFromParts(startParts)} – ${formatFullDayFromParts(endParts)}`;
+  return `${formatFullDayFromParts(startParts)}, ${formatTime(start, timeZone)} – ${formatFullDayFromParts(endParts)}, ${formatTime(end, timeZone)}`;
+}
+
+export function formatDateHeading(date: Date, timeZone?: string): string {
+  return formatDayFromParts(getZonedDateParts(date, timeZone));
 }

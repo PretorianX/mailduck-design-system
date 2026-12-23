@@ -1,24 +1,22 @@
 import styled from 'styled-components';
+import { adaptiveColor } from '../../theme/helpers';
+import { getZonedDateParts, isSameDateInZone } from './calendarTimezone';
 
 /** First hour row in the week and day grids. */
-export const GRID_START_HOUR = 8;
+export const GRID_START_HOUR = 0;
 
-/** End of the visible grid. 19:00 is the bottom edge, not its own row. */
-export const GRID_END_HOUR = 19;
+/** End of the visible grid. 24:00 is the bottom edge, not its own row. */
+export const GRID_END_HOUR = 24;
 
 export const HOUR_ROW_HEIGHT = 48;
 
-export function isSameLocalDate(left: Date, right: Date): boolean {
-  return (
-    left.getFullYear() === right.getFullYear() &&
-    left.getMonth() === right.getMonth() &&
-    left.getDate() === right.getDate()
-  );
+export function isSameLocalDate(left: Date, right: Date, timeZone?: string): boolean {
+  return isSameDateInZone(left, right, timeZone);
 }
 
-/** Clock hour of a visible row, or null when the hour is outside 8–19. */
-export function visibleHour(now: Date): number | null {
-  const hour = now.getHours();
+/** Clock hour of a visible row, or null when the hour is outside 0–24. */
+export function visibleHour(now: Date, timeZone?: string): number | null {
+  const hour = getZonedDateParts(now, timeZone).hour;
   if (hour < GRID_START_HOUR || hour >= GRID_END_HOUR) return null;
   return hour;
 }
@@ -27,11 +25,11 @@ export function hourBandTop(hour: number): number {
   return (hour - GRID_START_HOUR) * HOUR_ROW_HEIGHT;
 }
 
-/** Pixel offset of the now line, or null when `now` is outside 8:00–19:00. */
-export function nowLineTop(now: Date): number | null {
-  const hour = visibleHour(now);
+/** Pixel offset of the now line, or null when `now` is outside 0:00–24:00. */
+export function nowLineTop(now: Date, timeZone?: string): number | null {
+  const hour = visibleHour(now, timeZone);
   if (hour === null) return null;
-  const minutes = (hour - GRID_START_HOUR) * 60 + now.getMinutes();
+  const minutes = (hour - GRID_START_HOUR) * 60 + getZonedDateParts(now, timeZone).minute;
   return (minutes / 60) * HOUR_ROW_HEIGHT;
 }
 
@@ -44,7 +42,12 @@ const HourBand = styled.li<{ $top: number }>`
   margin: 0;
   padding: 0;
   list-style: none;
-  background: ${({ theme }) => theme.colors.accentLight};
+  background: ${({ theme }) =>
+    adaptiveColor(
+      theme,
+      theme.colors.accentLight,
+      `color-mix(in srgb, ${theme.colors.accent} 20%, transparent)`,
+    )};
   pointer-events: none;
   z-index: 0;
 `;
@@ -58,7 +61,8 @@ const NowLine = styled.li<{ $top: number }>`
   margin: 0;
   padding: 0;
   list-style: none;
-  background: ${({ theme }) => theme.colors.text.secondary};
+  background: ${({ theme }) =>
+    adaptiveColor(theme, theme.colors.text.secondary, theme.colors.primary)};
   pointer-events: none;
   z-index: 2;
 `;

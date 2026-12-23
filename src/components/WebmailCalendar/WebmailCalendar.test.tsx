@@ -167,6 +167,27 @@ describe('WebmailCalendar', () => {
     expect(screen.queryByRole('region', { name: 'Agenda' })).not.toBeInTheDocument();
   });
 
+  it('passes working hours and extra time zones into the week grid', () => {
+    renderCalendar({
+      events: [
+        {
+          id: 'ev1',
+          calendarId: 'cal1',
+          title: 'Standup',
+          start: '2026-12-02T10:00:00',
+          end: '2026-12-02T10:30:00',
+        },
+      ],
+      calendars: [{ id: 'cal1', name: 'Ops', color: '#e67e22', kind: 'personal', writable: true }],
+      initialAnchorDate: new Date(2026, 11, 2),
+      timeZone: 'UTC',
+      additionalTimeZones: ['Asia/Kolkata'],
+      workingHours: { enabled: true, startHour: 9, endHour: 18, days: [1, 2, 3, 4, 5] },
+    });
+    expect(screen.getByTestId('tz-gutter-Asia/Kolkata')).toBeInTheDocument();
+    expect(screen.getAllByTestId('non-working-hours').length).toBeGreaterThan(0);
+  });
+
   it('on compact viewports remaps week to agenda and exposes the calendars drawer', async () => {
     const matchMedia = window.matchMedia as jest.Mock;
     matchMedia.mockImplementation((query: string) => ({

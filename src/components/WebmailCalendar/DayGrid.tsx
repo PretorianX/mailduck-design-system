@@ -2,27 +2,41 @@ import styled from 'styled-components';
 import {
   CurrentHourBand,
   CurrentNowLine,
-  GRID_END_HOUR,
   GRID_START_HOUR,
   HOUR_ROW_HEIGHT,
   isSameLocalDate,
   nowLineTop,
   visibleHour,
 } from './calendarNow';
-import { formatDayHeading } from './calendarFormat';
+import { formatDateHeading } from './calendarFormat';
 import { hourOffset, sameLocalDay } from './calendarWeek';
+import { DEFAULT_WORKING_HOURS, type CalendarWorkingHours } from './calendarTypes';
+import { formatEventTime, getZonedDateParts } from './calendarTimezone';
 import type { WeekGridEvent } from './WeekGrid';
+import {
+  AdditionalTimeGutters,
+  GRID_HEIGHT,
+  GUTTER_WIDTH,
+  HOURS,
+  HourLabel,
+  NonWorkingHours,
+  TimeGutter,
+  TimeZoneHeaders,
+  eventFill,
+  formatPrimaryHour,
+  resolveAdditionalTimeZones,
+  todayColumnBackground,
+  todayHeadingBackground,
+} from './calendarGridShared';
 
 export interface DayGridProps {
   date: Date;
   events: WeekGridEvent[];
   onSelectEvent?: (id: string) => void;
+  timeZone?: string;
+  additionalTimeZones?: string[];
+  workingHours?: CalendarWorkingHours;
 }
-
-const HOURS = Array.from(
-  { length: GRID_END_HOUR - GRID_START_HOUR },
-  (_, i) => GRID_START_HOUR + i,
-);
 
 const Root = styled.div`
   display: flex;
@@ -32,9 +46,9 @@ const Root = styled.div`
   color: ${({ theme }) => theme.colors.text.primary};
 `;
 
-const Header = styled.div`
+const Header = styled.div<{ $gutterWidth: number }>`
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: ${({ $gutterWidth }) => $gutterWidth}px 1fr;
   background: ${({ theme }) => theme.colors.surface};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
@@ -43,9 +57,14 @@ const GutterCorner = styled.div`
   border-right: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
+const HeaderGutters = styled.div<{ $count: number }>`
+  display: grid;
+  grid-template-columns: repeat(${({ $count }) => $count}, ${GUTTER_WIDTH}px);
+`;
+
 const DayTitleCell = styled.div<{ $today: boolean }>`
   padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
-  background: ${({ theme, $today }) => ($today ? theme.colors.primaryLight : 'transparent')};
+  background: ${({ theme, $today }) => ($today ? todayHeadingBackground(theme) : 'transparent')};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   color: ${({ theme }) => theme.colors.text.primary};
@@ -63,13 +82,13 @@ const DayNumber = styled.span<{ $today: boolean }>`
   font-size: ${({ theme }) => theme.typography.fontSize.lg};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   line-height: 1;
-  color: ${({ theme, $today }) => ($today ? theme.colors.surface : theme.colors.text.primary)};
+  color: ${({ theme, $today }) => ($today ? theme.colors.onPrimary : theme.colors.text.primary)};
   background: ${({ theme, $today }) => ($today ? theme.colors.primary : 'transparent')};
 `;
 
-const AllDayStrip = styled.div`
+const AllDayStrip = styled.div<{ $gutterWidth: number }>`
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: ${({ $gutterWidth }) => $gutterWidth}px 1fr;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   background: ${({ theme }) => theme.colors.surface};
 `;
@@ -94,7 +113,7 @@ const AllDayChip = styled.button<{ $color: string }>`
   border: 0;
   border-left: 3px solid ${({ $color }) => $color};
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  background: ${({ $color }) => `color-mix(in srgb, ${$color} 16%, transparent)`};
+  background: ${({ theme, $color }) => eventFill(theme, $color)};
   color: ${({ theme }) => theme.colors.text.primary};
   padding: ${({ theme }) => `${theme.spacing['2xs']} ${theme.spacing.sm}`};
   font: inherit;
@@ -108,33 +127,20 @@ const AllDayChip = styled.button<{ $color: string }>`
   }
 `;
 
-const Body = styled.div`
+const Body = styled.div<{ $gutters: number }>`
   display: grid;
-  grid-template-columns: 56px 1fr;
-`;
-
-const TimeGutter = styled.div`
-  position: relative;
-  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
-`;
-
-const HourLabel = styled.span`
-  position: absolute;
-  right: ${({ theme }) => theme.spacing.sm};
-  transform: translateY(-50%);
-  font-size: ${({ theme }) => theme.typography.fontSize.xs};
-  color: ${({ theme }) => theme.colors.text.secondary};
+  grid-template-columns: repeat(${({ $gutters }) => $gutters}, ${GUTTER_WIDTH}px) 1fr;
 `;
 
 const DayColumn = styled.ul<{ $today: boolean }>`
   position: relative;
-  height: ${HOURS.length * HOUR_ROW_HEIGHT}px;
+  height: ${GRID_HEIGHT}px;
   margin: 0;
   padding: 0;
   list-style: none;
   border-left: 1px solid ${({ theme }) => theme.colors.border};
   background-color: ${({ theme, $today }) =>
-    $today ? theme.colors.primaryLight : 'transparent'};
+    $today ? todayColumnBackground(theme) : 'transparent'};
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -156,7 +162,7 @@ const EventBlock = styled.li<{ $color: string; $top: number; $height: number }>`
   border-left: 3px solid ${({ $color }) => $color};
   z-index: 1;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  background: ${({ $color }) => `color-mix(in srgb, ${$color} 16%, transparent)`};
+  background: ${({ theme, $color }) => eventFill(theme, $color)};
   color: ${({ theme }) => theme.colors.text.primary};
   font-size: ${({ theme }) => theme.typography.fontSize.xs};
   line-height: 1.3;
@@ -191,37 +197,44 @@ const EventMeta = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
-function formatHour(hour: number): string {
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  const display = hour % 12 === 0 ? 12 : hour % 12;
-  return `${display} ${suffix}`;
-}
-
-function formatTime(iso: string): string {
-  const date = new Date(iso);
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const hour = date.getHours();
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  const display = hour % 12 === 0 ? 12 : hour % 12;
-  return `${display}:${minutes} ${suffix}`;
-}
-
-export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
+export function DayGrid({
+  date,
+  events,
+  onSelectEvent,
+  timeZone,
+  additionalTimeZones,
+  workingHours = DEFAULT_WORKING_HOURS,
+}: DayGridProps) {
   const now = new Date();
-  const isToday = isSameLocalDate(date, now);
-  const currentHour = visibleHour(now);
-  const lineTop = nowLineTop(now);
-  const dayEvents = events.filter((event) => sameLocalDay(event.start, date));
+  const isToday = isSameLocalDate(date, now, timeZone);
+  const currentHour = visibleHour(now, timeZone);
+  const lineTop = nowLineTop(now, timeZone);
+  const dayEvents = events.filter((event) => sameLocalDay(event.start, date, timeZone));
   const allDayEvents = dayEvents.filter((event) => event.allDay);
   const timedEvents = dayEvents.filter((event) => !event.allDay);
-  const heading = formatDayHeading(date.toISOString());
-  const dayNumber = String(date.getDate());
-  const headingPrefix = heading.slice(0, -dayNumber.length);
+  const heading = formatDateHeading(date, timeZone);
+  const dayNumber = String(getZonedDateParts(date, timeZone).day);
+  const headingPrefix = heading.endsWith(dayNumber)
+    ? heading.slice(0, -dayNumber.length)
+    : `${heading} `;
+  const extraZones = resolveAdditionalTimeZones(additionalTimeZones, timeZone);
+  const gutterCount = extraZones.length + 1;
+  const gutterWidth = gutterCount * GUTTER_WIDTH;
 
   return (
     <Root role="group" aria-label="Day view">
-      <Header>
-        <GutterCorner />
+      <Header $gutterWidth={gutterWidth}>
+        {extraZones.length > 0 ? (
+          <HeaderGutters $count={gutterCount}>
+            <TimeZoneHeaders
+              additionalTimeZones={additionalTimeZones}
+              timeZone={timeZone}
+              referenceDay={date}
+            />
+          </HeaderGutters>
+        ) : (
+          <GutterCorner />
+        )}
         <DayTitleCell $today={isToday} aria-current={isToday ? 'date' : undefined}>
           {headingPrefix}
           <DayNumber $today={isToday}>{dayNumber}</DayNumber>
@@ -229,7 +242,7 @@ export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
       </Header>
 
       {allDayEvents.length > 0 ? (
-        <AllDayStrip>
+        <AllDayStrip $gutterWidth={gutterWidth}>
           <AllDayLabel>All day</AllDayLabel>
           <AllDayList>
             {allDayEvents.map((event) => (
@@ -246,11 +259,16 @@ export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
         </AllDayStrip>
       ) : null}
 
-      <Body>
+      <Body $gutters={gutterCount}>
+        <AdditionalTimeGutters
+          additionalTimeZones={additionalTimeZones}
+          timeZone={timeZone}
+          referenceDay={date}
+        />
         <TimeGutter aria-hidden="true">
           {HOURS.map((hour) => (
             <HourLabel key={hour} style={{ top: (hour - GRID_START_HOUR) * HOUR_ROW_HEIGHT }}>
-              {hour === GRID_START_HOUR ? '' : formatHour(hour)}
+              {hour === GRID_START_HOUR ? '' : formatPrimaryHour(hour)}
             </HourLabel>
           ))}
         </TimeGutter>
@@ -259,11 +277,12 @@ export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
           aria-current={isToday ? 'date' : undefined}
           aria-label={`Events on ${heading}`}
         >
+          <NonWorkingHours day={date} workingHours={workingHours} timeZone={timeZone} />
           {isToday && currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
           {timedEvents.map((event) => {
-            const top = Math.max(0, (hourOffset(event.start) - GRID_START_HOUR) * HOUR_ROW_HEIGHT);
+            const top = Math.max(0, (hourOffset(event.start, timeZone) - GRID_START_HOUR) * HOUR_ROW_HEIGHT);
             const height = Math.max(
-              (hourOffset(event.end) - hourOffset(event.start)) * HOUR_ROW_HEIGHT - 2,
+              (hourOffset(event.end, timeZone) - hourOffset(event.start, timeZone)) * HOUR_ROW_HEIGHT - 2,
               HOUR_ROW_HEIGHT / 2,
             );
             return (
@@ -272,14 +291,14 @@ export function DayGrid({ date, events, onSelectEvent }: DayGridProps) {
                   <EventButton type="button" onClick={() => onSelectEvent(event.id)}>
                     <EventTitle>{event.title}</EventTitle>
                     <EventMeta>
-                      {formatTime(event.start)} – {formatTime(event.end)}
+                      {formatEventTime(event.start, timeZone)} – {formatEventTime(event.end, timeZone)}
                     </EventMeta>
                   </EventButton>
                 ) : (
                   <>
                     <EventTitle>{event.title}</EventTitle>
                     <EventMeta>
-                      {formatTime(event.start)} – {formatTime(event.end)}
+                      {formatEventTime(event.start, timeZone)} – {formatEventTime(event.end, timeZone)}
                     </EventMeta>
                   </>
                 )}

@@ -72,7 +72,7 @@ const Row = styled.div`
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
 
   &:hover {
-    background: ${({ theme }) => theme.colors.gray[100]};
+    background: ${({ theme }) => theme.colors.surfaceHover};
   }
 `;
 
