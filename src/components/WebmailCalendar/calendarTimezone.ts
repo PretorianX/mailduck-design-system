@@ -166,11 +166,10 @@ export function formatGutterHourInZone(
   targetTimeZone: string,
   primaryTimeZone?: string,
 ): string {
-  const day = getZonedDateParts(referenceDay, primaryTimeZone);
   const instant = zonedWallTimeToUtc(
-    day.year,
-    day.month,
-    day.day,
+    referenceDay.getFullYear(),
+    referenceDay.getMonth(),
+    referenceDay.getDate(),
     primaryHour,
     0,
     primaryTimeZone,
@@ -202,11 +201,12 @@ export function resolveAdditionalTimeZones(
   primaryTimeZone?: string,
 ): string[] {
   if (!additionalTimeZones?.length) return [];
+  const primary = primaryTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const seen = new Set<string>();
   const resolved: string[] = [];
   additionalTimeZones.forEach((entry) => {
     const tz = entry.trim();
-    if (!tz || !isValidTimeZone(tz) || tz === primaryTimeZone || seen.has(tz)) return;
+    if (!tz || !isValidTimeZone(tz) || tz === primary || seen.has(tz)) return;
     seen.add(tz);
     resolved.push(tz);
   });

@@ -86,6 +86,39 @@ describe('CalendarAgendaList', () => {
     expect(screen.getByRole('region', { name: 'Agenda' })).toBeEmptyDOMElement();
   });
 
+  it('groups and sorts offset timestamps by the zoned calendar day', () => {
+    renderList({
+      timeZone: 'America/New_York',
+      events: [
+        {
+          id: 'late',
+          calendarId: 'work',
+          title: 'Late ping',
+          start: '2026-11-23T20:00:00-05:00',
+          end: '2026-11-23T20:30:00-05:00',
+          color: '#123456',
+        },
+        {
+          id: 'tokyo',
+          calendarId: 'work',
+          title: 'Tokyo morning',
+          start: '2026-11-24T01:00:00+09:00',
+          end: '2026-11-24T01:30:00+09:00',
+          color: '#123456',
+        },
+      ],
+    });
+
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+    expect(headings).toEqual(['Mon, Nov 23']);
+    const monday = screen.getByRole('list', { name: 'Mon, Nov 23' });
+    const titles = within(monday)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(titles[0]).toContain('Tokyo morning');
+    expect(titles[1]).toContain('Late ping');
+  });
+
   it('uses surfaceHover for row hover in duck dark theme', () => {
     const duckDark = getTheme('duck', 'dark');
     render(

@@ -1,4 +1,4 @@
-import { getEventParts, getZonedDateParts } from './calendarTimezone';
+import { getEventParts } from './calendarTimezone';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FULL_MONTHS = [
@@ -68,15 +68,22 @@ export function formatMonthLabel(date: Date): string {
   return `${FULL_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-function ymdKey(year: number, month: number, day: number): number {
+export function ymdKey(year: number, month: number, day: number): number {
   return Date.UTC(year, month, day);
 }
 
-/** Whether an ISO string falls on the same calendar day as `date`. */
+export function gridDayKey(date: Date): number {
+  return ymdKey(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** Whether an ISO string falls on the same calendar day as a local grid `date`. */
 export function sameLocalDay(iso: string, date: Date, timeZone?: string): boolean {
   const event = getEventParts(iso, timeZone);
-  const target = getZonedDateParts(date, timeZone);
-  return event.year === target.year && event.month === target.month && event.day === target.day;
+  return (
+    event.year === date.getFullYear() &&
+    event.month === date.getMonth() &&
+    event.day === date.getDate()
+  );
 }
 
 /** Returns 35 or 42 Monday-start local dates covering `anchor`'s month. */
@@ -94,10 +101,8 @@ export function buildMonthGridDays(anchor: Date): Date[] {
 /** Day index (0 = week start) of an ISO date-time inside the week, or -1 when outside. */
 export function dayIndexInWeek(iso: string, weekStart: Date, timeZone?: string): number {
   const event = getEventParts(iso, timeZone);
-  const start = getZonedDateParts(weekStart, timeZone);
   const diffDays = Math.round(
-    (ymdKey(event.year, event.month, event.day) - ymdKey(start.year, start.month, start.day)) /
-      (24 * 60 * 60 * 1000),
+    (ymdKey(event.year, event.month, event.day) - gridDayKey(weekStart)) / (24 * 60 * 60 * 1000),
   );
   return diffDays >= 0 && diffDays < DAYS_IN_WEEK ? diffDays : -1;
 }
@@ -106,4 +111,20 @@ export function dayIndexInWeek(iso: string, weekStart: Date, timeZone?: string):
 export function hourOffset(iso: string, timeZone?: string): number {
   const parts = getEventParts(iso, timeZone);
   return parts.hour + parts.minute / 60;
+}
+
+/**
+ * End hour for a timed block. Events that finish on a later calendar day,
+ * including midnight, clamp to 24 so the block reaches the bottom of the column.
+ */
+export function eventEndHourOffset(startIso: string, endIso: string, timeZone?: string): number {
+  const start = getEventParts(startIso, timeZone);
+  const end = getEventParts(endIso, timeZone);
+  const endHour = end.hour + end.minute / 60;
+  const endsOnLaterDay =
+    ymdKey(end.year, end.month, end.day) > ymdKey(start.year, start.month, start.day);
+  if (endsOnLaterDay) {
+    return 24;
+  }
+  return endHour;
 }

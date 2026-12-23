@@ -4,11 +4,11 @@ import {
   CurrentNowLine,
   GRID_START_HOUR,
   HOUR_ROW_HEIGHT,
-  isSameLocalDate,
+  isGridDayToday,
   nowLineTop,
   visibleHour,
 } from './calendarNow';
-import { DAYS_IN_WEEK, addDays, dayIndexInWeek, hourOffset } from './calendarWeek';
+import { DAYS_IN_WEEK, addDays, dayIndexInWeek, eventEndHourOffset, hourOffset } from './calendarWeek';
 import {
   DEFAULT_WORKING_HOURS,
   type CalendarEventRef,
@@ -45,7 +45,7 @@ export interface WeekGridProps {
   workingHours?: CalendarWorkingHours;
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const Grid = styled.div<{ $gutters: number }>`
   display: grid;
@@ -55,6 +55,16 @@ const Grid = styled.div<{ $gutters: number }>`
   width: 100%;
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   color: ${({ theme }) => theme.colors.text.primary};
+`;
+
+const StickyTop = styled.div<{ $gutters: number }>`
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: ${({ $gutters }) => gutterColumns($gutters)} repeat(${DAYS_IN_WEEK}, minmax(0, 1fr));
+  background: ${({ theme }) => theme.colors.surface};
 `;
 
 const CornerCell = styled.div`
@@ -162,6 +172,51 @@ const EventMeta = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
+const AllDayGutter = styled.div<{ $span: number }>`
+  grid-column: 1 / span ${({ $span }) => $span};
+  padding: ${({ theme }) => theme.spacing.xs};
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  text-align: right;
+  background: ${({ theme }) => theme.colors.surface};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+`;
+
+const AllDayCell = styled.div<{ $today: boolean }>`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: ${({ theme }) => theme.spacing['2xs']};
+  border-left: 1px solid ${({ theme }) => theme.colors.border};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  background-color: ${({ theme, $today }) => ($today ? todayColumnBackground(theme) : 'transparent')};
+`;
+
+const AllDayChip = styled.button<{ $color: string }>`
+  appearance: none;
+  display: block;
+  width: 100%;
+  border: 0;
+  border-left: 3px solid ${({ $color }) => $color};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: ${({ theme, $color }) => eventFill(theme, $color)};
+  color: ${({ theme }) => theme.colors.text.primary};
+  padding: 2px 6px;
+  font: inherit;
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 1px;
+  }
+`;
+
 export function WeekGrid({
   weekStart,
   events,
@@ -176,31 +231,60 @@ export function WeekGrid({
   const days = Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(weekStart, index));
   const extraZones = resolveAdditionalTimeZones(additionalTimeZones, timeZone);
   const showZoneHeaders = extraZones.length > 0;
+  const allDayEvents = events.filter((event) => event.allDay);
+  const hasAllDay = allDayEvents.length > 0;
 
   return (
     <Grid role="group" aria-label="Week view" $gutters={extraZones.length}>
-      {showZoneHeaders ? (
-        <TimeZoneHeaders
-          additionalTimeZones={additionalTimeZones}
-          timeZone={timeZone}
-          referenceDay={weekStart}
-        />
-      ) : (
-        <CornerCell />
-      )}
-      {days.map((day, index) => {
-        const isToday = isSameLocalDate(day, now, timeZone);
-        return (
-          <DayHeading
-            key={day.toISOString()}
-            $today={isToday}
-            aria-current={isToday ? 'date' : undefined}
-          >
-            <span>{WEEKDAYS[index]}</span>
-            <DayNumber $today={isToday}>{day.getDate()}</DayNumber>
-          </DayHeading>
-        );
-      })}
+      <StickyTop $gutters={extraZones.length}>
+        {showZoneHeaders ? (
+          <TimeZoneHeaders
+            additionalTimeZones={additionalTimeZones}
+            timeZone={timeZone}
+            referenceDay={weekStart}
+          />
+        ) : (
+          <CornerCell />
+        )}
+        {days.map((day) => {
+          const isToday = isGridDayToday(day, now, timeZone);
+          return (
+            <DayHeading
+              key={day.toISOString()}
+              $today={isToday}
+              aria-current={isToday ? 'date' : undefined}
+            >
+              <span>{WEEKDAYS[day.getDay()]}</span>
+              <DayNumber $today={isToday}>{day.getDate()}</DayNumber>
+            </DayHeading>
+          );
+        })}
+        {hasAllDay ? (
+          <>
+            <AllDayGutter $span={extraZones.length + 1}>All day</AllDayGutter>
+            {days.map((day, index) => {
+              const isToday = isGridDayToday(day, now, timeZone);
+              const dayAllDay = allDayEvents.filter(
+                (event) => dayIndexInWeek(event.start, weekStart, timeZone) === index,
+              );
+              return (
+                <AllDayCell key={`allday-${day.toISOString()}`} $today={isToday}>
+                  {dayAllDay.map((event) => (
+                    <AllDayChip
+                      key={event.id}
+                      type="button"
+                      $color={event.color}
+                      onClick={() => onSelectEvent?.(event.id)}
+                    >
+                      {event.title}
+                    </AllDayChip>
+                  ))}
+                </AllDayCell>
+              );
+            })}
+          </>
+        ) : null}
+      </StickyTop>
 
       <AdditionalTimeGutters
         additionalTimeZones={additionalTimeZones}
@@ -215,22 +299,28 @@ export function WeekGrid({
         ))}
       </TimeGutter>
       {days.map((day, index) => {
-        const isToday = isSameLocalDate(day, now, timeZone);
+        const isToday = isGridDayToday(day, now, timeZone);
         return (
           <DayColumn
             key={day.toISOString()}
             $today={isToday}
             aria-current={isToday ? 'date' : undefined}
-            aria-label={`Events on ${WEEKDAYS[index]} ${day.getDate()}`}
+            aria-label={`Events on ${WEEKDAYS[day.getDay()]} ${day.getDate()}`}
           >
             <NonWorkingHours day={day} workingHours={workingHours} timeZone={timeZone} />
             {isToday && currentHour !== null ? <CurrentHourBand hour={currentHour} /> : null}
             {events
-              .filter((event) => dayIndexInWeek(event.start, weekStart, timeZone) === index)
+              .filter(
+                (event) =>
+                  !event.allDay && dayIndexInWeek(event.start, weekStart, timeZone) === index,
+              )
               .map((event) => {
                 const top = (hourOffset(event.start, timeZone) - GRID_START_HOUR) * HOUR_ROW_HEIGHT;
                 const height = Math.max(
-                  (hourOffset(event.end, timeZone) - hourOffset(event.start, timeZone)) * HOUR_ROW_HEIGHT - 2,
+                  (eventEndHourOffset(event.start, event.end, timeZone) -
+                    hourOffset(event.start, timeZone)) *
+                    HOUR_ROW_HEIGHT -
+                    2,
                   HOUR_ROW_HEIGHT / 2,
                 );
                 return (

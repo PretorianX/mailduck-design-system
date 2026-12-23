@@ -196,6 +196,35 @@ describe('WeekGrid 24h, working hours, time zones, and dark theme', () => {
     expect(screen.getByTitle('Asia/Kolkata')).toBeInTheDocument();
     expect(screen.getByTitle('UTC')).toBeInTheDocument();
     expect(screen.getByTestId('tz-gutter-Asia/Kolkata')).toHaveTextContent('2:30 PM');
+    const gutterLabels = screen.getByTestId('tz-gutter-Asia/Kolkata').querySelectorAll('span');
+    expect(gutterLabels[0]).toBeEmptyDOMElement();
+  });
+
+  it('keeps local week dates and today in America/New_York', () => {
+    jest.setSystemTime(new Date('2026-12-02T01:00:00Z'));
+    renderWeek(WEEK_START, [], { timeZone: 'America/New_York' });
+
+    expect(screen.getByRole('list', { name: 'Events on Tue 1' })).toHaveAttribute(
+      'aria-current',
+      'date',
+    );
+    expect(screen.getByRole('list', { name: 'Events on Wed 2' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByText('1').parentElement).toHaveAttribute('aria-current', 'date');
+  });
+
+  it('stretches a midnight-ending event to the bottom of the day', () => {
+    renderWeek(WEEK_START, [
+      {
+        id: 'night',
+        calendarId: 'work',
+        title: 'Night shift',
+        start: '2026-12-02T22:00:00',
+        end: '2026-12-03T00:00:00',
+        color: '#e67e22',
+      },
+    ]);
+    expect(screen.getByText('Night shift').closest('li')).toHaveStyleRule('top', '1056px');
+    expect(screen.getByText('Night shift').closest('li')).toHaveStyleRule('height', '94px');
   });
 
   it('does not leak the light pastel today fill in duck dark theme', () => {

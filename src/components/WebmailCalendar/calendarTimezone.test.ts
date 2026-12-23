@@ -86,6 +86,11 @@ describe('calendarTimezone', () => {
     expect(formatGutterHourInZone(day, 9, 'Asia/Kolkata', 'UTC')).toBe('2:30 PM');
   });
 
+  it('uses the local calendar date of a grid day for gutter conversion', () => {
+    const gridDay = new Date(2026, 10, 1);
+    expect(formatGutterHourInZone(gridDay, 12, 'UTC', 'America/New_York')).toBe('5 PM');
+  });
+
   it('formats a compact timezone badge', () => {
     const winter = new Date('2026-01-15T12:00:00Z');
     expect(formatTimeZoneBadge('UTC', winter)).toMatch(/UTC|GMT/);
@@ -106,5 +111,11 @@ describe('calendarTimezone', () => {
         'UTC',
       ),
     ).toEqual(['Asia/Kolkata', 'America/New_York']);
+  });
+
+  it('deduplicates the runtime zone when the primary zone is omitted', () => {
+    const runtime = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const other = runtime === 'Asia/Kolkata' ? 'Europe/London' : 'Asia/Kolkata';
+    expect(resolveAdditionalTimeZones([runtime, other, runtime])).toEqual([other]);
   });
 });

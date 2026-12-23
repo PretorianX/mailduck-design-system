@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import styled, { css } from 'styled-components';
 import { formatDayHeading, formatTimeRange } from '../WebmailCalendar/calendarFormat';
+import { getEventParts } from '../WebmailCalendar/calendarTimezone';
 import type { CalendarEventRef } from '../WebmailCalendar/calendarTypes';
 
 export interface CalendarAgendaItem extends CalendarEventRef {
@@ -118,21 +119,31 @@ interface DayGroup {
   events: CalendarAgendaItem[];
 }
 
-function dayKey(iso: string): string {
-  return iso.slice(0, 10);
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function dayKey(iso: string, timeZone?: string): string {
+  const parts = getEventParts(iso, timeZone);
+  return `${parts.year}-${pad(parts.month + 1)}-${pad(parts.day)}`;
+}
+
+function sortKey(iso: string, timeZone?: string): string {
+  const parts = getEventParts(iso, timeZone);
+  return `${dayKey(iso, timeZone)}T${pad(parts.hour)}:${pad(parts.minute)}`;
 }
 
 /** Groups events by start day; all-day events first, then by start time. */
 function groupByDay(events: CalendarAgendaItem[], timeZone?: string): DayGroup[] {
   const sorted = [...events].sort((a, b) => {
-    const dayOrder = dayKey(a.start).localeCompare(dayKey(b.start));
+    const dayOrder = dayKey(a.start, timeZone).localeCompare(dayKey(b.start, timeZone));
     if (dayOrder !== 0) return dayOrder;
     if (Boolean(a.allDay) !== Boolean(b.allDay)) return a.allDay ? -1 : 1;
-    return a.start.localeCompare(b.start);
+    return sortKey(a.start, timeZone).localeCompare(sortKey(b.start, timeZone));
   });
   const groups: DayGroup[] = [];
   sorted.forEach((event) => {
-    const key = dayKey(event.start);
+    const key = dayKey(event.start, timeZone);
     const last = groups[groups.length - 1];
     if (last && last.key === key) {
       last.events.push(event);
