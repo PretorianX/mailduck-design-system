@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Test CVE audit report
-        run: node --test .github/scripts/cve-audit-report.test.mjs
+        run: node --test .github/scripts/cve-audit-report.test.mjs .github/scripts/cve-ci-gate.test.mjs
       - run: npm run lint
       - run: npm run test:coverage
       - run: npm run test:visual
