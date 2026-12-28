@@ -12,7 +12,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        react-major: [18, 19]
     env:
       STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
@@ -22,6 +26,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Install React ${{ matrix.react-major }}
+        if: matrix.react-major == 19
+        run: npm install --no-save --legacy-peer-deps react@19 react-dom@19 @types/react@19 @types/react-dom@19
+      - name: Assert installed React major
+        run: node -e "const version=require('react').version; const major=Number(version.split('.')[0]); if (major !== ${{ matrix.react-major }}) { console.error('expected React ${{ matrix.react-major }}, got', version); process.exit(1); }"
       - name: Test CVE audit report
         run: node --test .github/scripts/cve-audit-report.test.mjs
       - run: npm run lint
@@ -41,7 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: design-system-checks
+          name: design-system-checks-react-${{ matrix.react-major }}
           path: |
             coverage/lcov-report/
             coverage/storybook/

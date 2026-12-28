@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
@@ -50,5 +51,11 @@ describe('TextArea', () => {
       'background',
       lightTheme.colors.surface,
     );
+  });
+
+  it('forwards a ref to the native textarea', () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    renderWithTheme(<TextArea ref={ref} placeholder="Type" />);
+    expect(ref.current).toBe(screen.getByPlaceholderText('Type'));
   });
 });

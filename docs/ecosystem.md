@@ -8,7 +8,7 @@
 
 | Direction | Package |
 |-----------|---------|
-| Peer | react, react-dom, styled-components |
+| Peer | react `^18.0.0 \|\| ^19.0.0`, react-dom `^18.0.0 \|\| ^19.0.0`, styled-components `^6.0.0` |
 | Optional | @mailduck/i18n-react |
 | Used by | mailduck-admin, mail-duck-client |
 
