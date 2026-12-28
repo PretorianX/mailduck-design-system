@@ -32,7 +32,7 @@ jobs:
       - name: Assert installed React major
         run: node -e "const version=require('react').version; const major=Number(version.split('.')[0]); if (major !== ${{ matrix.react-major }}) { console.error('expected React ${{ matrix.react-major }}, got', version); process.exit(1); }"
       - name: Test CVE audit report
-        run: node --test .github/scripts/cve-audit-report.test.mjs
+        run: node --test .github/scripts/cve-audit-report.test.mjs .github/scripts/cve-ci-gate.test.mjs
       - run: npm run lint
       - run: npm run test:coverage
       - run: npm run test:visual
