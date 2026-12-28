@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
@@ -43,5 +44,18 @@ describe('Switch', () => {
     expect(control).toBeDisabled();
     fireEvent.click(control);
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('forwards a ref to the switch button', () => {
+    const ref = createRef<HTMLButtonElement>();
+    renderWithTheme(
+      <Switch
+        ref={ref}
+        checked={false}
+        onChange={jest.fn()}
+        aria-label="Enable rule"
+      />,
+    );
+    expect(ref.current).toBe(screen.getByRole('switch', { name: 'Enable rule' }));
   });
 });

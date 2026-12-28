@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { lightTheme } from '../../theme/theme';
@@ -47,5 +48,11 @@ describe('Input', () => {
 
     expect(inputRow).toHaveStyleRule('border-color', lightTheme.colors.border);
     expect(inputRow).toHaveStyleRule('background', lightTheme.colors.surface);
+  });
+
+  it('forwards a ref to the native input', () => {
+    const ref = createRef<HTMLInputElement>();
+    renderWithTheme(<Input ref={ref} placeholder="Type" />);
+    expect(ref.current).toBe(screen.getByPlaceholderText('Type'));
   });
 });

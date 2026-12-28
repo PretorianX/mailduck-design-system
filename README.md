@@ -2,6 +2,8 @@
 
 Shared React component library for MailDuck / DuckWebmail. Built with TypeScript, styled-components, and Storybook.
 
+Peer dependencies: React and React DOM `^18.0.0 || ^19.0.0`, styled-components `^6.0.0`.
+
 Published to **GitHub Packages** (`npm.pkg.github.com`).
 
 ## Install (consumers)
